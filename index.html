@@ -1054,14 +1054,15 @@ function renderLoops(){
         const key=cyc.join('>');if(seen.has(key))continue;seen.add(key);
         if(start!=='any'&&cyc[0]!==start)continue;
         const legs=[g(cyc[0],cyc[1]),g(cyc[1],cyc[2]),g(cyc[2],cyc[0])];
-        if(legs.some(l=>!l.ok2))continue;
+        // every step must have real trading in each of the last 2 hours, at a steady price: a big gap built on a handful of fills isn't there when you go to trade
+        if(legs.some(l=>!l.ok2||!l.r1||Math.min(l.u1,l.ub1)<10||Math.abs(l.r1/l.r-1)>.08))continue;
         const p=legs.reduce((m,l)=>m*l.r,1);if(p<1.03)continue;
         const p1=legs.every(l=>l.r1)?legs.reduce((m,l)=>m*l.r1,1):null;
         if(legs.some(l=>l.n<4)||(p1!=null&&p1<1.02)||(p1==null))continue;
         const thin=Math.min(...legs.map((l,i)=>{const x=exv(cyc[i]);return x==null?0:l.ua*x}));
         if(thin<minEx)continue;
         // gaps this big come from a few lazy round-number orders in thin markets: they fill once and are gone
-        if(p>1.6||p1>1.6){wild++;continue}
+        if(p>1.35||p1>1.35){wild++;continue}
         loops.push({cyc,legs,p,p1,thin})}}}
   loops.sort((x,y)=>Math.min(y.p,y.p1)*Math.log10(y.thin)-Math.min(x.p,x.p1)*Math.log10(x.thin));
   const amt=x=>x>=100?Math.round(x).toLocaleString():x>=10?x.toFixed(1):x>=1?x.toFixed(2):x.toPrecision(2);
@@ -1102,7 +1103,7 @@ function renderLoops(){
   $('lp-head').textContent=ranked.length?`${ranked.length} loop${ranked.length===1?'':'s'} across the market`:'No other loops right now';
   $('lp-list').innerHTML=`${ranked.length?`<p class="note" style="margin:0">${{pct:'Biggest margin first, after rounding to whole orbs.',ex:'Most profit per loop first (bigger loops need more currency to start).',busy:'Busiest markets first: the easiest to fill.'}[$('lp-sort').value]}</p>`:'<p class="note">Try "Include quieter ones", or check back next hour: rates update hourly.</p>'}`+
     ranked.slice(0,25).map(card).join('')+
-    (wild?`<p class="note">${wild} loop${wild===1?'':'s'} with gaps over 60% hidden: those come from a few mispriced orders in thin markets and are usually gone before you get there.</p>`:'')+
+    (wild?`<p class="note">${wild} loop${wild===1?'':'s'} with gaps over 35% hidden: those come from a few mispriced orders in thin markets and are usually gone before you get there.</p>`:'')+
     `<details class="raw"><summary>How to run a loop</summary><ol class="pl">
       <li>Open the Currency Exchange and set up the first pair. Hold Alt on the market ratio to see the live orders.</li>
       <li>Place an order asking for about the average rate shown. If an existing order already matches it, it fills right away; otherwise it waits for a buyer.</li>

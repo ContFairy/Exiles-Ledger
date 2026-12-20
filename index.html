@@ -77,7 +77,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 20 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 21 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -694,7 +694,8 @@ function analyse(){
     ${miss.length?`<h3>Lines it couldn't match</h3><ul class="pl">${miss.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Either the photo misread them or they can't roll on ${esc(base?base.name:'this base')} (implicits and runes also land here).</p>`:''}
     ${normal?'':`<h3>Check the real price</h3>
     <p style="margin:0">No public feed has live prices for rares. This opens a trade search with these mods at 90% of your rolls:</p>
-    <div class="row"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Search trade</a><button class="btn alt" id="cp-trade">Copy filters</button></div>`}
+    <div class="row"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Search trade</a><button class="btn alt" id="cp-trade">Copy filters</button></div>
+    <p class="note" style="margin:6px 0 0">Opens in Safari with your filters set. Log in to pathofexile.com there once and it remembers you.</p>`}
     ${base&&!magic&&!cls?`<div id="best"></div>`:''}
     ${base?`<div id="ilbox"></div>`:''}
     ${base&&!normal&&(open||magic)&&!/corrupted/i.test(raw)?`<div id="slam"></div>`:''}
@@ -707,6 +708,19 @@ function analyse(){
   if($('cp-trade'))$('cp-trade').onclick=e=>navigator.clipboard.writeText(filt).then(()=>e.target.textContent='Copied').catch(()=>e.target.textContent='Copy blocked');
 }
 
+// ---------- Trade links open in Safari itself (not the app's built-in browser window), where the pathofexile.com
+// login is kept and the Steam login comes back to the right place. x-safari-https:// asks iOS for Safari; if nothing
+// happens within a moment (older iOS), the normal link opens instead.
+const IOSAPP=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches&&/iP(hone|ad|od)/.test(navigator.userAgent);
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="https://www.pathofexile.com/"],a[href^="https://pathofexile.com/"]');
+  if(!a||!IOSAPP)return;
+  e.preventDefault();
+  let left=false;const off=()=>{left=true};
+  document.addEventListener('visibilitychange',off,{once:true});addEventListener('pagehide',off,{once:true});
+  location.href='x-safari-'+a.href;
+  setTimeout(()=>{if(!left&&document.visibilityState==='visible')window.open(a.href,'_blank','noopener')},1200);
+},true);
 // ---------- LOOT REVEAL: rarity tiers with a bit of drama
 const RAR=[null,{n:'Common',c:'#c8c3b8'},{n:'Uncommon',c:'#4fd16a'},{n:'Rare',c:'#4aa8ff'},{n:'Epic',c:'#b25cff'},{n:'Legendaryyy',c:'#ff9a1f'}];
 let ACX=null,SND=store.get('sound',true);

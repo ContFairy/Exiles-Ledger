@@ -38,7 +38,7 @@ nav button{flex:1;min-height:48px;padding:0 4px;background:var(--panel);border:1
 nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
 </style>
 <header>
-  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p></div>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 3 · Dec 20</p></div>
   <select id="league" aria-label="League"></select>
 </header>
 <nav role="tablist">
@@ -393,12 +393,16 @@ function findUnique(lines,raw){
   const rm=/runemaster/i.test(raw);
   return best.slice().sort((a,b)=>((/Runemastered/.test(b)===rm)-(/Runemastered/.test(a)===rm))||(UQ[b][0]-UQ[a][0]));
 }
-let VOCAB=null,RUNES=null;
+let VOCAB=null,RUNES=null,VLONG=null;
 function rollTier(base,line){
   line=line.replace(/(\d%?)\s+[1l]0\s+(?=[A-Za-z])/g,'$1 to '); // OCR often reads TO as 10
   if(!VOCAB){VOCAB=new Set(['#']);for(const m of G.mods)for(const w of norm(m.text).split(' '))VOCAB.add(w)}
   // keep only words that appear in real mod text, which drops the junk OCR picks up from the scenery
-  const words=norm(line).split(' ').filter(w=>VOCAB.has(w)&&w.length>1||w==='#'||w==='#%');
+  // fix badly read words ("NEREASED" -> increased) when the line already looks like a mod
+  let nw=norm(line).split(' ');
+  if(/\d/.test(line)&&nw.filter(w=>w.length>2&&VOCAB.has(w)).length>=2){if(!VLONG)VLONG=[...VOCAB].filter(w=>w.length>=5);
+    nw=nw.map(w=>{if(w.length<6||VOCAB.has(w)||/[#%]/.test(w))return w;let b=null,bs=.55;for(const v of VLONG){if(Math.abs(v.length-w.length)>3)continue;const x=sim(w,v);if(x>bs){bs=x;b=v}}return b||w})}
+  const words=nw.filter(w=>VOCAB.has(w)&&w.length>1||w==='#'||w==='#%');
   const t=words.join(' ');if(t.replace(/[#% ]/g,'').length<4||!/\d/.test(line))return null;
   const pool=base?modsFor(base):G.mods;
   let best=null,bp=0,bs=.8;
@@ -416,8 +420,9 @@ function rollTier(base,line){
   const before=[...(ai>0?low.slice(0,ai):low).matchAll(/\d+(?:\.\d+)?/g)].map(x=>x[0]);
   const all=[...low.matchAll(/\d+(?:\.\d+)?/g)].map(x=>x[0]);
   const maxV=Math.max(0,...tiers.map(m=>slots(m)[0]?.[1]??0));
-  const fix=n=>{let v=parseFloat(n);if(maxV&&v>maxV*1.5&&n.length>1&&n[0]==='4')v=parseFloat(n.slice(1));return v}; // "+" read as "4"
   const fits=v=>tiers.some(m=>{const r=slots(m)[0];return r&&v>=r[0]&&v<=r[1]});
+  // too big to be real: "+" read as a leading 4, or an underline read as an extra digit ("87%" -> "879%")
+  const fix=n=>{let v=parseFloat(n);if(!maxV||v<=maxV*1.5||n.length<2)return v;const c=[n.slice(1),n.slice(0,-1)].map(parseFloat).filter(x=>!isNaN(x));return c.find(fits)??(n[0]==='4'?c[0]:v)};
   const order=[before[before.length-1],...before.slice().reverse(),...all].filter(x=>x!=null);
   let val=order.length?fix(order[0]):NaN;const good=order.map(fix).find(fits);if(good!=null)val=good;
   let val2=null;
@@ -465,7 +470,7 @@ function analyse(){
       if(i===ii)return;
       const r=rollTier(base,l);
       if(r&&((ii>=0&&i<ii&&i>req)||(!r.fit&&isRune(l)))){augs.set(r.mod.group,{line:r.line});return}
-      if(!r&&isRune(l)&&i>req&&(ii<0||i<ii)){const k=norm(l).split(' ').filter(w=>VOCAB?.has(w)).join(' ');if(!augs.has(k))augs.set(k,{line:l.replace(/^[^\da-z+]*(?=[\d+])/i,'').replace(/[^a-z\d%)]+$/i,'')});return}
+      if(!r&&/\d/.test(l)&&isRune(l)&&i>req&&(ii<0||i<ii)){const k=norm(l).split(' ').filter(w=>VOCAB?.has(w)).join(' ');if(!augs.has(k))augs.set(k,{line:l.replace(/^[^\da-z+]*(?=[\d+])/i,'').replace(/[^a-z\d%)]+$/i,'')});return}
       if(r)rolls.push(r);else if(/\d/.test(l)&&!NOTMOD.test(l)&&norm(l).split(' ').filter(w=>w.length>2&&VOCAB?.has(w)).length>=2&&!/(requires|quality|level \d|\b(armour|evasion rating|energy shield|damage|chance|spirit|block chance|reload time)\s*[:;!.]|per\W+second)/i.test(l))miss.push(l)})}
   const bestBy={};for(const r of rolls){const k=r.mod.group+r.mod.t;if(!bestBy[k]||r.score>bestBy[k].score)bestBy[k]=r}const mods=Object.values(bestBy);
   if(!mods.length){el.innerHTML=`<div class="err">I couldn't match any mods in that text. Open “Edit the text it read”, fix the lines, then tap Re-check.</div>`;$('p-rawbox').open=true;return}

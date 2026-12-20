@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exile's Ledger</title>
+<meta name="claude:search" content="A standalone phone companion for Path of Exile 2 that works without AI. Photo an item to read its mods and tiers and see live unique and currency prices; photo an Uncharted Waters rumour popup for a grade and logbook verdict; photo an Expedition Remnant's Runeshape list to see which reward is worth the most and which runes are dangerous; pick a base, item level, target mods or a defence number to compare simulated craft routes with live costs, then work the craft step by step on a craft bench. Dark gilded game-style interface with saved favourite bases.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0f0c09">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Exile's Ledger">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f0c09;--panel:#1a1510;--p2:#221b13;--line:#3a2e20;--ink:#e8dcc4;--dim:#a8977a;--gold:#d4af6a;--uniq:#d07a35;--rare:#f2e46a;--magic:#8f97ff;--good:#7fc46a;--bad:#e0604f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,serif;line-height:1.1;margin:0;color:var(--gold)}
+button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:20px 16px 0;max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px}
+header h1{font-size:32px;font-weight:800}
+header p{margin:4px 0 0;color:var(--dim);font-size:15px}
+#league{width:auto;min-height:40px;font-size:14px;padding:6px 10px}
+nav{display:flex;gap:6px;max-width:760px;margin:12px auto 0;padding:8px 16px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+nav button{flex:1;min-height:48px;padding:0 4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--dim);font-family:Cinzel,serif;font-weight:600;font-size:14px}
+nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
+</style>
+<header>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p></div>
+  <select id="league" aria-label="League"></select>
+</header>
+<nav role="tablist">
+  <button role="tab" id="t-price" aria-selected="true" data-v="price">Price check</button>
+  <button role="tab" id="t-waters" aria-selected="false" data-v="waters">Uncharted Waters</button>
+  <button role="tab" id="t-rem" aria-selected="false" data-v="rem">Remnants</button>
+  <button role="tab" id="t-craft" aria-selected="false" data-v="craft">Crafting</button>
+</nav>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+section.view{display:none}section.view.on{display:block}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:34vh;border:2px dashed var(--line);border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#2a2014,var(--panel));text-align:center;padding:18px;position:relative;overflow:hidden}
+.drop img{max-width:100%;max-height:40vh;border-radius:10px;display:block}
+.drop .hint{color:var(--dim);font-size:15px}
+.drop svg{width:60px;height:60px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:#1a1206;font-weight:700;flex:1}
+.btn.alt{background:transparent;color:var(--gold)}
+.btn:disabled{opacity:.5}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text],input[type=number],input[type=search],select,textarea{width:100%;min-height:48px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+textarea{min-height:130px;resize:vertical;font-size:15px}
+.note{font-size:14px;color:var(--dim);margin-top:8px}
+.prog{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;color:var(--dim)}
+.prog i{display:block;height:6px;border-radius:3px;background:var(--gold);margin-top:8px;width:0;transition:width .2s}
+details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-items:center}
+</style>
+<main>
+
+<section class="view on" id="v-price">
+  <h2 style="font-size:26px">What's it worth?</h2>
+  <p class="note">Photo or screenshot the item tooltip. Reading happens on your phone.</p>
+  <div class="drop" id="d-price">
+    <svg viewBox="0 0 64 64" fill="none" stroke="#d4af6a" stroke-width="3"><rect x="6" y="16" width="52" height="38" rx="6"/><circle cx="32" cy="35" r="11"/><path d="M22 16l4-7h12l4 7"/></svg>
+    <strong>Tap to take or choose a photo</strong>
+    <span class="hint">Get close so the tooltip fills most of the photo. Cropping it in Photos first helps.</span>
+    <input type="file" accept="image/*" id="f-price" aria-label="Item photo">
+  </div>
+  <div id="p-prog"></div>
+  <details class="raw" id="p-rawbox"><summary>Edit the text it read</summary>
+    <textarea id="p-text" placeholder="Item text appears here. You can also paste text copied in game with Ctrl+C."></textarea>
+    <label for="p-base">Base type (if it didn't detect it)</label>
+    <input type="text" id="p-base" list="allbases" placeholder="e.g. Sacrificial Mantle">
+    <div class="row"><button class="btn alt" id="p-redo">Re-check this text</button></div>
+  </details>
+  <div id="r-price"></div>
+</section>
+
+<section class="view" id="v-waters">
+  <h2 style="font-size:26px">Spend the logbook?</h2>
+  <p class="note">Photo the rumour popup, or tap the rumours you see below.</p>
+  <div class="drop" id="d-waters">
+    <svg viewBox="0 0 64 64" fill="none" stroke="#d4af6a" stroke-width="3"><path d="M4 44c8-6 14 6 22 0s14 6 22 0 10 4 12 2"/><path d="M14 40l4-22 14 10 14-10 4 22"/><circle cx="32" cy="14" r="4"/></svg>
+    <strong>Tap to take or choose a photo</strong>
+    <span class="hint">All rumours and the logbook line in frame</span>
+    <input type="file" accept="image/*" id="f-waters" aria-label="Rumour photo">
+  </div>
+  <div id="w-prog"></div>
+  <label>Rumours on this tile</label>
+  <div id="w-list" class="rlist"></div>
+  <label for="w-book">Logbook this click uses</label>
+  <select id="w-book">
+    <option value="">Regular Expedition Logbook</option>
+    <option>Vorana's Saga</option><option>Olroth's Saga</option><option>Medved's Saga</option><option>Uhtred's Saga</option>
+  </select>
+  <div id="r-waters"></div>
+</section>
+
+<section class="view" id="v-rem">
+  <h2 style="font-size:26px">Which Runeshape?</h2>
+  <p class="note">Photo the Remnant's list of Runeshapes (the rewards it offers). Reading happens on your phone.</p>
+  <div class="drop" id="d-rem">
+    <svg viewBox="0 0 64 64" fill="none" stroke="#d4af6a" stroke-width="3"><path d="M22 58V18l10-12 10 12v40z"/><circle cx="32" cy="24" r="4"/><circle cx="32" cy="36" r="4"/><circle cx="32" cy="48" r="4"/></svg>
+    <strong>Tap to take or choose a photo</strong>
+    <span class="hint">All the reward names in frame</span>
+    <input type="file" accept="image/*" id="f-rem" aria-label="Remnant photo">
+  </div>
+  <div id="m-prog"></div>
+  <label for="m-add">Options on this Remnant</label>
+  <input type="search" id="m-add" list="rshapes" placeholder="Type a reward to add it, e.g. Ancient Rune of Prowess">
+  <datalist id="rshapes"></datalist>
+  <div id="m-list" class="chips2"></div>
+  <div id="r-rem"></div>
+</section>
+
+<section class="view" id="v-craft">
+  <h2 style="font-size:26px">Plan a craft</h2>
+  <div id="favs"></div>
+  <label for="c-slot">Item slot</label>
+  <select id="c-slot"></select>
+  <label for="c-sub">Defence or weapon type</label>
+  <select id="c-sub"></select>
+  <label for="c-base">Base type</label>
+  <div style="display:flex;gap:8px"><select id="c-base" style="flex:1"></select><button class="star" id="c-fav" aria-label="Save as favourite">☆</button></div>
+  <label for="c-ilvl">Item level</label>
+  <input type="number" id="c-ilvl" inputmode="numeric" min="1" max="100" value="82">
+  <details id="c-defbox" class="grp" style="margin-top:14px"><summary><h3>Defence target <span id="d-base"></span></h3></summary>
+    <div style="padding:4px 12px 12px">
+      <p class="note">Type the armour, evasion or energy shield you want on this item. The app works out the cheapest set of defence prefixes that guarantees it, even with minimum rolls, and adds them to your mods.</p>
+      <div class="dgrid">
+        <div id="d-arw"><label for="d-ar">Armour</label><input type="number" id="d-ar" inputmode="numeric" min="0" placeholder="0"></div>
+        <div id="d-evw"><label for="d-ev">Evasion</label><input type="number" id="d-ev" inputmode="numeric" min="0" placeholder="0"></div>
+        <div id="d-esw"><label for="d-es">Energy shield</label><input type="number" id="d-es" inputmode="numeric" min="0" placeholder="0"></div>
+        <div><label for="d-q">Quality %</label><input type="number" id="d-q" inputmode="numeric" min="0" max="50" value="20"></div>
+      </div>
+      <div class="row"><button class="btn" id="d-go">Find the mods I need</button></div>
+      <div id="d-res"></div>
+    </div>
+  </details>
+  <label for="c-q">Mods you want (up to 3 prefixes, 3 suffixes, 1 desecrated)</label>
+  <input type="search" id="c-q" placeholder="Filter, e.g. life, resistance, spell">
+  <div id="c-picked"></div>
+  <div id="c-flash" class="err" hidden></div>
+  <div id="c-mods"></div>
+  <div class="row" style="position:sticky;bottom:0;background:var(--bg);padding:8px 0;z-index:3"><button class="btn" id="go-craft" disabled>Compare craft routes</button></div>
+  <div id="r-craft"></div>
+
+  <div id="bench">
+    <h2 style="font-size:24px;margin-top:28px">Craft bench</h2>
+    <p class="note">Apply any currency, omen, essence, bone or fracture, and see your odds before each click. Roll it to practise, or use “Match my item” to copy what happened in game.</p>
+    <div class="res" style="margin-top:10px"><div class="top" id="b-item"></div>
+    <div class="body">
+      <label for="b-act" style="margin-top:0">Action</label>
+      <select id="b-act">
+        <optgroup label="Rarity"><option value="trans">Orb of Transmutation</option><option value="aug">Orb of Augmentation</option><option value="regal">Regal Orb</option><option value="alch">Orb of Alchemy</option></optgroup>
+        <optgroup label="Add / change"><option value="exalt" selected>Exalted Orb</option><option value="chaos">Chaos Orb</option><option value="annul">Orb of Annulment</option><option value="ess">Essence</option></optgroup>
+        <optgroup label="Advanced"><option value="frac">Fracturing Orb</option><option value="bone">Abyssal bone (desecrate)</option><option value="forge">Reforging Bench (Forgemarks, Bloodvial)</option></optgroup>
+      </select>
+      <div id="b-tierrow"><label for="b-tier">Version</label><select id="b-tier"></select></div>
+      <label>Omens</label>
+      <div id="b-omens" class="rlist"></div>
+      <div id="b-odds"></div>
+      <div class="row"><button class="btn" id="b-roll">Roll it</button><button class="btn alt" id="b-undo">Undo</button><button class="btn alt" id="b-reset">Reset</button></div>
+      <div id="b-revealbox" hidden></div>
+      <div class="row"><button class="btn alt" id="b-manual">Match my item</button></div>
+      <div id="b-man" hidden>
+        <label for="m-rar">Rarity</label><select id="m-rar"><option value="n">Normal</option><option value="m">Magic</option><option value="r">Rare</option></select>
+        <label for="m-mod">Add a mod</label><select id="m-mod"></select>
+        <label for="m-tier">Tier</label><select id="m-tier"></select>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="m-frac" style="width:20px;height:20px">Fractured</label>
+        <div class="row"><button class="btn alt" id="m-add">Add mod</button></div>
+        <label for="m-rem">Remove a mod</label><select id="m-rem"></select>
+        <div class="row"><button class="btn alt" id="m-del">Remove</button></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+</main>
+<datalist id="allbases"></datalist>
+
+<style>
+.star{flex:none;width:48px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--gold);font-size:22px}
+#favs{display:flex;flex-wrap:wrap;gap:6px}
+#favs button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--gold);background:var(--p2);color:var(--gold);font-size:14px}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.rlist label{margin:0;font-weight:500;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px;line-height:1.2}
+.rlist input{width:20px;height:20px;accent-color:var(--gold);flex:none}
+.rlist label:has(input:checked){border-color:var(--gold);background:var(--p2)}
+.grp{border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
+.mod{display:grid;grid-template-columns:28px minmax(0,1fr) 110px;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.mod input{width:22px;height:22px;accent-color:var(--gold)}
+.mod span{font-size:15px;color:var(--magic)}
+.mod select{min-height:40px;padding:4px 6px;font-size:14px}
+.mod.on{background:#241d14}
+details.grp summary{list-style:none;cursor:pointer}details.grp summary::-webkit-details-marker{display:none}
+.grp>summary>h3{font-size:15px;padding:12px;background:var(--p2);display:flex;justify-content:space-between}.grp>summary>h3 span{color:var(--dim);font-family:'Alegreya Sans',sans-serif;font-weight:500}
+em.fac,em.essb{font-style:normal;font-size:12px;padding:1px 6px;border-radius:6px;background:#3b1f2a;color:#f0a8c0}em.essb{background:#1f2b3b;color:#9cc4ff}
+#b-omens label small{color:var(--dim)}
+ul.odds{list-style:none;padding:0;margin:10px 0 0}ul.odds li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}ul.odds li.bad{color:#f3b2a8}
+.kv2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.kv2 div{font-size:13px;color:var(--dim);background:var(--p2);padding:10px;border-radius:10px}.kv2 b{display:block;font-size:22px;color:var(--ink);font-family:Cinzel,serif}
+.mods li.fr span{color:#e8dcc4}.mods li em{font-style:normal;font-size:12px;padding:1px 6px;border-radius:6px;background:#2e2619;color:var(--gold)}.mods li.de em{background:#3b1f2a;color:#f0a8c0}
+.opt{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;min-height:48px;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--p2);color:var(--magic)}
+
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.dgrid label{margin-top:8px}
+.dres{margin-top:12px;padding:12px;border-radius:12px;background:var(--p2);border:1px solid var(--line)}.dres b.big2{font-family:Cinzel,serif;font-size:26px;color:var(--gold);display:block}
+
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips2 button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--gold);background:var(--p2);color:var(--gold);font-size:14px}
+.rn{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:8px;margin:2px 3px 0 0;color:#140f08}
+.rn-S{background:#ff9d3b}.rn-A{background:#f2e46a}.rn-B{background:#7fc46a}.rn-C{background:#8f97ff}.rn-D{background:#e08a6a}.rn-F{background:#e0604f;color:#fff}
+.opt2{padding:12px 0;border-top:1px solid var(--line)}.opt2 .hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+#c-picked{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#c-picked b{font-weight:500;font-size:14px;padding:6px 10px;border-radius:14px;background:var(--p2);border:1px solid var(--gold);color:var(--gold)}
+</style>
+
+<style>
+.res{margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.res .top{padding:18px;background:linear-gradient(180deg,#2a2014,var(--panel));border-bottom:1px solid var(--line)}
+.res .body{padding:14px 18px}
+.big{font-family:Cinzel,serif;font-size:38px;font-weight:800;line-height:1.05;color:var(--gold)}
+.tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:700;border:1px solid currentColor;margin-right:6px}
+.name{font-family:Cinzel,serif;font-size:22px;font-weight:600}
+.mods{list-style:none;padding:0;margin:8px 0 0}
+.mods li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.mods li b{flex:none;font-size:13px;padding:2px 8px;border-radius:8px;height:fit-content}
+.t1{background:#ff9d3b;color:#140f08}.t2{background:#f2e46a;color:#140f08}.t3{background:#7fc46a;color:#140f08}.tl{background:#3a2e20;color:var(--dim)}
+.res h3{font-size:17px;margin:16px 0 8px}
+.res ul.pl{margin:0;padding-left:20px}
+.grade{flex:none;width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-weight:800;font-size:24px;color:#140f08}
+.g-S{background:#ff9d3b}.g-A{background:#f2e46a}.g-B{background:#7fc46a}.g-C{background:#8f97ff}.g-D{background:#8a7a6a}
+.rum{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.plan{border:1px solid var(--line);border-radius:12px;margin-top:14px;overflow:hidden}
+.plan .ph{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 14px;background:var(--p2)}
+.plan .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 14px}
+.plan .kv div{font-size:13px;color:var(--dim)}.plan .kv b{display:block;font-size:20px;color:var(--ink);font-family:Cinzel,serif}
+.plan ol{margin:0;padding:10px 14px 12px 34px;border-top:1px solid var(--line)}
+.plan li{margin:4px 0}
+.bars>div{margin-top:12px}
+.bars .b{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim)}
+.bars .b span{flex:none;width:90px}
+.bars .b i{display:block;height:10px;border-radius:5px;min-width:2px}
+.err{margin-top:16px;padding:14px;border-radius:12px;border:1px solid var(--bad);color:#f3b2a8}
+a{color:var(--gold)}
+.copy{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--gold)}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/poe2-craft-assistant-prices@1/prices.js" async id="feedjs"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('el_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('el_'+k,JSON.stringify(v))}catch{}}};
+const fmtEx=x=>x==null?'?':x>=100?Math.round(x).toLocaleString():x>=10?x.toFixed(1):x>=1?x.toFixed(2):x.toFixed(3);
+
+// ---------- tabs
+const show=v=>{document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));store.set('tab',v)};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+show(store.get('tab','price'));
+
+// ---------- prices
+let FEED=null,LG=null,PX={},PV={},PC={},UQ={};
+function setLeague(slug){
+  LG=FEED?.leagues?.[slug];if(!LG)return;store.set('league',slug);
+  PX={};PV={};PC={};for(const r of Object.values(LG.items||{})){PX[r[0]]=r[2];PV[r[0]]=r[5];PC[r[0]]=r[1]}
+  UQ=LG.uniques||{};
+  const div=LG.divine;
+  $('feedline').textContent=`${LG.league} · 1 div ≈ ${fmtEx(div)} ex · prices ${new Date(LG.updatedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;
+  renderWaters();try{remList();remRender()}catch{}
+}
+const exDiv=x=>x==null?'?':LG?.divine&&x>=LG.divine*0.5?`${(x/LG.divine).toFixed(x/LG.divine>=10?0:1)} div`:`${fmtEx(x)} ex`;
+function initFeed(){
+  FEED=globalThis.POE2_PRICE_FEED;
+  if(!FEED){$('feedline').textContent='Prices unavailable right now (offline?). Everything else still works.';return}
+  const ls=Object.entries(FEED.leagues).filter(([k])=>!k.startsWith('official-'));
+  $('league').innerHTML=ls.map(([k,L])=>`<option value="${esc(k)}">${esc(L.league)}</option>`).join('');
+  const s=store.get('league',ls[0]?.[0]);$('league').value=FEED.leagues[s]?s:ls[0][0];
+  setLeague($('league').value);
+}
+$('league').onchange=e=>setLeague(e.target.value);
+const fj=$('feedjs');if(globalThis.POE2_PRICE_FEED)initFeed();else{fj.addEventListener('load',initFeed);fj.addEventListener('error',initFeed)}
+
+// ---------- game data
+let G=null;const gameP=fetch('data/game.json').then(r=>r.json()).then(d=>{G=d;
+  G.mods=d.mods.map(([t,text,lvl,group,wk,wv,hash,tags],i)=>({i,t,text,lvl,group,wk,wv,hash,tags,tpl:norm(text)}));
+  G.wp=d.wp;G.wsrc=d.wsrc;
+  G.des=d.des.map(([t,text,lvl,group,wk,wv,hash,fac])=>({t,text,lvl,group,wk,wv,hash,fac,des:1}));
+  G.ess=d.ess;
+  G.blood=d.blood.map(([t,text,lvl,group,wk,wv,hash])=>({t,text,lvl,group,wk,wv,hash,blood:1}));
+  G.bases=d.bases.map(([name,type,sub,req,tags,imp,cls,def,page,pageEst])=>({name,type,sub,req,tags:new Set(tags),imp,cls,def,page,pageEst}));
+  G.byName=Object.fromEntries(G.bases.map(b=>[b.name.toLowerCase(),b]));
+  $('allbases').innerHTML=G.bases.map(b=>`<option value="${esc(b.name)}">`).join('');
+  return G;
+}).catch(()=>{$('c-mods').innerHTML='<div class="err">Could not load the game data. Reload the page.</div>'});
+
+function weightFor(m,tags){for(let i=0;i<m.wk.length;i++)if(tags.has(m.wk[i]))return m.wv[i];return 0}
+function modsFor(base){return G.mods.filter(m=>weightFor(m,base.tags)>0)}
+// groups: {key:[mods sorted high level first]}
+function groupsFor(base){
+  const g={};for(const m of modsFor(base)){const k=m.t+'|'+m.group;(g[k]||(g[k]=[])).push(m)}
+  for(const k in g)g[k].sort((a,b)=>b.lvl-a.lvl);return g;
+}
+function norm(s){return s.toLowerCase().replace(/\(\s*-?[\d.]+\s*[-–]\s*-?[\d.]+\s*\)/g,'#').replace(/[+-]?\d+(\.\d+)?/g,'#').replace(/[^a-z#% ]+/g,' ').replace(/\s+/g,' ').trim()}
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){let c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
+
+// ---------- OCR (on device)
+let ocrP=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+function getOCR(onp){
+  if(!ocrP)ocrP=(async()=>{
+    await loadScript('ocr/tesseract.min.js');
+    const u=p=>new URL(p,location.href).href.replace(/\/$/,'');
+    // The lang file is stored as base64 text (the host won't serve .gz). A small wrapper worker hands it to Tesseract.
+    const src=`const F=self.fetch.bind(self);self.fetch=(r,o)=>String(r).endsWith('.traineddata.gz')?F(${JSON.stringify(u('ocr/lang/eng.b64.txt'))}).then(x=>x.text()).then(t=>{const b=atob(t.trim()),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Response(a)}):F(r,o);importScripts(${JSON.stringify(u('ocr/worker.min.js'))});`;
+    const wurl=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+    const w=await Tesseract.createWorker('eng',1,{workerPath:wurl,corePath:u('ocr/core/'),langPath:u('ocr/lang'),cacheMethod:'none',workerBlobURL:false,logger:m=>onp&&onp(m)});
+    await w.setParameters({tessedit_pageseg_mode:'6'});return w;
+  })();
+  return ocrP;
+}
+// Game tooltips are bright text on a busy, semi-transparent background. A local (adaptive) threshold keeps only
+// pixels clearly brighter than their surroundings, which strips the scenery behind the tooltip.
+async function prep(file,K=35,pol='auto'){
+  const bmp=await createImageBitmap(file);
+  const s=Math.min(3,2000/bmp.width);
+  const c=document.createElement('canvas');const W=c.width=Math.round(bmp.width*s),H=c.height=Math.round(bmp.height*s);
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0,W,H);
+  const d=x.getImageData(0,0,W,H),p=d.data,g=new Float32Array(W*H);let sum=0;
+  for(let i=0;i<W*H;i++){g[i]=Math.max(p[i*4],p[i*4+1],p[i*4+2]);sum+=g[i]}
+  const light=pol==='dark'||(pol==='auto'&&sum/(W*H)>150);
+  if(light)for(let i=0;i<W*H;i++)g[i]=255-g[i];
+  const I=new Float64Array((W+1)*(H+1));
+  for(let y=0;y<H;y++){let r=0;for(let xx=0;xx<W;xx++){r+=g[y*W+xx];I[(y+1)*(W+1)+xx+1]=I[y*(W+1)+xx+1]+r}}
+  const R=Math.max(8,Math.round(W/50));
+  for(let y=0;y<H;y++){const y0=Math.max(0,y-R),y1=Math.min(H,y+R);for(let xx=0;xx<W;xx++){const x0=Math.max(0,xx-R),x1=Math.min(W,xx+R);
+    const m=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((x1-x0)*(y1-y0)),v=g[y*W+xx],t=v>m+K&&v>(K>30?120:100)?0:255,j=(y*W+xx)*4;p[j]=p[j+1]=p[j+2]=t}}
+  x.putImageData(d,0,0);return c;
+}
+async function readPhoto(file,progEl,pol='auto'){
+  progEl.innerHTML='<div class="prog" role="status"><span>Getting the reader ready (first time only)…</span><i></i></div>';
+  const span=progEl.querySelector('span'),bar=progEl.querySelector('i');
+  const w=await getOCR(m=>{if(m.status==='recognizing text'){span.textContent='Reading text…';bar.style.width=Math.round(m.progress*100)+'%'}else if(m.progress!=null){bar.style.width=Math.round(m.progress*100)+'%'}});
+  span.textContent='Cleaning up the photo…';
+  const c=await prep(file,35,pol);
+  // two passes with different thresholds catch lines that one alone garbles; duplicates are merged later
+  span.textContent='Reading text (pass 1 of 2)…';const r1=await w.recognize(c);
+  span.textContent='Reading text (pass 2 of 2)…';const r2=await w.recognize(await prep(file,20,pol));
+  progEl.innerHTML='';return (r1.data.text||'')+'\n----\n'+(r2.data.text||'');
+}
+function showImg(k,file){const d=$('d-'+k);d.querySelectorAll('img,svg,strong,.hint').forEach(n=>n.remove());const im=new Image();im.src=URL.createObjectURL(file);im.alt='Selected photo';d.prepend(im)}
+
+// ---------- PRICE CHECK
+$('f-price').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;e.target.value='';showImg('price',f);
+  try{const t=await readPhoto(f,$('p-prog'));$('p-text').value=t;$('p-base').value='';analyse()}
+  catch(err){$('p-prog').innerHTML=`<div class="err">Couldn't read the photo: ${esc(err?.message||err)}. You can type or paste the item text under “Edit the text it read”.</div>`;$('p-rawbox').open=true}
+});
+$('p-redo').onclick=()=>analyse();
+const CLASSES=['Body Armour','Helmet','Gloves','Boots','Shield','Focus','Quiver','Amulet','Ring','Belt','Jewel','One Hand Sword','Two Hand Sword','One Hand Axe','Two Hand Axe','One Hand Mace','Two Hand Mace','Bow','Crossbow','Dagger','Claw','Wand','Staff','Quarterstaff','Sceptre','Spear','Flail','Talisman'];
+function findClass(lines){for(const l of lines.slice(0,10)){const L=l.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ');for(const c of CLASSES)if(L.includes(c.toLowerCase())||L.split(' ').length<6&&sim(L.trim(),c.toLowerCase())>.8)return c}return null}
+function findBase(lines,hint){
+  if(hint&&G.byName[hint.toLowerCase()])return G.byName[hint.toLowerCase()];
+  let best=null,bs=0;
+  for(const l of lines.slice(0,8)){const L=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();if(!L)continue;
+    for(const b of G.bases){const n=b.name.toLowerCase();if(L.includes(n)&&n.length>bs){best=b;bs=n.length}}}
+  if(best)return best;
+  for(const l of lines.slice(0,8)){const L=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim(),W=L.split(' ');for(const b of G.bases){const n=b.name.toLowerCase(),k=n.split(' ').length;for(let i=0;i+k<=W.length;i++){const s=sim(W.slice(i,i+k).join(' '),n);if(s>.8&&s*10>bs){best=b;bs=s*10}}}}
+  return best;
+}
+function findUnique(lines,raw){
+  const names={};for(const k of Object.keys(UQ)){const n=k.replace(/\s*\(.*\)$/,'').toLowerCase().replace(/[^a-z' ]/g,'').trim();(names[n]||(names[n]=[])).push(k)}
+  // the name sits above the item class and "Requires" lines, but junk from the scenery can come first, so look at the top of each OCR pass
+  let best=null,bs=.82;
+  for(const block of raw.split(/^-{4}$/m)){const bl=block.split(/\n/).map(x=>x.trim()).filter(Boolean),stop=bl.findIndex(l=>/requires|block chance|armour:|evasion|energy shield:|physical damage|quality/i.test(l));
+    for(const l of bl.slice(0,stop>0?Math.min(stop+1,14):12)){const W=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim().split(' ');
+      for(const n in names){const k=n.split(' ').length;for(let i=0;i+k<=W.length;i++){const s=sim(W.slice(i,i+k).join(' '),n);if(s>bs){bs=s;best=names[n]}}}}}
+  if(!best)return null;
+  // pick the variant that matches what's on the tooltip (Runemastered items say so)
+  const rm=/runemaster/i.test(raw);
+  return best.slice().sort((a,b)=>((/Runemastered/.test(b)===rm)-(/Runemastered/.test(a)===rm))||(UQ[b][0]-UQ[a][0]));
+}
+let VOCAB=null,RUNES=null;
+function rollTier(base,line){
+  line=line.replace(/(\d%?)\s+[1l]0\s+(?=[A-Za-z])/g,'$1 to '); // OCR often reads TO as 10
+  if(!VOCAB){VOCAB=new Set(['#']);for(const m of G.mods)for(const w of norm(m.text).split(' '))VOCAB.add(w)}
+  // keep only words that appear in real mod text, which drops the junk OCR picks up from the scenery
+  const words=norm(line).split(' ').filter(w=>VOCAB.has(w)&&w.length>1||w==='#'||w==='#%');
+  const t=words.join(' ');if(t.replace(/[#% ]/g,'').length<4||!/\d/.test(line))return null;
+  const pool=base?modsFor(base):G.mods;
+  let best=null,bp=0,bs=.8;
+  for(const m of pool){const parts=m.text.split(' / ');for(let i=0;i<parts.length;i++){const s=sim(t,norm(parts[i]));if(s>bs){bs=s;best=m;bp=i}}}
+  if(!best)return null;
+  const tiers=pool.filter(m=>m.group===best.group&&m.t===best.t).sort((a,b)=>b.lvl-a.lvl);
+  // each tier's value slots: ranges "(a-b)" and fixed numbers, in order (fixed numbers matter for things like "+3 to Level")
+  const SL=/\((-?[\d.]+)-(-?[\d.]+)\)|(-?\d+(?:\.\d+)?)/g;
+  const slots=m=>[...(m.text.split(' / ')[bp]||'').matchAll(SL)].map(x=>x[3]!=null?[+x[3],+x[3]]:[+x[1],+x[2]]);
+  const part=tiers[0].text.split(' / ')[bp]||tiers[0].text,nS=slots(tiers[0]).length;
+  // anchor: the template's first word after its first number (e.g. "to" in "+# to Armour", "reduced" in "#% reduced ...")
+  const tw=part.replace(/\(\s*-?[\d.]+\s*-\s*-?[\d.]+\s*\)/g,'#').replace(/\d+(\.\d+)?/g,'#').toLowerCase().split(/\s+/);
+  const anchor=(tw.find((w,i)=>i>0&&/#/.test(tw[i-1])&&/^[a-z]/.test(w))||tw.find(w=>/^[a-z]/.test(w))||'').replace(/[^a-z]/g,'');
+  const low=line.toLowerCase(),ai=anchor?low.search(new RegExp('\\b'+anchor+'\\b')):-1;
+  const before=[...(ai>0?low.slice(0,ai):low).matchAll(/\d+(?:\.\d+)?/g)].map(x=>x[0]);
+  const all=[...low.matchAll(/\d+(?:\.\d+)?/g)].map(x=>x[0]);
+  const maxV=Math.max(0,...tiers.map(m=>slots(m)[0]?.[1]??0));
+  const fix=n=>{let v=parseFloat(n);if(maxV&&v>maxV*1.5&&n.length>1&&n[0]==='4')v=parseFloat(n.slice(1));return v}; // "+" read as "4"
+  const fits=v=>tiers.some(m=>{const r=slots(m)[0];return r&&v>=r[0]&&v<=r[1]});
+  const order=[before[before.length-1],...before.slice().reverse(),...all].filter(x=>x!=null);
+  let val=order.length?fix(order[0]):NaN;const good=order.map(fix).find(fits);if(good!=null)val=good;
+  let val2=null;
+  if(nS>=2&&ai>0){const after=low.slice(ai).match(/\d+(?:\.\d+)?/);if(after)val2=parseFloat(after[0]);if(before.length)val=fix(before[before.length-1])}
+  const ok=(m,i,v)=>{const r=slots(m)[i];return r&&v>=r[0]&&v<=r[1]};
+  let hit=tiers.findIndex(m=>ok(m,0,val)&&(val2==null||ok(m,1,val2)));
+  if(hit<0)hit=tiers.findIndex(m=>ok(m,0,val));
+  if(hit<0&&!isNaN(val))hit=tiers.findIndex(m=>{const r=slots(m)[0];return r&&val>=r[0]});
+  let n2=0;const vals=[val,val2];const clean=part.replace(SL,(mm)=>{const v=vals[n2++];return v==null||isNaN(v)?mm:String(v)});
+  return {line:clean,raw:line.trim(),mod:best,tier:hit<0?null:hit+1,of:tiers.length,val,tiers,score:bs+(fits(val)?1:0)-(ai<0?.05:0),fit:fits(val)};
+}
+const NOTMOD=/^(item level|requires|quality|armour:|evasion|energy shield:|level|str|dex|int|sockets|stack|physical damage:|critical|attacks per|reload|spirit:|block chance)/i;
+function tierCls(t){return t===1?'t1':t===2?'t2':t===3?'t3':'tl'}
+function analyse(){
+  if(!G){gameP.then(analyse);return}
+  const raw=$('p-text').value,lines=raw.split(/\n/).map(s=>s.trim()).filter(Boolean),el=$('r-price');
+  if(!lines.length){el.innerHTML='<div class="err">No text found. Try a closer, straighter photo, or paste the item text.</div>';$('p-rawbox').open=true;return}
+  let base=findBase(lines,$('p-base').value.trim()),cls=null;
+  if(!base){cls=findClass(lines);if(cls){const c=G.bases.filter(b=>b.type===cls||(cls==='Quarterstaff'&&b.cls==='Warstaff')).sort((a,b)=>b.req-a.req);base=c[0]||null}}
+  const uq=findUnique(lines,raw);
+  if(uq){
+    const rows=uq.map(k=>[k,UQ[k]]);
+    el.innerHTML=`<div class="res"><div class="top">
+      <div class="name" style="color:var(--uniq)">${esc(rows[0][0].replace(/\s*\(.*\)$/,''))}</div>
+      <div style="color:var(--dim)">Unique · ${esc((rows[0][0].match(/\(([^)]*)\)$/)||['',''])[1])}</div>
+      <div class="big" style="margin-top:10px">${esc(exDiv(rows[0][1][0]))}</div>
+      <div class="note">Market price in ${esc(LG?.league)} · range ${esc(exDiv(rows[0][1][1]))} to ${esc(exDiv(rows[0][1][2]))} · 24h ${rows[0][1][4]>0?'+':''}${esc(rows[0][1][4]??'?')}%</div>
+    </div><div class="body">
+      ${rows.length>1?`<h3>Other versions</h3><ul class="mods">${rows.slice(1).map(([k,v])=>`<li><span>${esc(k)}</span><b class="tl">${esc(exDiv(v[0]))}</b></li>`).join('')}</ul>`:''}
+      <p class="note">Unique prices come from poe.ninja via the Exiled Exchange 2 feed. Good rolls can sell for more than this average, and bad rolls for less.</p>
+      <a class="copy" style="display:inline-flex;align-items:center;margin-top:8px" href="https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify({query:{status:{option:'online'},name:rows[0][0].replace(/\s*\(.*\)$/,''),type:(rows[0][0].match(/\(([^)]*)\)$/)||['',''])[1].replace(/^Runemastered /,'')},sort:{price:'asc'}}))}" target="_blank" rel="noopener">Search trade for this unique</a>
+    </div></div>`;
+    return;
+  }
+  // Runes, soul cores and enchants sit between "Requires" and the implicit, and use the same wording as explicit mods.
+  // Per OCR pass: anything above the base's implicit line, or a rune-worded line whose value isn't a real explicit roll, is set aside.
+  if(!RUNES)RUNES=G.runes.map(t=>norm(t));
+  const isRune=l=>{const t=norm(l).split(' ').filter(w=>VOCAB?.has(w)||w==='#').join(' ');return t.length>6&&RUNES.some(r=>sim(t,r)>.85)};
+  const impl=base?.imp?norm(base.imp.split('\n')[0]):null;
+  const rolls=[],miss=[],augs=new Map();
+  for(const block of raw.split(/^-{4}$/m)){
+    const bl=block.split(/\n/).map(x=>x.trim()).filter(Boolean);
+    const req=bl.findIndex(l=>/requires|level \d/i.test(l)),ii=impl?bl.findIndex(l=>sim(norm(l).split(' ').filter(w=>VOCAB?.has(w)||w==='#').join(' '),impl)>.75):-1;
+    bl.forEach((l,i)=>{
+      if(i===ii)return;
+      const r=rollTier(base,l);
+      if(r&&((ii>=0&&i<ii&&i>req)||(!r.fit&&isRune(l)))){augs.set(r.mod.group,{line:r.line});return}
+      if(!r&&isRune(l)&&i>req&&(ii<0||i<ii)){const k=norm(l).split(' ').filter(w=>VOCAB?.has(w)).join(' ');if(!augs.has(k))augs.set(k,{line:l.replace(/^[^\da-z+]*(?=[\d+])/i,'').replace(/[^a-z\d%)]+$/i,'')});return}
+      if(r)rolls.push(r);else if(/\d/.test(l)&&!NOTMOD.test(l)&&norm(l).split(' ').filter(w=>w.length>2&&VOCAB?.has(w)).length>=2&&!/(requires|quality|level \d|\b(armour|evasion rating|energy shield|damage|chance|spirit|block chance|reload time)\s*[:;!.]|per\W+second)/i.test(l))miss.push(l)})}
+  const bestBy={};for(const r of rolls){const k=r.mod.group+r.mod.t;if(!bestBy[k]||r.score>bestBy[k].score)bestBy[k]=r}const mods=Object.values(bestBy);
+  if(!mods.length){el.innerHTML=`<div class="err">I couldn't match any mods in that text. Open “Edit the text it read”, fix the lines, then tap Re-check.</div>`;$('p-rawbox').open=true;return}
+  const pts=mods.reduce((s,r)=>s+(r.tier===1?3:r.tier===2?2:r.tier===3?1:0),0);
+  const top=mods.filter(r=>r.tier&&r.tier<=2).length,P=mods.filter(r=>r.mod.t==='P').length,S=mods.length-P;
+  const open=Math.max(0,3-P)+Math.max(0,3-S);
+  const grade=pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.'];
+  const stats=mods.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:Math.floor(Math.abs(r.val)*0.9)}}));
+  const q={query:{status:{option:'online'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{})},sort:{price:'asc'}};
+  const url=`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
+  const filt=mods.map(r=>`${r.line}  (min ${isNaN(r.val)?'?':Math.floor(Math.abs(r.val)*0.9)})`).join('\n');
+  el.innerHTML=`<div class="res"><div class="top">
+    <div class="name" style="color:var(--rare)">${esc(base?(cls?cls:base.name):'Unknown base')}</div>
+    ${cls?'<div class="note" style="margin:0">Couldn\'t read the base name, so tiers use the highest-level '+esc(cls)+' base. Type the base under “Edit the text it read” for exact tiers.</div>':''}
+    <div style="color:var(--dim)">${base?esc(base.type+(base.sub?' · '+base.sub:'')):'Set the base under “Edit the text it read” for exact tiers'}</div>
+    ${/corrupted/i.test(raw)?'<div style="margin-top:6px"><span class="tag" style="color:var(--bad)">Corrupted</span><span class="note">Can only be changed with Vaal currency now.</span></div>':''}
+    <div class="big" style="margin-top:10px;color:${grade[1]}">${grade[0]}</div>
+    <div class="note" style="color:var(--ink)">${top} mod${top===1?'':'s'} at T1–T2 · ${P} prefix / ${S} suffix · ${open} open</div>
+    <p style="margin:8px 0 0;font-weight:700">${esc(grade[2])}</p>
+  </div><div class="body">
+    <ul class="mods">${mods.map(r=>`<li><span style="color:var(--magic)">${esc(r.line)}<br><small style="color:var(--dim)">${r.mod.t==='P'?'Prefix':'Suffix'}${r.tiers[0]?' · best roll '+esc(r.tiers[0].text):''}</small></span><b class="${tierCls(r.tier)}">${r.tier?'T'+r.tier:'T?'} / ${r.of}</b></li>`).join('')}</ul>
+    ${augs.size?`<h3>Runes, soul cores and enchants</h3><ul class="pl">${[...augs.values()].map(a=>`<li>${esc(a.line)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Not counted as prefixes or suffixes.</p>`:''}
+    ${miss.length?`<h3>Lines it couldn't match</h3><ul class="pl">${miss.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Either the photo misread them or they can't roll on ${esc(base?base.name:'this base')} (implicits and runes also land here).</p>`:''}
+    <h3>Check the real price</h3>
+    <p style="margin:0">No public feed has live prices for rares. This opens a trade search with these mods at 90% of your rolls:</p>
+    <div class="row"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Search trade</a><button class="btn alt" id="cp-trade">Copy filters</button></div>
+    <p class="note">Tiers come from Path of Building's mod data for this base. If a tier looks wrong, the photo probably misread a number, so fix it in the text and re-check.</p>
+  </div></div>`;
+  $('cp-trade').onclick=e=>navigator.clipboard.writeText(filt).then(()=>e.target.textContent='Copied').catch(()=>e.target.textContent='Copy blocked');
+}
+
+// ---------- UNCHARTED WATERS (ConquestCapped tier list, Dec 2026)
+const RUM=[
+ ['S','Fallen stars...','Moor of Fallen Skies','Grand Expedition with buffed Remnants, including a 10-rune one.',['fallen stars']],
+ ['S','Unknown ruins...','Exhumed Ruins','Blast all three leylines to open a free region.',['unknown ruins']],
+ ['S','Origin of the fall...','Obscure Island','Olroth and the Shattered Triskelion.',['origin of the fall']],
+ ['A','End of the circle...','Sprawling Jungle','Medved, the Fallen Seer. A boss worth farming.',['end of the circle']],
+ ['A','Endless cliffs','Craggy Peninsula','More rarity and extra Rogue Exiles in maps and Grand Expeditions.',['endless cliffs']],
+ ['A','Sulphite!','Scorched Cay','More rarity, plus a hidden boss you free for sulphite deposits.',['sulphite']],
+ ['A','Bleak and awful...','Barren Atoll','Several extra Strongboxes.',['bleak and awful']],
+ ['A','Reflective waters...','The Fractured Lake','Unique map with a special ring base.',['reflective waters']],
+ ['A','A good fellow...','Moment of Zen','The Nameless Seer grants a random unique.',['a good fellow','good fellow']],
+ ['A','Crazed Chieftain...','The Jade Isles','Map boss with a chance at Rakiata\'s Flow. The map fails if you die.',['crazed chieftain']],
+ ['B','Cold as ice...','Frigid Bluffs','Vaal relics and frozen bosses. Only for strong builds.',['cold as ice']],
+ ['B','Somethin\' fishy...','Bleached Shoals','Clam chests with Pearlescent Amulets.',['somethin fishy','something fishy','fishy']],
+ ['B','Warm but risky...','Grazed Prairie','Azmeri wisps, experience and hoards.',['warm but risky']],
+ ['B','It\'s dry at least...','Sloughed Gully','Woodman\'s Locker chests guarded by tougher monsters.',['dry at least']],
+ ['B','Nothin\' to drink...','Stagnant Basin','Oil derricks with explosions. Nothing special.',['nothin to drink','nothing to drink','to drink']],
+ ['B','All that glitters...','Castaway','Unique map with lots of gold.',['all that glitters','that glitters']],
+ ['C','The last to fall...','Mournful Cliffside','Vorana. Needed for the quest, then only if her drops sell.',['last to fall']],
+ ['C','Wild roaming free...','Lush Isle','Experience, Coalesced Corruption and totems. Good for levelling.',['wild roaming','roaming free']],
+ ['C','Almost paradise.','Untainted Paradise','Experience only, no item drops.',['almost paradise']],
+ ['D','Stardrinker...','Secluded Temple','Uhtred, with only a small chance at the Drained Mana Rune.',['stardrinker','star drinker']],
+];
+const SAGA={"Olroth's Saga":['A','The reliable way to farm the Shattered Triskelion.'],"Medved's Saga":['B','Use it when Medved\'s drops pay, otherwise sell it.'],"Vorana's Saga":['C','Usually worth more sold than used.'],"Uhtred's Saga":['C','Usually worth more sold than used.']};
+const GR={S:5,A:4,B:3,C:2,D:1};
+$('w-list').innerHTML=RUM.map((r,i)=>`<label><input type="checkbox" id="w-r${i}" value="${i}"><span><b class="g-${r[0]}" style="padding:0 6px;border-radius:5px;color:#140f08">${r[0]}</b> ${esc(r[1])}</span></label>`).join('');
+$('w-list').addEventListener('change',renderWaters);$('w-book').addEventListener('change',renderWaters);
+$('f-waters').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;e.target.value='';showImg('waters',f);
+  try{
+    const t=(await readPhoto(f,$('w-prog'))).toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/'/g,'').replace(/\s+/g,' ');
+    let n=0;RUM.forEach((r,i)=>{const hit=r[4].some(k=>t.includes(k)||fuzzyIn(t,k));$('w-r'+i).checked=hit;if(hit)n++});
+    const sg=Object.keys(SAGA).find(s=>t.includes(s.split("'")[0].toLowerCase()));$('w-book').value=sg||'';
+    if(!n)$('w-prog').innerHTML='<div class="err">I couldn\'t match any rumours in that photo. Tap the ones you see below.</div>';
+    renderWaters();
+  }catch(err){$('w-prog').innerHTML=`<div class="err">Couldn't read the photo. Tap the rumours below instead.</div>`}
+});
+function fuzzyIn(t,k){const w=t.split(' '),n=k.split(' ').length;for(let i=0;i+n<=w.length;i++)if(sim(w.slice(i,i+n).join(' '),k)>.8)return true;return false}
+function renderWaters(){
+  const el=$('r-waters');if(!el)return;
+  const sel=RUM.filter((r,i)=>$('w-r'+i)?.checked);
+  if(!sel.length){el.innerHTML='';return}
+  const best=sel.reduce((a,r)=>GR[r[0]]>GR[a[0]]?r:a,sel[0]);
+  const book=$('w-book').value,sg=SAGA[book];
+  const lb=PX['Expedition Logbook'],sp=book?PX[book]:null;
+  let v,c,why;
+  if(book){
+    if(GR[best[0]]>=4){v='USE';c='var(--good)';why=`${best[1]} is ${best[0]} tier, worth spending ${book} on.`}
+    else{v='SWAP LOGBOOK';c='var(--rare)';why=`The best rumour is only ${best[0]} tier. Don't burn ${book} here${sp?` (it sells for ~${exDiv(sp)})`:''}. Swap to a regular logbook, or save the Saga for its own target.`}
+  }else{
+    if(GR[best[0]]>=3){v='USE';c='var(--good)';why=`${best[1]} (${best[0]} tier) is worth a regular logbook.`}
+    else{v='SKIP';c='var(--bad)';why=`Best rumour is ${best[0]} tier. Look for a better tile.`}
+  }
+  el.innerHTML=`<div class="res"><div class="top">
+    <div class="big" style="color:${c}">${v}</div>
+    <p style="margin:6px 0 0;font-weight:700">${esc(why)}</p>
+    <p class="note" style="margin:4px 0 0">${lb?`Regular logbook ≈ ${esc(exDiv(lb))}`:''}${book&&sp?` · ${esc(book)} ≈ ${esc(exDiv(sp))} (${sg[0]} tier: ${esc(sg[1])})`:''}</p>
+  </div><div class="body">
+    ${sel.sort((a,b)=>GR[b[0]]-GR[a[0]]).map(r=>`<div class="rum"><div class="grade g-${r[0]}">${r[0]}</div><div><strong>${esc(r[1])}</strong><div style="color:var(--gold)">${esc(r[2])}</div><div style="color:var(--dim);font-size:15px">${esc(r[3])}</div></div></div>`).join('')}
+    <h3>Hold out for</h3><p style="margin:0">Fallen stars..., Unknown ruins... and Origin of the fall... are the S tier rumours. Turning a Saga on and off reshuffles the rumours shown, so check a few times.</p>
+    <p class="note">Grades from ConquestCapped's Expedition tier list, checked Dec 20, 2026. They can shift after patches.</p>
+  </div></div>`;
+}
+
+
+// ---------- REMNANTS (Runeshapes: wikily.gg list; rune ratings: ConquestCapped tier list, Dec 2026)
+const RSHAPES=[["Blacksmith's Whetstone",2,["Fire","Stone"],"4+"],["Lesser Vision Rune",1,["Rebirth","Electrocuting"],"8-35"],["Lesser Glacial Rune",1,["Cold","Momentum"],"4-16, 70+"],["Lesser Adept Rune",1,["Cold","Tempest"],"4-16, 70+"],["Lesser Iron Rune",1,["Stone","Momentum"],"4-16"],["Lesser Desert Rune",1,["Fire","Momentum"],"4-16, 70+"],["Lesser Resolve Rune",1,["Lightning","Tempest"],"4-16, 70+"],["Lesser Rebirth Rune",1,["Rebirth","Moon"],"5+"],["Lesser Storm Rune",1,["Lightning","Momentum"],"4-16, 70+"],["Lesser Inspiration Rune",1,["Rebirth","Cold"],"5-35, 65+"],["Lesser Robust Rune",1,["Fire","Tempest"],"4-16, 70+"],["Lesser Stone Rune",1,["Stone","Cold"],"5-16, 65+"],["Lesser Body Rune",1,["Stone","Electrocuting"],"5-16"],["Lesser Mind Rune",1,["Arcane","Electrocuting"],"5+"],["Lesser Ward Rune",1,["Arcane","Moon"],"5+"],["Vision Rune",1,["Vision","Protective"],"12-77"],["Glacial Rune",1,["Moon","Cyclonic"],"15+"],["Adept Rune",1,["Moon","Vision"],"15+"],["Iron Rune",1,["Protective","Cyclonic"],"15-77"],["Desert Rune",1,["Rage","Cyclonic"],"15-77"],["Resolve Rune",1,["Tidal","Vision"],"15+"],["Body Rune",1,["Protective","Volcanic"],"15-77"],["Rebirth Rune",1,["Vision","Protective"],"12-77"],["Storm Rune",1,["Tidal","Cyclonic"],"15-77"],["Mind Rune",1,["Volcanic","Fire"],"15-40, 50+"],["Inspiration Rune",1,["Electrocuting","Protective"],"12-77"],["Robust Rune",1,["Rage","Vision"],"15+"],["Stone Rune",1,["Protective","Tidal"],"15+"],["Ward Rune",1,["Volcanic","Fire"],"15-40, 50+"],["Charging Rune",1,["Sky","Tidal","Stone"],"15+"],["Greater Vision Rune",1,["Vision","Protective","Cold"],"12-77"],["Greater Glacial Rune",1,["Moon","Cyclonic","Rage"],"15+"],["Greater Adept Rune",1,["Moon","Vision","Lightning"],"15+"],["Greater Iron Rune",1,["Protective","Cyclonic","Celestial"],"30-77"],["Greater Desert Rune",1,["Rage","Cyclonic","Earth"],"30-77"],["Greater Resolve Rune",1,["Tidal","Vision","Earth"],"30+"],["Greater Body Rune",1,["Protective","Volcanic","Stone"],"30-77"],["Greater Rebirth Rune",1,["Vision","Protective","Rebirth"],"12-77"],["Greater Storm Rune",1,["Tidal","Cyclonic","Vision"],"30-77"],["Greater Mind Rune",1,["Volcanic","Fire","Rebirth"],"30+"],["Greater Inspiration Rune",1,["Electrocuting","Protective","Rebirth"],"12-77"],["Greater Robust Rune",1,["Rage","Vision","Rage"],"30+"],["Greater Stone Rune",1,["Protective","Tidal","Celestial"],"30+"],["Greater Ward Rune",1,["Protective","Ward","Lightning"],"30+"],["Greater Charging Rune",1,["Protective","Ward","Fire"],"30+"],["Warding Rune of Reinforcement",1,["Lightning","Ward","Electrocuting"],"15+"],["Warding Rune of Protection",1,["Vision","Protective","Electrocuting"],"12+"],["Warding Rune of Disintegration",1,["Cold","Stone","Electrocuting"],"15+"],["Warding Rune of Desperation",1,["Bloodletting","Stone","Electrocuting"],"15+"],["Warding Rune of Courage",1,["Cold","Ward","Electrocuting"],"15+"],["Warding Rune of Nourishment",1,["Rebirth","Stone","Electrocuting"],"15+"],["Warding Rune of Stability",1,["Cold","Ward","Arcane","Stone"],"30+"],["Warding Rune of Glancing",1,["Tidal","Ward","Protective","Stone"],"30+"],["Warding Rune of Heart",1,["Electrocuting","Ward","Vision","Stone"],"30+"],["Warding Rune of Annihilation",1,["Vision","Ward","Electrocuting","Stone"],"30+"],["Warding Rune of Salvaging",1,["Cyclonic","Ward","Moon","Stone"],"30+"],["Warding Rune of Symbiosis",1,["Tempest","Ward","Life","Stone"],"30+"],["Rune of Vitality",1,["Moon","Electrocuting","Cold","Adaptive"],"15+"],["Rune of the Hunt",1,["Earth","Electrocuting","Cold","Volcanic"],"15+"],["Rune of Liberation",1,["Earth","Cyclonic","Cold","Life"],"15+"],["Rune of Culmination",1,["Moon","Prismatic","Cold","Life"],"15+"],["Rune of Renown",1,["Arcane","Electrocuting","Fire","Life"],"15+"],["Rune of Accumulation",1,["Earth","Cyclonic","Fire","Moon"],"15+"],["Rune of Foundations",1,["Arcane","Cyclonic","Fire","Protective"],"15+"],["Rune of the Prism",1,["Sky","Electrocuting","Fire","Protective"],"15+"],["Rune of the Blossom",1,["Moon","Cyclonic","Lightning","Protective"],"15+"],["Rune of Consistency",1,["Sky","Cyclonic","Momentum","Vision"],"15+"],["Rune of Reach",1,["Arcane","Momentum","Lightning","Vision"],"15+"],["Ancient Rune of Splinters",1,["Moon","Tempest","Lightning","Opulent"],"15+"],["Ancient Rune of the Horde",1,["Volcanic","Bloodletting","Momentum","Opulent"],"50+"],["Ancient Rune of Animosity",1,["Volcanic","Momentum","Rage","Opulent"],"50+"],["Ancient Rune of Detonation",1,["Toxic","Adaptive","Tempest","Opulent"],"50+"],["Ancient Rune of Retaliation",1,["Volcanic","Sky","Momentum","Opulent"],"50+"],["Ancient Rune of Dueling",1,["Volcanic","Earth","Stone","Opulent"],"50+"],["Ancient Rune of Extraction",1,["Volcanic","Bloodletting","Ward","Earth"],"50+"],["Rune of Vital Flame",1,["Volcanic","Lightning","Earth","Tempest"],"50+"],["Rune of Confrontation",1,["Sky","Tidal","Electrocuting","Tempest"],"15+"],["Ancient Rune of the Titan",1,["Toxic","Bloodletting","Rage","Opulent"],"50+"],["Ancient Rune of Shattering",1,["Toxic","Tidal","Lightning","Opulent"],"50+"],["Ancient Rune of Prowess",1,["Sky","Momentum","Arcane","Opulent"],"15+"],["Ancient Rune of Control",1,["Earth","Adaptive","Moon","Opulent"],"15+"],["Ancient Rune of Discovery",1,["Toxic","Celestial","Sky","Opulent"],"50+"],["Ancient Rune of Decay",1,["Toxic","Adaptive","Arcane","Opulent"],"50+"],["Ancient Rune of Witchcraft",1,["Arcane","Bloodletting","Celestial","Opulent"],"15+"],["Warding Rune of Armature",1,["Ward","Volcanic","Bond","Stone","Vision"],"45+"],["Warding Rune of Obsession",1,["Ward","Life","Rage","Stone","Fire"],"45+"],["Warding Rune of Equinox",1,["Ward","Tempest","Protective","Stone","Bloodletting"],"45+"],["Warding Rune of Bodyguards",1,["Ward","Protective","Oath","Stone","Prismatic"],"45+"],["Warding Rune of Hollowing",1,["Ward","Lightning","Soul","Stone","Arcane"],"45+"],["Masterwork Rune",1,["Prismatic","Wisdom","Sky","Arcane","Rebirth"],"55+"],["Craiceann's Rune of Warding",1,["Life","Tidal","Cold","Time","Ward"],"65+"],["Saqawal's Rune of Erosion",1,["Rebirth","Sky","Vision","Time","Toxic"],"65+"],["Farrul's Rune of the Hunt",1,["Vision","Bloodletting","Bond","Time","Rage"],"65+"],["Craiceann's Rune of Recovery",1,["Death","Tidal","Soul","Time","Rage"],"65+"],["Fenumus' Rune of Spinning",1,["Momentum","Toxic","Tempest","Time","Protective"],"65+"],["Fenumus' Rune of Draining",1,["Death","Toxic","Cold","Time","Arcane"],"65+"],["Thane Myrk's Rune of Summer",1,["Fire","Bond","Rage","Time","Death"],"65+"],["Lady Hestra's Rune of Winter",1,["Tidal","Cold","Cyclonic","Time","Tempest"],"65+"],["Thane Leld's Rune of Spring",1,["Lightning","Bond","Volcanic","Time","Electrocuting"],"65+"],["The Greatwolf's Rune of Claws",1,["Bloodletting","Rage","Momentum","Time","Toxic"],"65+"],["The Greatwolf's Rune of Willpower",1,["Tidal","Rage","Toxic","Time","Momentum"],"65+"],["Saqawal's Rune of the Sky",1,["Rebirth","Sky","Bloodletting","Time","Volcanic"],"65+"],["Fenumus' Rune of Agony",1,["Volcanic","Toxic","Adaptive","Time","Vision"],"65+"],["Farrul's Rune of Grace",1,["Momentum","Bloodletting","Adaptive","Time","Life"],"65+"],["Perfect Orb of Augmentation",1,["Adaptive","Time","Sky","Tidal","Rebirth"],"70+"],["Perfect Orb of Transmutation",1,["Adaptive","Death","Sky","Oath","Celestial"],"70+"],["Thane Grannell's Rune of Mastery",1,["Electrocuting","Bond","Tidal","Time","Prismatic"],"65+"],["Saqawal's Rune of Memory",1,["Arcane","Sky","Soul","Time","Moon"],"65+"],["Courtesan Mannan's Rune of Cruelty",1,["Bloodletting","Cold","Toxic","Time","Volcanic"],"65+"],["Thane Girt's Rune of Wildness",1,["Rage","Bond","Rage","Time","Volcanic"],"65+"],["Countess Seske's Rune of Archery",1,["Time","Tempest","Sky","Wisdom","Ward","Oath"],"70+"],["Hedgewitch Assandra's Rune of Wisdom",1,["Time","Ward","Arcane","Wisdom","Sky","Oath"],"70+"],["Farrul's Rune of the Chase",1,["Time","Bloodletting","Cyclonic","Wisdom","Death","Oath"],"70+"],["Breath of Aldur",1,["Soul","Cold","Cyclonic","Tidal","Power","Wisdom","Bond"],"70+"],["Passion of Aldur",1,["Soul","Fire","Rage","Life","Power","Wisdom","Earth"],"70+"],["Ire of Aldur",1,["Soul","Lightning","Electrocuting","Sky","Power","Wisdom","Celestial"],"70+"],["Astrid's Creativity",1,["Wisdom","Arcane","Time","Adaptive","Power","Volcanic","Death"],"70+"],["Betrayal of Aldur",1,["Soul","Toxic","Bond","Death","Power","Wisdom","Volcanic"],"70+"],["Cadigan's Epiphany",1,["Wisdom","Sky","Oath","Protective","Power","Soul","Bloodletting"],"70+"],["Vorana's Carnage",1,["Rage","Bond","Cold","Fire","Power","Bloodletting","Opulent","Stone"],"70+"],["Katla's Gloom",1,["Toxic","Bond","Death","Rebirth","Power","Vision","Opulent","Celestial"],"70+"],["Thrud's Might",1,["Tempest","Bond","Earth","Death","Power","Ward","Opulent","Rebirth"],"70+"],["Kolr's Hunt",1,["Momentum","Bond","Sky","Tempest","Power","Rage","Opulent","Moon"],"70+"],["Medved's Tending",1,["Earth","Bond","Protective","Prismatic","Power","Life","Opulent","Adaptive"],"70+"],["Uhtred's Sidereus",1,["Time","Bond","Moon","Cyclonic","Power","Volcanic","Opulent","Cold"],"70+"],["Serle's Triumph",1,["Wisdom","Momentum","Protective","Moon","Power","Oath","Sky","Tidal"],"70+"],["Aldur's Legacy",1,["Celestial","Wisdom","Power","Prismatic","Fire","Death","Earth","Protective","Time","Bond"],"78+"]];
+const RUNE={Opulent:['S','Rarer monsters. The best rune to carry down a chain'],Power:['S','Upgrades the other runic modifiers on the Remnant'],Death:['A','Slain monsters may merge into stronger ones: more loot'],Bond:['A','Rares can pass a modifier on when they die'],Oath:['A','Summons allies and gains Runic Ward: more monsters'],Soul:['A','Union of Souls: a loot rune'],Time:['B','Slain monsters may come back at higher rarity'],Wisdom:['B','More experience'],Rebirth:['C','Monsters can be reborn on death'],Life:['C','Monsters share life: bad for single-target builds'],Ward:['C','Runic Ward: tankier packs'],Fire:['C','Extra fire damage'],Cold:['C','Extra cold damage'],Lightning:['C','Extra lightning damage'],Earth:['C','Ground hazards'],Moon:['C','Ground hazards'],Sky:['C','Ground hazards'],Tidal:['C','Ground hazards'],Stone:['D','Armour, stun threshold, Earthly Prison: avoid with physical hit builds'],Arcane:['D','Extra ES and a stunning nova: avoid with low stun defence'],Momentum:['D','Faster monsters: avoid with freeze and slow builds'],Rage:['D','Monsters enrage: avoid with weak defences'],Protective:['D','Proximity shields: avoid with ranged builds'],Adaptive:['D','Adapts to damage taken: avoid with single-element builds'],Vision:['D','Reflects curses, may reflect shock and chill'],Tempest:['D','Immune to shock and chill: avoid with those builds'],Prismatic:['D','Can shock and chill, extra resistances: avoid with elemental builds'],Bloodletting:['D','Life leech and Corrupted Blood: avoid with leech builds'],Cyclonic:['F','Exposure, Armour Break, Wither: dangerous with low resistances'],Volcanic:['F','Fire, Ignite, burning ground: dangerous for melee'],Electrocuting:['F','Lightning, Electrocute, shocked ground: locks you in place'],Toxic:['F','Poison and toxic volatiles: dangerous for melee and low chaos res'],Celestial:['F','Elemental explosions on death: punishes melee']};
+const SPECIAL=['Random Currency','Rare Unique Item','Very Rare Unique Item'];
+function remList(){$('rshapes').innerHTML=[...new Set([...RSHAPES.map(r=>r[0]),...Object.keys(PX),...SPECIAL])].map(n=>`<option value="${esc(n)}">`).join('')}remList();
+let RSEL=[]; // [{n,q}]
+function remRender(){
+  $('m-list').innerHTML=RSEL.map((o,i)=>`<button data-i="${i}" aria-label="Remove ${esc(o.n)}">${o.q>1?o.q+'× ':''}${esc(o.n)} ✕</button>`).join('');
+  const el=$('r-rem');if(!RSEL.length){el.innerHTML='';return}
+  const rows=RSEL.map(({n,q})=>{const p=PX[n];return{n,q,v:p!=null?p*q:null}}).sort((a,b)=>(b.v??-1)-(a.v??-1));
+  // one unit for every row so they compare at a glance: divines if the best is worth half a divine or more, else exalts
+  const div=LG?.divine||0,useDiv=div&&(rows[0].v??0)>=div*.5;
+  const U=x=>x==null?'?':useDiv?`${(x/div).toFixed(x/div>=10?1:2)} div`:`${fmtEx(x)} ex`;
+  const fixed=rows.filter(r=>r.v!=null),best=fixed[0],pick=best||rows[0],next=fixed[1];
+  // Random rewards: GGG doesn't publish their pools, so show what they'd need to roll to beat the best fixed reward
+  const uq=Object.values(UQ).map(v=>v[0]).filter(x=>x>0).sort((a,b)=>a-b);
+  const cur=Object.keys(PX).filter(n=>PC[n]==='Currency'&&PX[n]>0);
+  const uqMed=uq.length?uq[Math.floor(uq.length/2)]:null,uqRow=rows.find(r=>/Unique/.test(r.n));
+  const gamble=best&&uqRow&&uqMed!=null&&uqMed>=best.v*1.5?uqRow:null; // a typical unique clearly beats the best fixed reward
+  const randomNote=r=>{
+    if(!best)return '';
+    if(r.n==='Random Currency'){const each=best.v/r.q,beat=cur.filter(n=>PX[n]>=each).sort((a,b)=>PX[b]-PX[a]);
+      return `To beat ${esc(best.n)} the ${r.q} drops must average <b>${esc(U(each))}</b> each. Only ${beat.length} of ${cur.length} currencies are worth that alone${beat.length?` (${beat.slice(0,5).map(esc).join(', ')}${beat.length>5?'…':''})`:''}, and the common orbs are worth far less, so this usually loses.`}
+    if(/Unique/.test(r.n)&&uq.length){const med=uq[Math.floor(uq.length/2)],over=uq.filter(x=>x>=best.v).length/uq.length;
+      return `Half of all ${uq.length} priced uniques sell for <b>${esc(U(med))}</b> or more, and ${Math.round(over*100)}% are worth more than ${esc(best.n)}. Treat that as rough: GGG doesn't publish which uniques this reward can give, and expensive uniques drop far less often than cheap ones.`}
+    return '';
+  };
+  el.innerHTML=`<div class="res"><div class="top">
+    ${gamble?`<div class="note" style="margin:0">Best bet</div><div class="name" style="color:var(--uniq)">${esc(gamble.n)}</div><p style="margin:6px 0 10px;font-weight:700">Even a middle-of-the-pack unique (${esc(U(uqMed))}) is worth more than the best guaranteed reward here.</p>`:''}
+    <div class="note" style="margin:0">Best guaranteed pick</div>
+    <div class="name" style="color:var(--uniq)">${pick.q>1?pick.q+'× ':''}${esc(pick.n)}</div>
+    <div class="big" style="margin-top:6px">${pick.v!=null?esc(U(pick.v)):'No price yet'}</div>
+    <p style="margin:6px 0 0;font-weight:700">${next&&pick.v!=null?`${esc(U(pick.v-next.v))} more than ${esc(next.n)}.`:'Highest value of the priced options.'}</p>
+  </div><div class="body">
+    ${rows.map(r=>`<div class="opt2"><div class="hd"><strong>${r.q>1?r.q+'× ':''}${esc(r.n)}</strong><b style="color:var(--gold);white-space:nowrap;text-align:right">${r.v!=null?esc(U(r.v))+(r.q>1?`<br><small style="color:var(--dim);font-weight:500">${esc(U(r.v/r.q))} each</small>`:''):(SPECIAL.includes(r.n)?'random':'no price')}</b></div>${PV[r.n]!=null&&PV[r.n]<1000?'<div class="note" style="margin:0;color:var(--rare)">Few trades: this price may be off</div>':''}${randomNote(r)?`<p class="note" style="margin:6px 0 0;color:var(--ink)">${randomNote(r)}</p>`:''}</div>`).join('')}
+    <h3>Rune borders</h3>
+    <ul class="pl">
+      <li><b style="color:var(--gold)">Gold border:</b> that rune passes to every monster from later Remnants in the chain. Opulent or Power on gold is what you want.</li>
+      <li><b style="color:#b98cff">Purple pre-socketed rune:</b> the rune that came with the Remnant. Purple usually means a stronger reward pool.</li>
+      <li>Choose before you detonate, or the game picks a random reward.</li>
+    </ul>
+    <p class="note">All prices in ${useDiv?'divines':'exalts'} for ${esc(LG?.league||'your league')}, live market averages.</p>
+  </div></div>`;
+}
+$('m-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;RSEL.splice(+b.dataset.i,1);remRender()};
+$('m-add').addEventListener('change',e=>{const raw=e.target.value.trim(),m=raw.match(/^(\d+)\s*[x×]\s*(.+)$/i),q=m?+m[1]:1,v=(m?m[2]:raw).toLowerCase();const n=[...new Set([...RSHAPES.map(x=>x[0]),...Object.keys(PX),...SPECIAL])].find(x=>x.toLowerCase()===v);if(n&&!RSEL.some(o=>o.n===n)){RSEL.push({n,q});remRender()}e.target.value=''});
+$('f-rem').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;e.target.value='';showImg('rem',f);
+  try{
+    const t=await readPhoto(f,$('m-prog'),'dark'); // the list is dark text on light parchment
+    // rewards are either a known Runeshape (e.g. Ancient Rune of Prowess) or "3x Chaos Orb" style currency
+    const pool=[...new Set([...RSHAPES.map(r=>r[0]),...Object.keys(PX),...SPECIAL])].map(n=>[n,n.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()]);
+    const found=new Map();
+    for(const l of t.split(/\n/)){
+      const qm=l.match(/(\d+)\s*[x×X%*]\s*[A-Za-z]/),q=qm?+qm[1]:1;
+      const L=l.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim(),W=L.split(' ');if(L.length<4)continue;
+      let best=null,bs=qm?.72:.82;for(const [n,nl] of pool){const k=nl.split(' ').length;for(let i=0;i+k<=W.length;i++){const s=sim(W.slice(i,i+k).join(' '),nl)+k*.002;if(s>bs){bs=s;best=n}}}
+      if(best){const o=found.get(best),e={q:q>0&&q<100?q:1,s:bs,x:!!qm};if(!o)found.set(best,e);else{if(e.x&&!o.x)o.q=e.q,o.x=true;if(e.s>o.s)o.s=e.s}}
+    }
+    const keys=[...found.keys()];
+    const list=keys.filter(n=>!keys.some(m=>m!==n&&m.toLowerCase().includes(n.toLowerCase()))).map(n=>({n,q:found.get(n).q}));
+    RSEL=list;remRender();
+    if(!list.length)$('m-prog').innerHTML='<div class="err">I couldn\'t match any Runeshape names. Add them with the box below.</div>';
+  }catch(err){$('m-prog').innerHTML='<div class="err">Couldn\'t read the photo. Add the options with the box below.</div>'}
+});
+window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX}};
+}
+</script>
+<script src="craft.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

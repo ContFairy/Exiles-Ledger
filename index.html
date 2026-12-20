@@ -491,7 +491,7 @@ function analyse(){
     const req=bl.findIndex(l=>/requires|level \d/i.test(l)),isImp=l=>IMPS.some(t=>Math.max(sim(norm(l).split(' ').filter(w=>VOCAB?.has(w)||w==='#').join(' '),t),sim(norm(l).replace(/^[^#a-z]+/,''),t))>.75),ii=impl?bl.findIndex(isImp):-1;
     const here=[];
     bl.forEach((l,i)=>{
-      if(i===ii||(ii>=0&&isImp(l)))return;
+      if(ii>=0&&i>=ii&&i<ii+IMPS.length&&isImp(l))return; // the implicit line(s) only: an explicit mod can use the same words
       const r=rollTier(base,l);if(r)r._i=i;
       if(r&&((ii>=0&&i<ii&&i>req)||(!r.fit&&isRune(l)))){augs.set(r.mod.group,{line:r.line});return}
       if(!r&&/\d/.test(l)&&isRune(l)&&i>req&&(ii<0||i<ii)){const k=norm(l).split(' ').filter(w=>VOCAB?.has(w)).join(' ');if(!augs.has(k))augs.set(k,{line:l.replace(/^[^\da-z+]*(?=[\d+])/i,'').replace(/[^a-z\d%)]+$/i,'')});return}
@@ -516,7 +516,7 @@ function analyse(){
   for(const r of mods)r.des=desir(r.mod,base);
   const val=mods.reduce((a,r)=>a+tq(r.tier)*DW[r.des],0),vMax=val+open*DW[3]*.8;
   const nDes=mods.filter(r=>r.des>=2).length;
-  const grade2=magic?null:val>=3.2?['Excellent','var(--uniq)','Strong mods that buyers want, at high tiers. Check trade carefully: items like this can sell for divines.']:val>=2.3?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:open&&vMax>=2.3?['Slam base','var(--rare)',`${nDes} of ${mods.length} mods are ones buyers want, with ${open} open ${open===1?'affix':'affixes'}. The value is in slamming it: see “If you slam it”.`]:val>=1.4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value: too few wanted mods at good tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or item level alone is in demand.'];
+  const grade2=magic?null:val>=3.2?['Excellent','var(--uniq)','Strong mods that buyers want, at high tiers. Check trade carefully: items like this can sell for divines.']:val>=2.3?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:open&&vMax>=2.3&&!/corrupted/i.test(raw)?['Slam base','var(--rare)',`${nDes} of ${mods.length} mods are ones buyers want, with ${open} open ${open===1?'affix':'affixes'}. The value is in slamming it: see “If you slam it”.`]:val>=1.4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value: too few wanted mods at good tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or item level alone is in demand.'];
   const grade=grade2||(magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.']);
   const stats=statRolls.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:Math.floor(Math.abs(r.val)*0.9)}}));
   const q={query:{status:{option:'online'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{})},sort:{price:'asc'}};
@@ -887,7 +887,7 @@ $('f-rem').addEventListener('change',async e=>{
     if(!list.length)$('m-prog').innerHTML='<div class="err">I couldn\'t match any Runeshape names. Add them with the box below.</div>';
   }catch(err){$('m-prog').innerHTML='<div class="err">Couldn\'t read the photo. Add the options with the box below.</div>'}
 });
-window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX}};
+window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX}};window.__dbg=s=>eval(s);
 }
 </script>
 <script src="craft.js"></script>

@@ -50,7 +50,7 @@ def main():
         raise SystemExit('no hours fetched')
     hours.sort()
     newest = hours[-1][0]
-    agg = defaultdict(lambda: defaultdict(lambda: [0, 0, 0, 0, 0]))  # league -> (a,b) -> [units a, units b, hours, last-hour a, last-hour b]
+    agg = defaultdict(lambda: defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0]))  # league -> (a,b) -> [units a, units b, hours, last-hour a, last-hour b, last-2h a, last-2h b]
     for h, markets in hours:
         for m in markets:
             a, b = m['market_pair']
@@ -65,6 +65,8 @@ def main():
             row[0] += va; row[1] += vb; row[2] += 1
             if h == newest:
                 row[3] += va; row[4] += vb
+            if h >= newest - 3600:
+                row[5] += va; row[6] += vb
     names = json.load(open(os.path.join(ROOT, 'tools', 'cx_names.json'), encoding='utf-8'))
     out = {'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'hourFrom': hours[0][0], 'hourTo': newest + 3600,
            'hours': len(hours), 'source': 'Path of Exile 2 Currency Exchange, official hourly digest', 'leagues': {}, 'names': {}}
@@ -72,7 +74,7 @@ def main():
     for lg, pairs in agg.items():
         if len(pairs) < 30:   # tiny private leagues
             continue
-        out['leagues'][lg] = [[a, b, va, vb, n, la, lb] for (a, b), (va, vb, n, la, lb) in sorted(pairs.items())]
+        out['leagues'][lg] = [[a, b, va, vb, n, la, lb, v2a, v2b] for (a, b), (va, vb, n, la, lb, v2a, v2b) in sorted(pairs.items())]
         for a, b in pairs:
             used.add(a); used.add(b)
     out['names'] = {k: names.get(k, k) for k in sorted(used)}

@@ -1,0 +1,24 @@
+# Every hour: fetch GGG's public Currency Exchange digest and commit data/pairs.json for the app's Trade tab.
+name: Exchange rates
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rates
+  cancel-in-progress: true
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/fetch_rates.py
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/pairs.json
+          git diff --cached --quiet || (git commit -m "Exchange rates $(date -u +'%Y-%m-%d %H:00 UTC')" && git pull --rebase -q && git push)

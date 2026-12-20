@@ -33,12 +33,12 @@ header{padding:20px 16px 0;max-width:760px;margin:0 auto;display:flex;flex-wrap:
 header h1{font-size:32px;font-weight:800}
 header p{margin:4px 0 0;color:var(--dim);font-size:15px}
 #league{width:auto;min-height:40px;font-size:14px;padding:6px 10px}
-nav{display:flex;gap:6px;max-width:760px;margin:12px auto 0;padding:8px 16px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
-nav button{flex:1;min-width:0;min-height:48px;padding:0 2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--dim);font-family:Cinzel,serif;font-weight:600;font-size:12px;letter-spacing:-.2px}
+nav{display:flex;gap:4px;max-width:760px;margin:12px auto 0;padding:8px 16px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+nav button{flex:1;min-width:0;min-height:48px;padding:0 2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--dim);font-family:Cinzel,serif;font-weight:600;font-size:11px;letter-spacing:-.3px}
 nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
 </style>
 <header>
-  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 9 · Dec 20</p></div>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 10 · Dec 20</p></div>
   <select id="league" aria-label="League"></select>
 </header>
 <nav role="tablist">
@@ -47,6 +47,7 @@ nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color
   <button role="tab" id="t-rem" aria-selected="false" data-v="rem">Remnant</button>
   <button role="tab" id="t-craft" aria-selected="false" data-v="craft">Craft</button>
   <button role="tab" id="t-flip" aria-selected="false" data-v="flip">Flips</button>
+  <button role="tab" id="t-ritual" aria-selected="false" data-v="ritual">Ritual</button>
 </nav>
 
 <style>
@@ -142,6 +143,35 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
       <li>Every order costs gold up front, and cancelling doesn't refund it. Skip anything where the margin is only a few percent.</li>
     </ol>
     <p class="note">Gaps and fees from ConquestCapped's and Dving's 1.0 flipping guides; prices from the feed shown above.</p>
+  </details>
+</section>
+
+<section class="view" id="v-ritual">
+  <h2 style="font-size:26px">Ritual favours</h2>
+  <p class="note">Add what's on the Favours page: hover each item in game, type its name here and its Tribute cost. The app finds the best buys for your Tribute and what to defer.</p>
+  <div class="row" style="margin-top:4px">
+    <div style="flex:1;min-width:140px"><label for="ri-trib" style="margin-top:0">Tribute you have</label><input type="number" id="ri-trib" inputmode="numeric" placeholder="e.g. 8500"></div>
+    <div style="flex:1;min-width:140px"><label for="ri-res" style="margin-top:0">Keep in reserve</label><input type="number" id="ri-res" inputmode="numeric" value="1000"></div>
+  </div>
+  <label for="ri-name">Favour</label>
+  <input type="search" id="ri-name" list="ri-items" placeholder="Start typing, e.g. Omen of Whittling">
+  <datalist id="ri-items"></datalist>
+  <div class="row" style="margin-top:6px">
+    <div style="flex:1;min-width:110px"><label for="ri-cost" style="margin-top:4px">Tribute cost</label><input type="number" id="ri-cost" inputmode="numeric" placeholder="e.g. 4200"></div>
+    <div style="flex:1;min-width:110px;display:flex;align-items:flex-end"><button class="btn" id="ri-add" style="width:100%">Add</button></div>
+  </div>
+  <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:8px"><input type="checkbox" id="ri-red" style="width:22px;height:22px"> Red border (leaves the deferral pool if you skip it)</label>
+  <div id="ri-list" style="margin-top:10px"></div>
+  <div id="ri-out"></div>
+  <details class="raw"><summary>How Ritual favours work in 1.0</summary>
+    <ul class="pl">
+      <li>The Favours page shows each item's Tribute price, most expensive at the top left. Hover an item to see its name.</li>
+      <li><b>Defer</b> pays roughly 10–15% of the price. Part becomes a discount when the item comes back, the rest is a fee you lose.</li>
+      <li><b>Reroll</b> costs about 1,000 Tribute before reductions, once per map by default.</li>
+      <li>Keep 1,000–1,500 Tribute after your last reroll so you can defer a surprise expensive item.</li>
+      <li>A red border means you've skipped it too often: defer it now or it's gone.</li>
+    </ul>
+    <p class="note">From ConquestCapped's 1.0 Ritual guides. Prices: poe.ninja via the price feed.</p>
   </details>
 </section>
 
@@ -296,7 +326,7 @@ function setLeague(slug){
   UQ=LG.uniques||{};
   const div=LG.divine;
   $('feedline').textContent=`${LG.league} · 1 div ≈ ${fmtEx(div)} ex · prices ${new Date(LG.updatedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;
-  renderWaters();try{remList();remRender()}catch{};try{renderFlips()}catch(e){$('f-list').innerHTML='<div class="err">'+esc(e.message)+'</div>'}
+  renderWaters();try{remList();remRender()}catch{};try{ritList();ritRender()}catch{};try{renderFlips()}catch(e){$('f-list').innerHTML='<div class="err">'+esc(e.message)+'</div>'}
 }
 const exDiv=x=>x==null?'?':LG?.divine&&x>=LG.divine*0.5?`${(x/LG.divine).toFixed(x/LG.divine>=10?0:1)} div`:`${fmtEx(x)} ex`;
 function initFeed(){
@@ -761,6 +791,47 @@ function renderFlips(){
     <h3>Avoid</h3><p class="note" style="margin:0">Very expensive singles (Hinekora's Lock, Mirror), thin lineage gem books, anything falling every day, and the Divine/Chaos/Exalted trio itself (2–3% gap, eaten by gold when you ask for Exalted).</p>`;
   $('f-list').querySelectorAll('li[data-n]').forEach(li=>li.onclick=()=>{$('fc-item').value=li.dataset.n;$('fc-buy').value='';$('fc-sell').value='';$('fc-gold').value='';calc();$('fc-item').scrollIntoView({behavior:'smooth',block:'center'})});
 }
+// ---------- RITUAL: best favours for the Tribute you have
+let RIT=store.get('ritual',[]); // [{n,c,red}]
+const ritVal=n=>{if(PX[n]!=null)return PX[n];if(UQ[n])return UQ[n][0];const k=Object.keys(UQ).filter(k=>k.replace(/\s*\(.*\)$/,'')===n);return k.length?Math.min(...k.map(x=>UQ[x][0])):null};
+const ritVol=n=>PV[n]??null;
+function ritList(){const uq=[...new Set(Object.keys(UQ).map(k=>k.replace(/\s*\(.*\)$/,'')))];$('ri-items').innerHTML=[...Object.keys(PX).filter(n=>/^Omen|Orb|Divine|Chaos|Exalt|Idol|Audience|Essence|Catalyst|Rune|Soul Core|Liquid|Splinter|Fragment|Tablet|Waystone|Expedition|Logbook/i.test(n)||PC[n]==='Omens'),...uq].sort().map(n=>`<option value="${esc(n)}">`).join('')}
+function ritRender(){
+  store.set('ritual',RIT);
+  $('ri-list').innerHTML=RIT.length?`<div class="chips2">${RIT.map((o,i)=>`<button data-i="${i}" aria-label="Remove ${esc(o.n)}">${esc(o.n)} · ${o.c.toLocaleString()}${o.red?' · red':''} ✕</button>`).join('')}<button id="ri-clear" style="border-color:var(--bad);color:var(--bad)">Clear page</button></div>`:'';
+  $('ri-list').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{RIT.splice(+b.dataset.i,1);ritRender()});
+  if($('ri-clear'))$('ri-clear').onclick=()=>{RIT=[];ritRender()};
+  setTimeout(()=>document.querySelectorAll('.ri-d').forEach(b=>b.onclick=()=>{const o=RIT[+b.dataset.i];o.d=!o.d;ritRender()}));
+  const out=$('ri-out');if(!RIT.length){out.innerHTML='';return}
+  const T=parseFloat($('ri-trib').value)||0,R=Math.max(0,parseFloat($('ri-res').value)||0);
+  const dSpent=RIT.filter(o=>o.d).reduce((a,o)=>a+Math.round(o.c*.15),0),budget=Math.max(0,T-R-dSpent);
+  const rows=RIT.map((o,i)=>{const v=ritVal(o.n);return {...o,i,v,per:v!=null&&o.c>0?v/o.c*1000:null,vol:ritVol(o.n)}});
+  const best=Math.max(0,...rows.map(r=>r.v||0)),div=LG?.divine||300,inDiv=best>=div*.5;
+  const U=x=>x==null?'no price':inDiv?`${(x/div).toFixed(x/div>=10?1:2)} div`:`${fmtEx(x)} ex`;
+  // best set of buys within budget (small list, so try every combination)
+  const priced=rows.filter(r=>r.v!=null&&r.c>0&&!r.d);let pick=[],pv=0;
+  const n=Math.min(priced.length,16);
+  for(let m=1;m<(1<<n);m++){let c=0,v=0;for(let j=0;j<n;j++)if(m>>j&1){c+=priced[j].c;v+=priced[j].v}if(c<=budget&&v>pv){pv=v;pick=priced.filter((_,j)=>m>>j&1)}}
+  const pickSet=new Set(pick.map(r=>r.i)),spent=pick.reduce((a,r)=>a+r.c,0);
+  // defer: worth a lot, not bought, and you can afford roughly 15% of its price from what's left
+  const topPer=Math.max(0,...priced.filter(r=>r.c<=budget).map(r=>r.per||0));
+  const suggest=rows.filter(r=>!r.d&&!pickSet.has(r.i)&&r.v!=null&&(r.red&&r.v>=div*.1||r.v>=div&&r.c>T-R)).sort((a,b)=>b.v-a.v);
+  const sorted=rows.slice().sort((a,b)=>(b.per??-1)-(a.per??-1));
+  out.innerHTML=`<div class="res" style="margin-top:12px"><div class="top">
+    ${T?`<div class="note" style="margin:0">Best buys with ${budget.toLocaleString()} Tribute (${T.toLocaleString()} minus ${R.toLocaleString()} reserve${dSpent?` and about ${dSpent.toLocaleString()} for deferrals`:''})</div>
+      <div class="big" style="margin-top:6px">${pick.length?U(pv):'Nothing fits'}</div>
+      ${pick.length?`<ul class="pl" style="margin-top:6px">${pick.map(r=>`<li><b>${esc(r.n)}</b> · ${r.c.toLocaleString()} Tribute · ${U(r.v)}${r.per<topPer*.1?' <span class="note">(low value: only if nothing better comes up)</span>':''}</li>`).join('')}${RIT.filter(o=>o.d).map(o=>`<li>Defer <b>${esc(o.n)}</b> · about ${Math.round(o.c*.1).toLocaleString()}–${Math.round(o.c*.15).toLocaleString()} Tribute</li>`).join('')}</ul><p class="note">Uses about ${(spent+dSpent).toLocaleString()} Tribute, leaving ${(T-spent-dSpent).toLocaleString()}.</p>`:'<p class="note">Nothing priced fits your budget. Defer the best one below, or reroll.</p>'}`
+    :'<p style="margin:0;font-weight:700">Enter your Tribute above to see the best buys. Until then, the list is sorted by value per 1,000 Tribute.</p>'}
+  </div><div class="body">
+    <h3 style="margin-top:0">Value per 1,000 Tribute</h3>
+    <ul class="mods">${sorted.map(r=>`<li><span><b style="color:${pickSet.has(r.i)?'var(--good)':'var(--gold)'}">${pickSet.has(r.i)?'✓ Buy: ':r.d?'Defer: ':''}${esc(r.n)}</b><br><small style="color:var(--dim)">${r.c.toLocaleString()} Tribute · worth ${U(r.v)}${r.vol!=null&&r.vol<1000?' · few trades, price less reliable':''}${r.red?' · <span style="color:var(--bad)">red border</span>':''}${r.v==null?' · no price in the feed':''}<br><button class="ri-d" data-i="${r.i}" style="margin-top:6px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--gold);background:${r.d?'var(--gold)':'transparent'};color:${r.d?'#1a1206':'var(--gold)'}">${r.d?'Deferring ✓':'Defer'}</button></small></span><b class="tl" style="white-space:nowrap">${r.per!=null?U(r.per):'?'}<br><small style="font-weight:400;color:var(--dim)">per 1k</small></b></li>`).join('')}</ul>
+    ${suggest.length?`<h3>Worth deferring</h3><ul class="pl">${suggest.map(r=>`<li><b>${esc(r.n)}</b> (${U(r.v)}): about ${Math.round(r.c*.1).toLocaleString()}–${Math.round(r.c*.15).toLocaleString()} Tribute${r.red?'. <span style="color:var(--bad)">Red border: defer now or lose it.</span>':'. Too expensive to buy now, and it comes back cheaper.'}</li>`).join('')}</ul><p class="note">Tap Defer on an item to plan around it. The app counts 15% of its price (the high end); hover the defer button in game for the exact cost.</p>`:''}
+    ${T&&!pick.length&&!suggest.length?'<p>Nothing here is worth much. If you still have Tribute above your reserve, reroll.</p>':''}
+    <p class="note">Unique prices are the cheapest version on poe.ninja, since the favour doesn't say which version it is. Rolls can push a unique well above or below this.</p>
+  </div></div>`;
+}
+$('ri-add').onclick=()=>{const n=$('ri-name').value.trim(),c=parseFloat($('ri-cost').value);if(!n||!(c>0)){$('ri-cost').focus();return}RIT.push({n,c,red:$('ri-red').checked});$('ri-name').value='';$('ri-cost').value='';$('ri-red').checked=false;ritRender();$('ri-name').focus()};
+['ri-trib','ri-res'].forEach(id=>{$(id).value=store.get(id,$(id).value);$(id).oninput=()=>{store.set(id,$(id).value);ritRender()}});
 // ---------- UNCHARTED WATERS (ConquestCapped tier list, Dec 2026)
 const RUM=[
  ['S','Fallen stars...','Moor of Fallen Skies','Grand Expedition with buffed Remnants, including a 10-rune one.',['fallen stars']],

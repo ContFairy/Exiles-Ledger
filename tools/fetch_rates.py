@@ -65,6 +65,11 @@ def main():
             row[0] += va; row[1] += vb; row[2] += 1
             if h == newest:
                 row[3] += va; row[4] += vb
+    # raw entries for a few pairs of the main league, to check what each field means
+    want = {'CurrencyModValues', 'CurrencyRerollRare', 'CurrencyAddModToRare'}
+    sample = [m for m in hours[-1][1] if 'Hardcore' not in m['league'] and m['league'] in agg and set(short(x) for x in m['market_pair']) <= want | {'CurrencyEssenceHasteGreater'}]
+    with open(os.path.join(ROOT, 'data', 'pairs_sample.json'), 'w', encoding='utf-8') as f:
+        json.dump({'hour': hours[-1][0], 'markets': sample[:12]}, f, indent=1)
     names = json.load(open(os.path.join(ROOT, 'tools', 'cx_names.json'), encoding='utf-8'))
     out = {'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'hourFrom': hours[0][0], 'hourTo': newest + 3600,
            'hours': len(hours), 'source': 'Path of Exile 2 Currency Exchange, official hourly digest', 'leagues': {}, 'names': {}}

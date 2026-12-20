@@ -1,0 +1,313 @@
+{
+ "hour": 1797789600,
+ "markets": [
+  {
+   "league": "Early Access",
+   "market_id": "Metadata/Items/Currency/CurrencyRerollRare|Metadata/Items/Currency/CurrencyModValues",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyRerollRare",
+    "Metadata/Items/Currency/CurrencyModValues"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 2622,
+    "Metadata/Items/Currency/CurrencyModValues": 578
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 675688,
+    "Metadata/Items/Currency/CurrencyModValues": 29161
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 678195,
+    "Metadata/Items/Currency/CurrencyModValues": 29261
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 9,
+    "Metadata/Items/Currency/CurrencyModValues": 2
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 13,
+    "Metadata/Items/Currency/CurrencyModValues": 2
+   }
+  },
+  {
+   "league": "Early Access",
+   "market_id": "Metadata/Items/Currency/CurrencyRerollRare|Metadata/Items/Currency/CurrencyAddModToRare",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyRerollRare",
+    "Metadata/Items/Currency/CurrencyAddModToRare"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 4,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 2000
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 0,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 422972
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 0,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 424972
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 500
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 500
+   }
+  },
+  {
+   "league": "Early Access",
+   "market_id": "Metadata/Items/Currency/CurrencyModValues|Metadata/Items/Currency/CurrencyAddModToRare",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyModValues",
+    "Metadata/Items/Currency/CurrencyAddModToRare"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyModValues": 4,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 4000
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyModValues": 0,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 1108533
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyModValues": 0,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 1113534
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyModValues": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 1000
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyModValues": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 1000
+   }
+  },
+  {
+   "league": "Standard",
+   "market_id": "Metadata/Items/Currency/CurrencyRerollRare|Metadata/Items/Currency/CurrencyAddModToRare",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyRerollRare",
+    "Metadata/Items/Currency/CurrencyAddModToRare"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 0,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 0
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 25,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 0
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 29,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 0
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 0,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 0
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 0,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 0
+   }
+  },
+  {
+   "league": "Standard",
+   "market_id": "Metadata/Items/Currency/CurrencyModValues|Metadata/Items/Currency/CurrencyAddModToRare",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyModValues",
+    "Metadata/Items/Currency/CurrencyAddModToRare"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyModValues": 6,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 144
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyModValues": 15,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 4
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyModValues": 21,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 104
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyModValues": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 28
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyModValues": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 20
+   }
+  },
+  {
+   "league": "Conquerors of Wraeclast",
+   "market_id": "Metadata/Items/Currency/CurrencyRerollRare|Metadata/Items/Currency/CurrencyModValues",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyRerollRare",
+    "Metadata/Items/Currency/CurrencyModValues"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 5884239,
+    "Metadata/Items/Currency/CurrencyModValues": 236491
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 949577,
+    "Metadata/Items/Currency/CurrencyModValues": 24500
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 1078961,
+    "Metadata/Items/Currency/CurrencyModValues": 31374
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 23,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 26,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   }
+  },
+  {
+   "league": "Conquerors of Wraeclast",
+   "market_id": "Metadata/Items/Currency/CurrencyRerollRare|Metadata/Items/Currency/CurrencyAddModToRare",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyRerollRare",
+    "Metadata/Items/Currency/CurrencyAddModToRare"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 121046,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 1724955
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 12987,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 110187
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 23569,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 140138
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 15
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 10
+   }
+  },
+  {
+   "league": "Conquerors of Wraeclast",
+   "market_id": "Metadata/Items/Currency/CurrencyModValues|Metadata/Items/Currency/CurrencyAddModToRare",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyModValues",
+    "Metadata/Items/Currency/CurrencyAddModToRare"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyModValues": 15744,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 5167805
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyModValues": 560,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 465935
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyModValues": 1238,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 578452
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyModValues": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 350
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyModValues": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 10
+   }
+  },
+  {
+   "league": "HC Conquerors of Wraeclast",
+   "market_id": "Metadata/Items/Currency/CurrencyRerollRare|Metadata/Items/Currency/CurrencyModValues",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyRerollRare",
+    "Metadata/Items/Currency/CurrencyModValues"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 3402,
+    "Metadata/Items/Currency/CurrencyModValues": 155
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 3829,
+    "Metadata/Items/Currency/CurrencyModValues": 171
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 5143,
+    "Metadata/Items/Currency/CurrencyModValues": 201
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 20,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 24,
+    "Metadata/Items/Currency/CurrencyModValues": 1
+   }
+  },
+  {
+   "league": "HC Conquerors of Wraeclast",
+   "market_id": "Metadata/Items/Currency/CurrencyRerollRare|Metadata/Items/Currency/CurrencyAddModToRare",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyRerollRare",
+    "Metadata/Items/Currency/CurrencyAddModToRare"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 1904,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 7784
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 965,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 3827
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 1380,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 5332
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 5
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyRerollRare": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 3
+   }
+  },
+  {
+   "league": "HC Conquerors of Wraeclast",
+   "market_id": "Metadata/Items/Currency/CurrencyModValues|Metadata/Items/Currency/CurrencyAddModToRare",
+   "market_pair": [
+    "Metadata/Items/Currency/CurrencyModValues",
+    "Metadata/Items/Currency/CurrencyAddModToRare"
+   ],
+   "volume_traded": {
+    "Metadata/Items/Currency/CurrencyModValues": 474,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 44678
+   },
+   "lowest_stock": {
+    "Metadata/Items/Currency/CurrencyModValues": 92,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 8669
+   },
+   "highest_stock": {
+    "Metadata/Items/Currency/CurrencyModValues": 126,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 15712
+   },
+   "lowest_ratio": {
+    "Metadata/Items/Currency/CurrencyModValues": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 101
+   },
+   "highest_ratio": {
+    "Metadata/Items/Currency/CurrencyModValues": 1,
+    "Metadata/Items/Currency/CurrencyAddModToRare": 90
+   }
+  }
+ ]
+}

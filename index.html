@@ -76,7 +76,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 17 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 18 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -215,6 +215,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <p class="note" id="lp-age"></p>
   <div class="row" style="margin-top:4px;align-items:flex-end">
     <div style="flex:1;min-width:150px"><label for="lp-start" style="margin-top:0">Start and end with</label><select id="lp-start"><option value="any">Any currency</option><option value="CurrencyModValues">Divine Orbs</option><option value="CurrencyAddModToRare">Exalted Orbs</option><option value="CurrencyRerollRare">Chaos Orbs</option></select></div>
+    <div style="flex:1;min-width:150px"><label for="lp-sort" style="margin-top:0">Sort by</label><select id="lp-sort"><option value="pct">Biggest margin</option><option value="ex">Most profit per loop</option><option value="busy">Busiest markets</option></select></div>
     <div style="flex:1;min-width:150px"><label for="lp-busy" style="margin-top:0">Markets</label><select id="lp-busy"><option value="20">Busy only (20+ div a step)</option><option value="5">Include quieter ones</option></select></div>
   </div>
   <div id="lp-list"></div>
@@ -1045,7 +1046,7 @@ function renderLoops(){
       if(!first&&p.ratio-1>=(L.p-1)*.75)first=p}
     return first||best};
   const card=(L,i)=>{
-    const P=bestPlan(L);if(!P||P.profit<=0)return '';
+    const P=L.P||bestPlan(L);if(!P||P.profit<=0)return '';
     const nm=(c,n)=>`${n.toLocaleString()}× ${esc(N[c])}`;
     const steps=P.steps.map(x=>`<li><b>Give ${nm(x.from,x.give)}</b> for <b>${nm(x.to,x.get)}</b><br><small style="color:var(--dim)">${x.r>=1?`Average: 1 ${esc(N[x.from])} = ${amt(x.r)} ${esc(N[x.to])}. Under ${amt(x.r*.98)} each, the loop barely pays.`:`Average: 1 ${esc(N[x.to])} costs ${amt(1/x.r)} ${esc(N[x.from])}. Paying over ${amt(1/x.r*1.02)} each, the loop barely pays.`}</small></li>`).join('');
     const pct=Math.round((P.ratio-1)*1000)/10,wild=pct>25;
@@ -1057,12 +1058,16 @@ function renderLoops(){
       <p style="margin:6px 0 0"><b>You started with ${nm(L.cyc[0],P.S)} and end with ${endTxt}: profit ≈ ${esc(exDiv(P.profit))} per loop.</b></p>
       <p class="note" style="margin:4px 0 0">Smallest start that keeps most of the gap in whole orbs. Thinnest step: ≈ ${esc(exDiv(L.thin))} traded in ${PAIRS.hours}h · latest hour ${L.p1>=1?'+':''}${Math.round((L.p1-1)*1000)/10}%${wild?' · <span style="color:var(--bad)">a gap this big is unusual: check every ratio in game first and start small</span>':''}</p>
     </div></div>`};
+  // rank by what you'd actually make in whole orbs
+  const sortBy=$('lp-sort').value;
+  const ranked=loops.filter(L=>!(L.cyc.includes(IDV)&&L.cyc.includes(ICH)&&L.cyc.includes(IEX))).map(L=>({...L,P:bestPlan(L)})).filter(L=>L.P&&L.P.profit>0)
+    .sort((a,b)=>sortBy==='ex'?b.P.profit-a.P.profit:sortBy==='busy'?b.thin-a.thin:b.P.ratio-a.P.ratio);
   // the big three always shown, both directions
   const core=[[IDV,ICH,IEX],[IDV,IEX,ICH]].map(cyc=>{const legs=[g(cyc[0],cyc[1]),g(cyc[1],cyc[2]),g(cyc[2],cyc[0])];if(legs.some(l=>!l))return null;return {cyc,legs,p:legs.reduce((m,l)=>m*l.r,1),p1:legs.every(l=>l.r1)?legs.reduce((m,l)=>m*l.r1,1):1,thin:Math.min(...legs.map((l,i)=>l.ua*(exv(cyc[i])||0)))}}).filter(Boolean).sort((a,b)=>b.p-a.p);
   const c0=core[0];
   $('lp-list').innerHTML=(c0?`<h3>The big three</h3><p class="note" style="margin:0">${c0.p>1.005?`Right now going ${c0.cyc.map(x=>esc(N[x])).join(' → ')} → ${esc(N[c0.cyc[0]])} pays ${Math.round((c0.p-1)*1000)/10}% (the other way loses).`:'No gap between Divine, Chaos and Exalted right now.'}</p>${c0.p>1.005?card({...c0,p1:c0.p1},0):''}`:'')+
-    `<h3>${loops.length?`${loops.length} loop${loops.length===1?'':'s'} across the market`:'No other loops right now'}</h3>${loops.length?'<p class="note" style="margin:0">Best first: the gap that held in both the 6-hour average and the latest hour, weighted by how busy the thinnest step is.</p>':'<p class="note">Try "Include quieter ones", or check back next hour: rates update hourly.</p>'}`+
-    loops.filter(L=>!core.some(c=>c.cyc.join()===L.cyc.join())).slice(0,20).map(card).join('')+
+    `<h3>${ranked.length?`${ranked.length} loop${ranked.length===1?'':'s'} across the market`:'No other loops right now'}</h3>${ranked.length?`<p class="note" style="margin:0">${{pct:'Biggest margin first, after rounding to whole orbs.',ex:'Most profit per loop first (bigger loops need more currency to start).',busy:'Busiest markets first: the easiest to fill.'}[$('lp-sort').value]}</p>`:'<p class="note">Try "Include quieter ones", or check back next hour: rates update hourly.</p>'}`+
+    ranked.slice(0,25).map(card).join('')+
     (wild?`<p class="note">${wild} loop${wild===1?'':'s'} with gaps over 60% hidden: those come from a few mispriced orders in thin markets and are usually gone before you get there.</p>`:'')+
     `<details class="raw"><summary>How to run a loop</summary><ol class="pl">
       <li>Open the Currency Exchange and set up the first pair. Hold Alt on the market ratio to see the live orders.</li>
@@ -1071,7 +1076,7 @@ function renderLoops(){
       <li>Every order costs gold, and a sitting order can be undercut. Start with a small amount, and stop if any step's live ratio is worse than shown.</li>
     </ol><p class="note">Rates: each pair's volume-weighted average from GGG's public hourly Currency Exchange digest, refreshed every hour by this app's GitHub job.</p></details>`;
 }
-['lp-start','lp-busy'].forEach(id=>{$(id).value=store.get(id,$(id).value);$(id).onchange=()=>{store.set(id,$(id).value);renderLoops()}});
+['lp-start','lp-busy','lp-sort'].forEach(id=>{$(id).value=store.get(id,$(id).value);$(id).onchange=()=>{store.set(id,$(id).value);renderLoops()}});
 // ---------- UNCHARTED WATERS (ConquestCapped tier list, Dec 2026)
 const RUM=[
  ['S','Fallen stars...','Moor of Fallen Skies','Grand Expedition with buffed Remnants, including a 10-rune one.',['fallen stars']],

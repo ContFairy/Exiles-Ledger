@@ -77,7 +77,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 27 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 28 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -221,6 +221,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
     <div style="flex:1;min-width:150px"><label for="lp-sort" style="margin-top:0">Sort by</label><select id="lp-sort"><option value="pct">Biggest margin</option><option value="ex">Most profit per loop</option><option value="busy">Busiest markets</option></select></div>
     <div style="flex:1;min-width:150px"><label for="lp-busy" style="margin-top:0">Markets</label><select id="lp-busy"><option value="20">Busy only (20+ div a step)</option><option value="5">Include quieter ones</option></select></div>
   </div>
+  <div id="lp-help" class="note" style="margin:8px 0 0;line-height:1.45"></div>
   <div id="lp-list"></div>
   <details class="raw" style="margin-top:18px"><summary>Single-item flips and calculator</summary>
   <p class="note" id="f-age"></p>
@@ -1038,7 +1039,14 @@ function lpTick(){if(!PAIRS)return;const due=Date.parse(PAIRS.updated)+LP_EVERY+
   if(left<=0&&Date.now()>lpNextTry){lpNextTry=Date.now()+60e3;loadPairs()}}
 setInterval(lpTick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){lpNextTry=0;lpTick()}});
 let LPTIME='';
+const LP_HELP={sort:{pct:['Biggest margin','Highest % return. Good when you only have a little currency to work with.'],
+  ex:['Most profit per loop','Most total currency made per loop. Usually better if you can afford the starting amount.'],
+  busy:['Busiest markets','Every step trades in big volume. Smaller gaps, but the prices are the most reliable and orders fill.']},
+  busy:{b20:['Busy only','Every step trades at least 20 div worth in 2 hours, so the prices hold up.'],b5:['Include quieter ones','Down to 5 div a step. More loops, but prices move more and orders can sit.']}};
+function lpHelp(){const row=(o,v)=>Object.entries(o).map(([k,[n,d]])=>`<div style="${k===v?'color:var(--ink)':'opacity:.65'}">${k===v?'▸ ':''}<b>${n}:</b> ${d}</div>`).join('');
+  $('lp-help').innerHTML=row(LP_HELP.sort,$('lp-sort').value)+'<div style="height:6px"></div>'+row(LP_HELP.busy,'b'+$('lp-busy').value)}
 function renderLoops(){
+  try{lpHelp()}catch{}
   if(!PAIRS||!LG)return;
   const lg=PAIRS.leagues[LG.league],N=PAIRS.names;
   const hrs=(Date.now()-PAIRS.hourTo*1000)/36e5,old=hrs>3;
@@ -1114,7 +1122,7 @@ function renderLoops(){
   const c0=core[0];
   $('lp-core').innerHTML=(c0?`<h3>The big three</h3><p class="note" style="margin:0">${c0.p>1.005?`Right now going ${c0.cyc.map(x=>esc(N[x])).join(' → ')} → ${esc(N[c0.cyc[0]])} pays ${Math.round((c0.p-1)*1000)/10}% (the other way loses).`:'No gap between Divine, Chaos and Exalted right now.'}</p>${c0.p>1.005?card({...c0,p1:c0.p1},0):''}`:'');
   $('lp-head').textContent=ranked.length?`${ranked.length} loop${ranked.length===1?'':'s'} across the market`:'No other loops right now';
-  $('lp-list').innerHTML=`${ranked.length?`<p class="note" style="margin:0">${{pct:'Biggest margin first, after rounding to whole orbs.',ex:'Most profit per loop first (bigger loops need more currency to start).',busy:'Busiest markets first: the easiest to fill.'}[$('lp-sort').value]}</p>`:'<p class="note">Try "Include quieter ones", or check back next hour: rates update hourly.</p>'}`+
+  $('lp-list').innerHTML=`${ranked.length?`<p class="note" style="margin:0">${{pct:'Biggest margin first, after rounding to whole orbs.',ex:'Most profit per loop first (bigger loops need more currency to start).',busy:'Busiest markets first: the easiest to fill.'}[$('lp-sort').value]}</p>`:'<p class="note">Try "Include quieter ones", or check back after the next update.</p>'}`+
     ranked.slice(0,25).map(card).join('')+
     (wild?`<p class="note">${wild} loop${wild===1?'':'s'} with gaps over 35% hidden: those come from a few mispriced orders in thin markets and are usually gone before you get there.</p>`:'')+
     `<details class="raw"><summary>How to run a loop</summary><ol class="pl">

@@ -38,7 +38,7 @@ nav button{flex:1;min-width:0;min-height:48px;padding:0 2px;background:var(--pan
 nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
 </style>
 <header>
-  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 11 · Dec 20</p></div>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 12 · Dec 20</p></div>
   <select id="league" aria-label="League"></select>
 </header>
 <nav role="tablist">
@@ -429,6 +429,8 @@ function findUnique(lines,raw){
 }
 let VOCAB=null,RUNES=null,VLONG=null;
 function rollTier(base,line){
+  // Alt tooltips show each roll's tier range right after the value: "38(33-38)%". Keep the value, remember the range.
+  const adv=[];line=line.replace(/(\d+(?:\.\d+)?)\s*[({]\s*(-?\d+(?:\.\d+)?)\s*[-–~]\s*(-?\d+(?:\.\d+)?)\s*\)/g,(m,v,a,b)=>{adv.push([+a,+b]);return v});
   line=line.replace(/(\d%?)\s+[1l]0\s+(?=[A-Za-z])/g,'$1 to '); // OCR often reads TO as 10
   if(!VOCAB){VOCAB=new Set(['#']);for(const m of G.mods)for(const w of norm(m.text).split(' '))VOCAB.add(w)}
   // keep only words that appear in real mod text, which drops the junk OCR picks up from the scenery
@@ -439,9 +441,14 @@ function rollTier(base,line){
   const words=nw.filter(w=>VOCAB.has(w)&&w.length>1||w==='#'||w==='#%');
   const t=words.join(' ');if(t.replace(/[#% ]/g,'').length<4||!/\d/.test(line))return null;
   const pool=base?modsFor(base):G.mods;
-  let best=null,bp=0,bs=.8;
-  for(const m of pool){const parts=m.text.split(' / ');for(let i=0;i<parts.length;i++){const s=sim(t,norm(parts[i]));if(s>bs){bs=s;best=m;bp=i}}}
+  let best=null,bp=0,bs=.8;const cand=[];
+  for(const m of pool){const parts=m.text.split(' / ');for(let i=0;i<parts.length;i++){const s=sim(t,norm(parts[i]));if(s>.8)cand.push([s,m,i]);if(s>bs){bs=s;best=m;bp=i}}}
   if(!best)return null;
+  let exact=false;
+  if(adv.length){ // the tier whose ranges match exactly settles which mod it is (plain or hybrid, prefix or suffix)
+    const rs=t2=>[...t2.matchAll(/\((-?[\d.]+)-(-?[\d.]+)\)/g)].map(x=>[+x[1],+x[2]]);
+    const hit=cand.filter(c=>c[0]>=bs-.08).find(([,m,i])=>{const r=rs(m.text.split(' / ')[i]||'');return adv.every((a,j)=>r[j]&&Math.abs(r[j][0]-a[0])<.051&&Math.abs(r[j][1]-a[1])<.051)});
+    if(hit){best=hit[1];bp=hit[2];exact=true}}
   const tiers=pool.filter(m=>m.group===best.group&&m.t===best.t).sort((a,b)=>b.lvl-a.lvl);
   // each tier's value slots: ranges "(a-b)" and fixed numbers, in order (fixed numbers matter for things like "+3 to Level")
   const SL=/\((-?[\d.]+)-(-?[\d.]+)\)|(-?\d+(?:\.\d+)?)/g;
@@ -464,11 +471,12 @@ function rollTier(base,line){
   let val2=null;
   if(nS>=2&&ai>0){const after=low.slice(ai).match(/\d+(?:\.\d+)?/);if(after)val2=parseFloat(after[0]);if(before.length)val=fix(before[before.length-1])}
   const ok=(m,i,v)=>{const r=slots(m)[i];return r&&v>=r[0]&&v<=r[1]};
-  let hit=tiers.findIndex(m=>ok(m,0,val)&&(val2==null||ok(m,1,val2)));
+  let hit=exact?tiers.findIndex(m=>{const r=slots(m);return adv.every((a,j)=>r[j]&&Math.abs(r[j][0]-a[0])<.051&&Math.abs(r[j][1]-a[1])<.051)}):-1;
+  if(hit<0)hit=tiers.findIndex(m=>ok(m,0,val)&&(val2==null||ok(m,1,val2)));
   if(hit<0)hit=tiers.findIndex(m=>ok(m,0,val));
   if(hit<0&&!isNaN(val))hit=tiers.findIndex(m=>{const r=slots(m)[0];return r&&val>=r[0]});
   let n2=0;const vals=[val,val2];const clean=part.replace(SL,(mm)=>{const v=vals[n2++];return v==null||isNaN(v)?mm:String(v)});
-  return {bp,line:clean,raw:line.trim(),mod:best,tier:hit<0?null:hit+1,of:tiers.length,val,tiers,score:bs+(fits(val)?1:0)-(ai<0?.05:0)-(repaired?.3:0),fit:fits(val)};
+  return {bp,line:clean,raw:line.trim(),mod:best,tier:hit<0?null:hit+1,of:tiers.length,val,tiers,adv,exact,score:bs+(fits(val)?1:0)-(ai<0?.05:0)-(repaired?.3:0)+(exact?.5:0),fit:fits(val)};
 }
 const NOTMOD=/^(item level|requires|quality|armour:|evasion|energy shield:|level|str|dex|int|sockets|stack|physical damage:|critical|attacks per|reload|spirit:|block chance)/i;
 function tierCls(t){return t===1?'t1':t===2?'t2':t===3?'t3':'tl'}
@@ -601,16 +609,18 @@ function mergeHybrids(mods,base,magic){
   for(const k in groups){const ts=groups[k].sort((a,b)=>b.lvl-a.lvl),parts=ts[0].text.split(' / ').map(norm);
     for(const a of mods)for(const b of mods){if(a===b)continue;
       if(sim(norm(a.line),parts[0])<.85||sim(norm(b.line),parts[1])<.85)continue;
+      if(a.mod.group===b.mod.group&&a.mod.group!==ts[0].group)continue;
       const fit=(m,i,v)=>{const x=[...(m.text.split(' / ')[i]||'').matchAll(SL)][0];if(!x)return false;const lo=x[3]!=null?+x[3]:+x[1],hi=x[3]!=null?+x[3]:+x[2];return v>=lo&&v<=hi};
-      const t=ts.findIndex(m=>fit(m,0,Math.abs(a.val))&&fit(m,1,Math.abs(b.val)));
+      let t=ts.findIndex(m=>fit(m,0,Math.abs(a.val))&&fit(m,1,Math.abs(b.val)));
       if(t>=0)cands.push({a,b,ts,t,m:ts[t]})}}
   if(!cands.length)return {};
   const side=s=>mods.filter(r=>r.mod.t===s).length;
-  const c=cands.find(c=>side(c.m.t)>cap)||null;
+  const same=(m,i,r)=>{const x=[...(m.text.split(' / ')[i]||'').matchAll(/\((-?[\d.]+)-(-?[\d.]+)\)/g)].map(y=>[+y[1],+y[2]]);return r.adv?.length&&r.adv.every((a,j)=>x[j]&&Math.abs(x[j][0]-a[0])<.051&&Math.abs(x[j][1]-a[1])<.051)};
+  const c=cands.find(c=>same(c.m,0,c.a)&&same(c.m,1,c.b))||cands.find(c=>side(c.m.t)>cap)||null;
   if(c){
     const hy={bp:0,line:c.a.line+' / '+c.b.line,mod:c.m,tier:c.t+1,of:c.ts.length,val:c.a.val,tiers:c.ts,score:3,fit:true,hybrid:true};
     mods.splice(mods.indexOf(c.a),1);mods.splice(mods.indexOf(c.b),1);mods.push(hy);
-    return {note:`Read “${c.a.line}” and “${c.b.line}” as one hybrid mod (T${c.t+1}): counted separately the item would have more than ${cap} ${c.m.t==='P'?'prefixes':'suffixes'}.`}}
+    return {note:same(c.m,0,c.a)&&same(c.m,1,c.b)?`“${c.a.line}” and “${c.b.line}” are one hybrid mod (T${c.t+1}): their ranges on the Alt tooltip match it exactly.`:`Read “${c.a.line}” and “${c.b.line}” as one hybrid mod (T${c.t+1}): counted separately the item would have more than ${cap} ${c.m.t==='P'?'prefixes':'suffixes'}.`}}
   const o=cands[0];return {note:`“${o.a.line}” and “${o.b.line}” could also be one hybrid mod (T${o.t+1}). Hold Alt in game to see how the mods are grouped.`};
 }
 const prio=g=>/GemLevel|Spirit/.test(g)?8:/^MovementVelocity$/.test(g)?7:/^LocalPhysicalDamagePercent$/.test(g)?7:/^LocalPhysicalDamage$/.test(g)?6.5:/^LocalIncreasedPhysicalDamagePercentAndAccuracyRating$/.test(g)?6:/^LocalIncreasedAttackSpeed$|^IncreasedCastSpeed$|^SpellDamage$/.test(g)?6:/^(IncreasedLife|MaximumLifeIncreasePercent)$|AndLife$/.test(g)?5:/^(Fire|Cold|Lightning)Resistance$|AllResistances/.test(g)?4:/Resist/.test(g)?3.5:/Local|Global|Armour|Evasion|EnergyShield/.test(g)?4:/^(Strength|Dexterity|Intelligence|AllAttributes)$|Rarity/.test(g)?2:3;

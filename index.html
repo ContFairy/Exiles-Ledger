@@ -38,7 +38,7 @@ nav button{flex:1;min-width:0;min-height:48px;padding:0 2px;background:var(--pan
 nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
 </style>
 <header>
-  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 7 · Dec 20</p></div>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 8 · Dec 20</p></div>
   <select id="league" aria-label="League"></select>
 </header>
 <nav role="tablist">
@@ -502,7 +502,8 @@ function analyse(){
   const runeKey=new Set(rolls.filter(r=>r._rune).map(r=>r.mod.group+'|'+r.val));
   for(let i=rolls.length-1;i>=0;i--)if(rolls[i]._rune||runeKey.has(rolls[i].mod.group+'|'+rolls[i].val))rolls.splice(i,1);
   const bestBy={};for(const r of rolls){const k=r.mod.group+r.mod.t+'|'+r.bp;if(!bestBy[k]||r.score>bestBy[k].score)bestBy[k]=r}const mods=Object.values(bestBy);
-  if(!mods.length){el.innerHTML=`<div class="err">I couldn't match any mods in that text. Open “Edit the text it read”, fix the lines, then tap Re-check.</div>`;$('p-rawbox').open=true;return}
+  const normal=!mods.length&&!!base&&!cls; // a white item: only the base and item level matter
+  if(!mods.length&&!normal){el.innerHTML=`<div class="err">I couldn't match any mods in that text. Open “Edit the text it read”, fix the lines, then tap Re-check.</div>`;$('p-rawbox').open=true;return}
   const statRolls=mods.slice(),hyb=mergeHybrids(mods,base,magic0(mods,base,cls,lines));
   const vw=l=>norm(l).split(' ').filter(w=>VOCAB?.has(w)||w==='#').join(' ');
   for(let i=miss.length-1;i>=0;i--)if(mods.some(r=>sim(vw(miss[i]),r.mod.tpl)>.8))miss.splice(i,1);
@@ -517,7 +518,7 @@ function analyse(){
   const val=mods.reduce((a,r)=>a+tq(r.tier)*DW[r.des],0),vMax=val+open*DW[3]*.8;
   const nDes=mods.filter(r=>r.des>=2).length;
   const grade2=magic?null:val>=3.2?['Excellent','var(--uniq)','Strong mods that buyers want, at high tiers. Check trade carefully: items like this can sell for divines.']:val>=2.3?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:open&&vMax>=2.3&&!/corrupted/i.test(raw)?['Slam base','var(--rare)',`${nDes} of ${mods.length} mods are ones buyers want, with ${open} open ${open===1?'affix':'affixes'}. The value is in slamming it: see “If you slam it”.`]:val>=1.4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value: too few wanted mods at good tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or item level alone is in demand.'];
-  const grade=grade2||(magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.']);
+  const grade=normal?['White base','var(--ink)','No mods, so it\'s only worth its base and item level. See “Base and item level” below, and “Best outcome” for what a craft on it could aim for.']:grade2||(magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.']);
   const stats=statRolls.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:Math.floor(Math.abs(r.val)*0.9)}}));
   const q={query:{status:{option:'online'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{})},sort:{price:'asc'}};
   const url=`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
@@ -528,26 +529,26 @@ function analyse(){
     <div style="color:var(--dim)">${base?esc(base.type+(base.sub?' · '+base.sub:'')):'Set the base under “Edit the text it read” for exact tiers'}</div>
     ${/corrupted/i.test(raw)?'<div style="margin-top:6px"><span class="tag" style="color:var(--bad)">Corrupted</span><span class="note">Can only be changed with Vaal currency now.</span></div>':''}
     <div class="big" style="margin-top:10px;color:${grade[1]}">${grade[0]}</div>
-    <div class="note" style="color:var(--ink)">${top} mod${top===1?'':'s'} at T1–T2 · ${P} prefix / ${S} suffix · ${open} open</div>
+    ${normal?'':`<div class="note" style="color:var(--ink)">${top} mod${top===1?'':'s'} at T1–T2 · ${P} prefix / ${S} suffix · ${open} open</div>`}
     <p style="margin:8px 0 0;font-weight:700">${esc(grade[2])}</p>
-    ${(()=>{const why=[...mods.filter(r=>r.des<=1).map(r=>esc(r.line)+' is filler'),...mods.filter(r=>r.des>=2&&(!r.tier||r.tier>3)).map(r=>esc(r.line)+' is only '+(r.tier?'T'+r.tier:'an unknown tier')),...(open?[open+' empty '+(open===1?'affix':'affixes')]:[])];return why.length&&grade[0]!=='Excellent'?`<p class="note" style="margin:6px 0 0">Holding it back: ${why.join('; ')}.</p>`:''})()}
+    ${normal?'':(()=>{const why=[...mods.filter(r=>r.des<=1).map(r=>esc(r.line)+' is filler'),...mods.filter(r=>r.des>=2&&(!r.tier||r.tier>3)).map(r=>esc(r.line)+' is only '+(r.tier?'T'+r.tier:'an unknown tier')),...(open?[open+' empty '+(open===1?'affix':'affixes')]:[])];return why.length&&grade[0]!=='Excellent'?`<p class="note" style="margin:6px 0 0">Holding it back: ${why.join('; ')}.</p>`:''})()}
     ${hyb.note?`<p class="note" style="margin:6px 0 0">${esc(hyb.note)}</p>`:''}
   </div><div class="body">
-    <ul class="mods">${mods.map(r=>`<li><span style="color:var(--magic)">${esc(r.line)}<br><small style="color:var(--dim)"><b style="color:${DCOL[r.des]}">${DNAME[r.des]}</b> · ${r.mod.t==='P'?'Prefix':'Suffix'}${r.hybrid?' (one hybrid mod)':''}${r.tiers[0]?' · best roll '+esc(r.tiers[0].text):''}</small></span><b class="${tierCls(r.tier)}">${r.tier?'T'+r.tier:'T?'} / ${r.of}</b></li>`).join('')}</ul>
+    ${normal?'':`<h3 style="margin-top:0">Mods</h3>`}<ul class="mods">${mods.map(r=>`<li><span style="color:var(--magic)">${esc(r.line)}<br><small style="color:var(--dim)"><b style="color:${DCOL[r.des]}">${DNAME[r.des]}</b> · ${r.mod.t==='P'?'Prefix':'Suffix'}${r.hybrid?' (one hybrid mod)':''}${r.tiers[0]?' · best roll '+esc(r.tiers[0].text):''}</small></span><b class="${tierCls(r.tier)}">${r.tier?'T'+r.tier:'T?'} / ${r.of}</b></li>`).join('')}</ul>
     ${augs.size?`<h3>Runes, soul cores and enchants</h3><ul class="pl">${[...augs.values()].map(a=>`<li>${esc(a.line)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Not counted as prefixes or suffixes.</p>`:''}
     ${miss.length?`<h3>Lines it couldn't match</h3><ul class="pl">${miss.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Either the photo misread them or they can't roll on ${esc(base?base.name:'this base')} (implicits and runes also land here).</p>`:''}
-    <h3>Check the real price</h3>
+    ${normal?'':`<h3>Check the real price</h3>
     <p style="margin:0">No public feed has live prices for rares. This opens a trade search with these mods at 90% of your rolls:</p>
-    <div class="row"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Search trade</a><button class="btn alt" id="cp-trade">Copy filters</button></div>
-    ${base&&!magic?`<div id="best"></div>`:''}
+    <div class="row"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Search trade</a><button class="btn alt" id="cp-trade">Copy filters</button></div>`}
+    ${base&&!magic&&!cls?`<div id="best"></div>`:''}
     ${base?`<div id="ilbox"></div>`:''}
-    ${base&&(open||magic)&&!/corrupted/i.test(raw)?`<div id="slam"></div>`:''}
+    ${base&&!normal&&(open||magic)&&!/corrupted/i.test(raw)?`<div id="slam"></div>`:''}
     <p class="note">Tiers come from Path of Building's mod data for this base. If a tier looks wrong, the photo probably misread a number, so fix it in the text and re-check.</p>
   </div></div>`;
   if($('best'))try{bestUI(base,mods,ilRead)}catch(e){$('best').innerHTML=''}
   if($('ilbox'))ilUI(base,mods,ilRead,magic,cls,grade[0]);if($('best'))$('p-il').addEventListener('input',()=>bestUI(base,mods,+$('p-il').value));
   if($('slam'))try{slamUI(base,mods,stats,cls,magic)}catch(e){$('slam').innerHTML=`<p class="err">Couldn't work out slam odds (${esc(e.message)}).</p>`}
-  $('cp-trade').onclick=e=>navigator.clipboard.writeText(filt).then(()=>e.target.textContent='Copied').catch(()=>e.target.textContent='Copy blocked');
+  if($('cp-trade'))$('cp-trade').onclick=e=>navigator.clipboard.writeText(filt).then(()=>e.target.textContent='Copied').catch(()=>e.target.textContent='Copy blocked');
 }
 
 // ---------- Desirability: how much buyers care about a mod on this kind of item (3 premium, 2 good, 1 filler).
@@ -599,7 +600,7 @@ function mergeHybrids(mods,base,magic){
     return {note:`Read “${c.a.line}” and “${c.b.line}” as one hybrid mod (T${c.t+1}): counted separately the item would have more than ${cap} ${c.m.t==='P'?'prefixes':'suffixes'}.`}}
   const o=cands[0];return {note:`“${o.a.line}” and “${o.b.line}” could also be one hybrid mod (T${o.t+1}). Hold Alt in game to see how the mods are grouped.`};
 }
-const prio=g=>/^(IncreasedLife|MaximumLifeIncreasePercent)$|AndLife$/.test(g)?5:/^(Fire|Cold|Lightning)Resistance$|AllResistances/.test(g)?4:/Resist/.test(g)?3.5:/Local|Global|Armour|Evasion|EnergyShield/.test(g)?4:/^(Strength|Dexterity|Intelligence|AllAttributes)$|Rarity/.test(g)?2:3;
+const prio=g=>/GemLevel|Spirit/.test(g)?8:/^MovementVelocity$/.test(g)?7:/^LocalPhysicalDamagePercent$/.test(g)?7:/^LocalPhysicalDamage$/.test(g)?6.5:/^LocalIncreasedPhysicalDamagePercentAndAccuracyRating$/.test(g)?6:/^LocalIncreasedAttackSpeed$|^IncreasedCastSpeed$|^SpellDamage$/.test(g)?6:/^(IncreasedLife|MaximumLifeIncreasePercent)$|AndLife$/.test(g)?5:/^(Fire|Cold|Lightning)Resistance$|AllResistances/.test(g)?4:/Resist/.test(g)?3.5:/Local|Global|Armour|Evasion|EnergyShield/.test(g)?4:/^(Strength|Dexterity|Intelligence|AllAttributes)$|Rarity/.test(g)?2:3;
 // Best outcome: the most wanted mods this base can roll at this item level, top tier, 3 prefixes and 3 suffixes
 function bestUI(base,mods,il){
   il=il||Math.max(base.req||1,...mods.map(r=>r.tiers?.[r.tier-1]?.lvl||0));

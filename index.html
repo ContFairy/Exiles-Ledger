@@ -38,7 +38,7 @@ nav button{flex:1;min-width:0;min-height:48px;padding:0 2px;background:var(--pan
 nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
 </style>
 <header>
-  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 10 · Dec 20</p></div>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 11 · Dec 20</p></div>
   <select id="league" aria-label="League"></select>
 </header>
 <nav role="tablist">
@@ -121,8 +121,9 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
     <input type="file" accept="image/*" id="f-rem" aria-label="Remnant photo">
   </div>
   <div id="m-prog"></div>
-  <label for="m-add">Options on this Remnant</label>
-  <input type="search" id="m-add" list="rshapes" placeholder="Type a reward to add it, e.g. Ancient Rune of Prowess">
+  <label for="m-find">Options on this Remnant</label>
+  <input type="search" id="m-find" autocomplete="off" placeholder="Type part of a reward, e.g. prowess">
+  <div class="sugg" id="m-sugg"></div>
   <datalist id="rshapes"></datalist>
   <div id="m-list" class="chips2"></div>
   <div id="r-rem"></div>
@@ -148,31 +149,12 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 
 <section class="view" id="v-ritual">
   <h2 style="font-size:26px">Ritual favours</h2>
-  <p class="note">Add what's on the Favours page: hover each item in game, type its name here and its Tribute cost. The app finds the best buys for your Tribute and what to defer.</p>
-  <div class="row" style="margin-top:4px">
-    <div style="flex:1;min-width:140px"><label for="ri-trib" style="margin-top:0">Tribute you have</label><input type="number" id="ri-trib" inputmode="numeric" placeholder="e.g. 8500"></div>
-    <div style="flex:1;min-width:140px"><label for="ri-res" style="margin-top:0">Keep in reserve</label><input type="number" id="ri-res" inputmode="numeric" value="1000"></div>
-  </div>
-  <label for="ri-name">Favour</label>
-  <input type="search" id="ri-name" list="ri-items" placeholder="Start typing, e.g. Omen of Whittling">
-  <datalist id="ri-items"></datalist>
-  <div class="row" style="margin-top:6px">
-    <div style="flex:1;min-width:110px"><label for="ri-cost" style="margin-top:4px">Tribute cost</label><input type="number" id="ri-cost" inputmode="numeric" placeholder="e.g. 4200"></div>
-    <div style="flex:1;min-width:110px;display:flex;align-items:flex-end"><button class="btn" id="ri-add" style="width:100%">Add</button></div>
-  </div>
-  <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:8px"><input type="checkbox" id="ri-red" style="width:22px;height:22px"> Red border (leaves the deferral pool if you skip it)</label>
+  <p class="note">Hover each favour in game and type part of its name. Every word you add narrows the list; tap one to add it. The app ranks them by what they're worth.</p>
+  <label for="ri-name">Add a favour</label>
+  <input type="search" id="ri-name" autocomplete="off" placeholder="e.g. dusk, whittling, mageblood">
+  <div class="sugg" id="ri-sugg"></div>
   <div id="ri-list" style="margin-top:10px"></div>
   <div id="ri-out"></div>
-  <details class="raw"><summary>How Ritual favours work in 1.0</summary>
-    <ul class="pl">
-      <li>The Favours page shows each item's Tribute price, most expensive at the top left. Hover an item to see its name.</li>
-      <li><b>Defer</b> pays roughly 10–15% of the price. Part becomes a discount when the item comes back, the rest is a fee you lose.</li>
-      <li><b>Reroll</b> costs about 1,000 Tribute before reductions, once per map by default.</li>
-      <li>Keep 1,000–1,500 Tribute after your last reroll so you can defer a surprise expensive item.</li>
-      <li>A red border means you've skipped it too often: defer it now or it's gone.</li>
-    </ul>
-    <p class="note">From ConquestCapped's 1.0 Ritual guides. Prices: poe.ninja via the price feed.</p>
-  </details>
 </section>
 
 <section class="view" id="v-craft">
@@ -266,6 +248,7 @@ ul.odds{list-style:none;padding:0;margin:10px 0 0}ul.odds li{display:flex;justif
 .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.dgrid label{margin-top:8px}
 .dres{margin-top:12px;padding:12px;border-radius:12px;background:var(--p2);border:1px solid var(--line)}.dres b.big2{font-family:Cinzel,serif;font-size:26px;color:var(--gold);display:block}
 
+.sugg{display:flex;flex-direction:column;margin-top:4px;border-radius:10px;overflow:hidden}.sugg:empty{display:none}.sugg button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;min-height:48px;padding:8px 12px;background:var(--p2);border:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px}.sugg button small{color:var(--dim);font-size:13px;white-space:nowrap}.sugg button b{color:var(--gold);font-weight:600}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips2 button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--gold);background:var(--p2);color:var(--gold);font-size:14px}
 .rn{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:8px;margin:2px 3px 0 0;color:#140f08}
 .rn-S{background:#ff9d3b}.rn-A{background:#f2e46a}.rn-B{background:#7fc46a}.rn-C{background:#8f97ff}.rn-D{background:#e08a6a}.rn-F{background:#e0604f;color:#fff}
@@ -791,47 +774,49 @@ function renderFlips(){
     <h3>Avoid</h3><p class="note" style="margin:0">Very expensive singles (Hinekora's Lock, Mirror), thin lineage gem books, anything falling every day, and the Divine/Chaos/Exalted trio itself (2–3% gap, eaten by gold when you ask for Exalted).</p>`;
   $('f-list').querySelectorAll('li[data-n]').forEach(li=>li.onclick=()=>{$('fc-item').value=li.dataset.n;$('fc-buy').value='';$('fc-sell').value='';$('fc-gold').value='';calc();$('fc-item').scrollIntoView({behavior:'smooth',block:'center'})});
 }
-// ---------- RITUAL: best favours for the Tribute you have
-let RIT=store.get('ritual',[]); // [{n,c,red}]
-const ritVal=n=>{if(PX[n]!=null)return PX[n];if(UQ[n])return UQ[n][0];const k=Object.keys(UQ).filter(k=>k.replace(/\s*\(.*\)$/,'')===n);return k.length?Math.min(...k.map(x=>UQ[x][0])):null};
-const ritVol=n=>PV[n]??null;
-function ritList(){const uq=[...new Set(Object.keys(UQ).map(k=>k.replace(/\s*\(.*\)$/,'')))];$('ri-items').innerHTML=[...Object.keys(PX).filter(n=>/^Omen|Orb|Divine|Chaos|Exalt|Idol|Audience|Essence|Catalyst|Rune|Soul Core|Liquid|Splinter|Fragment|Tablet|Waystone|Expedition|Logbook/i.test(n)||PC[n]==='Omens'),...uq].sort().map(n=>`<option value="${esc(n)}">`).join('')}
-function ritRender(){
-  store.set('ritual',RIT);
-  $('ri-list').innerHTML=RIT.length?`<div class="chips2">${RIT.map((o,i)=>`<button data-i="${i}" aria-label="Remove ${esc(o.n)}">${esc(o.n)} · ${o.c.toLocaleString()}${o.red?' · red':''} ✕</button>`).join('')}<button id="ri-clear" style="border-color:var(--bad);color:var(--bad)">Clear page</button></div>`:'';
-  $('ri-list').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{RIT.splice(+b.dataset.i,1);ritRender()});
-  if($('ri-clear'))$('ri-clear').onclick=()=>{RIT=[];ritRender()};
-  setTimeout(()=>document.querySelectorAll('.ri-d').forEach(b=>b.onclick=()=>{const o=RIT[+b.dataset.i];o.d=!o.d;ritRender()}));
-  const out=$('ri-out');if(!RIT.length){out.innerHTML='';return}
-  const T=parseFloat($('ri-trib').value)||0,R=Math.max(0,parseFloat($('ri-res').value)||0);
-  const dSpent=RIT.filter(o=>o.d).reduce((a,o)=>a+Math.round(o.c*.15),0),budget=Math.max(0,T-R-dSpent);
-  const rows=RIT.map((o,i)=>{const v=ritVal(o.n);return {...o,i,v,per:v!=null&&o.c>0?v/o.c*1000:null,vol:ritVol(o.n)}});
-  const best=Math.max(0,...rows.map(r=>r.v||0)),div=LG?.divine||300,inDiv=best>=div*.5;
-  const U=x=>x==null?'no price':inDiv?`${(x/div).toFixed(x/div>=10?1:2)} div`:`${fmtEx(x)} ex`;
-  // best set of buys within budget (small list, so try every combination)
-  const priced=rows.filter(r=>r.v!=null&&r.c>0&&!r.d);let pick=[],pv=0;
-  const n=Math.min(priced.length,16);
-  for(let m=1;m<(1<<n);m++){let c=0,v=0;for(let j=0;j<n;j++)if(m>>j&1){c+=priced[j].c;v+=priced[j].v}if(c<=budget&&v>pv){pv=v;pick=priced.filter((_,j)=>m>>j&1)}}
-  const pickSet=new Set(pick.map(r=>r.i)),spent=pick.reduce((a,r)=>a+r.c,0);
-  // defer: worth a lot, not bought, and you can afford roughly 15% of its price from what's left
-  const topPer=Math.max(0,...priced.filter(r=>r.c<=budget).map(r=>r.per||0));
-  const suggest=rows.filter(r=>!r.d&&!pickSet.has(r.i)&&r.v!=null&&(r.red&&r.v>=div*.1||r.v>=div&&r.c>T-R)).sort((a,b)=>b.v-a.v);
-  const sorted=rows.slice().sort((a,b)=>(b.per??-1)-(a.per??-1));
-  out.innerHTML=`<div class="res" style="margin-top:12px"><div class="top">
-    ${T?`<div class="note" style="margin:0">Best buys with ${budget.toLocaleString()} Tribute (${T.toLocaleString()} minus ${R.toLocaleString()} reserve${dSpent?` and about ${dSpent.toLocaleString()} for deferrals`:''})</div>
-      <div class="big" style="margin-top:6px">${pick.length?U(pv):'Nothing fits'}</div>
-      ${pick.length?`<ul class="pl" style="margin-top:6px">${pick.map(r=>`<li><b>${esc(r.n)}</b> · ${r.c.toLocaleString()} Tribute · ${U(r.v)}${r.per<topPer*.1?' <span class="note">(low value: only if nothing better comes up)</span>':''}</li>`).join('')}${RIT.filter(o=>o.d).map(o=>`<li>Defer <b>${esc(o.n)}</b> · about ${Math.round(o.c*.1).toLocaleString()}–${Math.round(o.c*.15).toLocaleString()} Tribute</li>`).join('')}</ul><p class="note">Uses about ${(spent+dSpent).toLocaleString()} Tribute, leaving ${(T-spent-dSpent).toLocaleString()}.</p>`:'<p class="note">Nothing priced fits your budget. Defer the best one below, or reroll.</p>'}`
-    :'<p style="margin:0;font-weight:700">Enter your Tribute above to see the best buys. Until then, the list is sorted by value per 1,000 Tribute.</p>'}
-  </div><div class="body">
-    <h3 style="margin-top:0">Value per 1,000 Tribute</h3>
-    <ul class="mods">${sorted.map(r=>`<li><span><b style="color:${pickSet.has(r.i)?'var(--good)':'var(--gold)'}">${pickSet.has(r.i)?'✓ Buy: ':r.d?'Defer: ':''}${esc(r.n)}</b><br><small style="color:var(--dim)">${r.c.toLocaleString()} Tribute · worth ${U(r.v)}${r.vol!=null&&r.vol<1000?' · few trades, price less reliable':''}${r.red?' · <span style="color:var(--bad)">red border</span>':''}${r.v==null?' · no price in the feed':''}<br><button class="ri-d" data-i="${r.i}" style="margin-top:6px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--gold);background:${r.d?'var(--gold)':'transparent'};color:${r.d?'#1a1206':'var(--gold)'}">${r.d?'Deferring ✓':'Defer'}</button></small></span><b class="tl" style="white-space:nowrap">${r.per!=null?U(r.per):'?'}<br><small style="font-weight:400;color:var(--dim)">per 1k</small></b></li>`).join('')}</ul>
-    ${suggest.length?`<h3>Worth deferring</h3><ul class="pl">${suggest.map(r=>`<li><b>${esc(r.n)}</b> (${U(r.v)}): about ${Math.round(r.c*.1).toLocaleString()}–${Math.round(r.c*.15).toLocaleString()} Tribute${r.red?'. <span style="color:var(--bad)">Red border: defer now or lose it.</span>':'. Too expensive to buy now, and it comes back cheaper.'}</li>`).join('')}</ul><p class="note">Tap Defer on an item to plan around it. The app counts 15% of its price (the high end); hover the defer button in game for the exact cost.</p>`:''}
-    ${T&&!pick.length&&!suggest.length?'<p>Nothing here is worth much. If you still have Tribute above your reserve, reroll.</p>':''}
-    <p class="note">Unique prices are the cheapest version on poe.ninja, since the favour doesn't say which version it is. Rolls can push a unique well above or below this.</p>
-  </div></div>`;
+// ---------- Type-ahead: every word typed must appear in the name (small typos allowed), best matches first
+function suggest(inp,box,items,pick){
+  const draw=()=>{const q=inp.value.toLowerCase().trim();if(q.length<2){box.innerHTML='';return}
+    const toks=q.split(/\s+/).filter(Boolean);
+    const hit=(w,label)=>label.includes(w)||(w.length>=5&&label.split(/[^a-z']+/).some(x=>x.length>=4&&sim(x,w)>=.75));
+    const list=items().filter(o=>toks.every(t=>hit(t,o.key))).sort((a,b)=>((b.pri||0)-(a.pri||0))||(b.key.startsWith(toks[0])-a.key.startsWith(toks[0]))||((b.v??-1)-(a.v??-1))).slice(0,12);
+    box.innerHTML=list.length?list.map((o,i)=>`<button data-i="${i}"><span>${esc(o.label)}${o.sub?`<br><small>${esc(o.sub)}</small>`:''}</span><b>${o.v!=null?esc(exDiv(o.v)):''}</b></button>`).join(''):'<p class="note" style="margin:4px 0">No match. Try fewer letters.</p>';
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{pick(list[+b.dataset.i]);inp.value='';box.innerHTML='';inp.focus()})};
+  inp.addEventListener('input',draw);
 }
-$('ri-add').onclick=()=>{const n=$('ri-name').value.trim(),c=parseFloat($('ri-cost').value);if(!n||!(c>0)){$('ri-cost').focus();return}RIT.push({n,c,red:$('ri-red').checked});$('ri-name').value='';$('ri-cost').value='';$('ri-red').checked=false;ritRender();$('ri-name').focus()};
-['ri-trib','ri-res'].forEach(id=>{$(id).value=store.get(id,$(id).value);$(id).oninput=()=>{store.set(id,$(id).value);ritRender()}});
+// ---------- RITUAL: rank favours by value
+let RIT=store.get('ritual2',[]); // [{n,label,sub}]
+function ritItems(){
+  const out=[];
+  for(const k of Object.keys(UQ)){const name=k.replace(/\s*\(.*\)$/,''),base=(k.match(/\(([^)]*)\)$/)||['',''])[1];out.push({n:k,label:name,sub:'Unique · '+base,key:(name+' '+base).toLowerCase(),v:UQ[k][0]})}
+  for(const n of Object.keys(PX))out.push({n,label:n,sub:PC[n]||'',key:n.toLowerCase(),v:PX[n]});
+  return out;
+}
+function ritList(){}
+function ritRender(){
+  store.set('ritual2',RIT);
+  const val=o=>UQ[o.n]?UQ[o.n][0]:PX[o.n]??null,vol=o=>UQ[o.n]?null:PV[o.n]??null;
+  const rows=RIT.map((o,i)=>({...o,i,v:val(o),vol:vol(o)})).sort((a,b)=>(b.v??-1)-(a.v??-1));
+  const out=$('ri-out');
+  $('ri-list').innerHTML=RIT.length?`<button id="ri-clear" class="btn alt" style="min-height:40px;flex:none;width:auto;padding:0 14px;border-color:var(--bad);color:var(--bad)">Clear page</button>`:'';
+  if($('ri-clear'))$('ri-clear').onclick=()=>{RIT=[];ritRender()};
+  if(!rows.length){out.innerHTML='';return}
+  const best=rows[0],div=LG?.divine||300,inDiv=(best.v||0)>=div*.5,U=x=>x==null?'no price':inDiv?`${(x/div).toFixed(x/div>=10?1:x/div>=.1?2:3)} div`:`${fmtEx(x)} ex`;
+  out.innerHTML=`<div class="res" style="margin-top:12px"><div class="top">
+    <div class="note" style="margin:0">Best favour on this page</div>
+    <div class="name" style="color:var(--gold);margin-top:4px">${esc(best.label)}</div>
+    <div style="color:var(--dim)">${esc(best.sub)}</div>
+    <div class="big" style="margin-top:6px">${U(best.v)}</div>
+    ${rows[1]?.v?`<p class="note" style="margin:4px 0 0">${best.v>=rows[1].v*2?`More than ${Math.floor(best.v/rows[1].v)}× the next best.`:`Next best is ${U(rows[1].v)}: close, so take whichever you'd use if you play it.`}</p>`:''}
+  </div><div class="body">
+    <ul class="mods">${rows.map((r,j)=>`<li><span><b style="color:${j?'var(--ink)':'var(--gold)'}">${j+1}. ${esc(r.label)}</b><br><small style="color:var(--dim)">${esc(r.sub)}${r.vol!=null&&r.vol<1000?' · few trades, price less reliable':''}</small><br><button class="ri-x" data-i="${r.i}" style="margin-top:4px;min-height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:13px">Remove</button></span><b class="${j?'tl':'t1'}" style="white-space:nowrap">${U(r.v)}</b></li>`).join('')}</ul>
+    <p class="note">Unique prices are poe.ninja's average for that version; good rolls sell for more, bad ones for less. All values in ${inDiv?'divines':'exalts'} so you can compare them.</p>
+  </div></div>`;
+  out.querySelectorAll('.ri-x').forEach(b=>b.onclick=()=>{RIT.splice(+b.dataset.i,1);ritRender()});
+}
+suggest($('ri-name'),$('ri-sugg'),ritItems,o=>{RIT.push({n:o.n,label:o.label,sub:o.sub});ritRender()});
+// Remnant search uses the same type-ahead
+suggest($('m-find'),$('m-sugg'),()=>{const rs=new Set([...RSHAPES.map(x=>x[0]),...SPECIAL]);return [...new Set([...rs,...Object.keys(PX)])].map(n=>({n,label:n,sub:rs.has(n)?'Runeshape reward':PC[n]||'',key:n.toLowerCase(),v:PX[n]??null,pri:rs.has(n)?1:0}))},o=>{if(!RSEL.some(x=>x.n===o.n)){RSEL.push({n:o.n,q:1});remRender()}});
 // ---------- UNCHARTED WATERS (ConquestCapped tier list, Dec 2026)
 const RUM=[
  ['S','Fallen stars...','Moor of Fallen Skies','Grand Expedition with buffed Remnants, including a 10-rune one.',['fallen stars']],
@@ -942,7 +927,7 @@ function remRender(){
   </div></div>`;
 }
 $('m-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;RSEL.splice(+b.dataset.i,1);remRender()};
-$('m-add').addEventListener('change',e=>{const raw=e.target.value.trim(),m=raw.match(/^(\d+)\s*[x×]\s*(.+)$/i),q=m?+m[1]:1,v=(m?m[2]:raw).toLowerCase();const n=[...new Set([...RSHAPES.map(x=>x[0]),...Object.keys(PX),...SPECIAL])].find(x=>x.toLowerCase()===v);if(n&&!RSEL.some(o=>o.n===n)){RSEL.push({n,q});remRender()}e.target.value=''});
+$('m-find').addEventListener('change',e=>{const raw=e.target.value.trim(),m=raw.match(/^(\d+)\s*[x×]\s*(.+)$/i),q=m?+m[1]:1,v=(m?m[2]:raw).toLowerCase();const n=[...new Set([...RSHAPES.map(x=>x[0]),...Object.keys(PX),...SPECIAL])].find(x=>x.toLowerCase()===v);if(n&&!RSEL.some(o=>o.n===n)){RSEL.push({n,q});remRender()}e.target.value=''});
 $('f-rem').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;e.target.value='';showImg('rem',f);
   try{

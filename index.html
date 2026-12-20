@@ -38,7 +38,7 @@ nav button{flex:1;min-width:0;min-height:48px;padding:0 2px;background:var(--pan
 nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
 </style>
 <header>
-  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 12 · Dec 20</p></div>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 13 · Dec 20</p><button id="snd" aria-label="Toggle loot sounds"></button></div>
   <select id="league" aria-label="League"></select>
 </header>
 <nav role="tablist">
@@ -51,6 +51,31 @@ nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color
 </nav>
 
 <style>
+
+/* ---------- loot reveal ---------- */
+.loot{position:relative;margin:10px -4px 4px;padding:18px 14px 16px;border-radius:14px;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rc) 30%,transparent),transparent 70%),#120e0a;border:1px solid color-mix(in srgb,var(--rc) 60%,transparent);box-shadow:0 0 0 1px #0006 inset,0 0 26px color-mix(in srgb,var(--rc) 35%,transparent)}
+.loot .rw{font-family:Cinzel,serif;font-weight:800;font-size:40px;line-height:1;letter-spacing:2px;color:var(--rc);text-shadow:0 0 12px color-mix(in srgb,var(--rc) 80%,transparent),0 2px 0 #000;text-transform:uppercase}
+.loot .sub{margin-top:6px;font-family:Cinzel,serif;font-weight:700;font-size:18px;color:var(--ink)}
+.loot .pips{display:flex;justify-content:center;gap:6px;margin-top:10px}.loot .pips i{width:26px;height:6px;border-radius:3px;background:#ffffff1a}.loot .pips i.on{background:var(--rc);box-shadow:0 0 8px var(--rc)}
+.loot.wait .rw,.loot.wait .sub,.loot.wait .pips{opacity:0}
+.loot.wait::after{content:"Appraising…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:20px;color:var(--dim);animation:lshake .5s ease-in-out infinite}
+.loot.go .rw{animation:lpop .7s cubic-bezier(.2,1.6,.4,1) both}.loot.go .sub{animation:lfade .5s .25s both}.loot.go .pips i{animation:lfade .3s both}
+.loot .flash{position:absolute;inset:0;background:var(--rc);opacity:0;pointer-events:none}.loot.go .flash{animation:lflash .6s ease-out}
+.loot[data-r="4"] .rw{font-size:42px}.loot.go[data-r="4"] .rw{animation:lpop .7s cubic-bezier(.2,1.6,.4,1) both,lglow 1.6s 0.7s ease-in-out infinite alternate}
+.loot[data-r="5"]{border-width:2px}.loot[data-r="5"] .rw{font-size:clamp(22px,7.4vw,40px);letter-spacing:1px;white-space:nowrap;background:linear-gradient(90deg,#ffb347,#fff2b0,#ff9a1f,#fff2b0,#ffb347);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px #ff9a1faa) drop-shadow(0 2px 0 #000)}.loot.go[data-r="5"] .rw{animation:lpop .9s cubic-bezier(.2,1.6,.4,1) both,lshine 2.2s .9s linear infinite}
+.loot.wait .beam{display:none}.loot[data-r="5"] .beam{position:absolute;left:50%;top:-40%;width:120px;height:180%;margin-left:-60px;background:linear-gradient(90deg,transparent,#ffcf7a66,transparent);filter:blur(6px);animation:lbeam 3s ease-in-out infinite;pointer-events:none}
+@keyframes lpop{0%{transform:scale(.3);opacity:0;filter:blur(6px)}100%{transform:scale(1);opacity:1;filter:none}}
+@keyframes lfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes lflash{0%{opacity:.55}100%{opacity:0}}
+@keyframes lshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px) rotate(-1deg)}75%{transform:translateX(3px) rotate(1deg)}}
+@keyframes lglow{from{text-shadow:0 0 10px var(--rc),0 2px 0 #000}to{text-shadow:0 0 28px var(--rc),0 0 50px var(--rc),0 2px 0 #000}}
+@keyframes lshine{to{background-position:300% 0}}
+@keyframes lbeam{0%,100%{transform:rotate(-12deg);opacity:.5}50%{transform:rotate(12deg);opacity:1}}
+@keyframes lquake{0%,100%{transform:none}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,1px)}}
+.quake{animation:lquake .45s ease-in-out 2}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+#snd{background:none;border:1px solid var(--line);border-radius:8px;color:var(--dim);font-size:12px;padding:2px 8px;margin-top:4px;min-height:28px}
+@media (prefers-reduced-motion:reduce){.loot *,.quake{animation:none!important}.loot.wait::after{animation:none}}
 main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
 section.view{display:none}section.view.on{display:block}
 .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:34vh;border:2px dashed var(--line);border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#2a2014,var(--panel));text-align:center;padding:18px;position:relative;overflow:hidden}
@@ -70,6 +95,7 @@ textarea{min-height:130px;resize:vertical;font-size:15px}
 .prog i{display:block;height:6px;border-radius:3px;background:var(--gold);margin-top:8px;width:0;transition:width .2s}
 details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-items:center}
 </style>
+<canvas id="fx"></canvas>
 <main>
 
 <section class="view on" id="v-price">
@@ -492,13 +518,14 @@ function analyse(){
     el.innerHTML=`<div class="res"><div class="top">
       <div class="name" style="color:var(--uniq)">${esc(rows[0][0].replace(/\s*\(.*\)$/,''))}</div>
       <div style="color:var(--dim)">Unique · ${esc((rows[0][0].match(/\(([^)]*)\)$/)||['',''])[1])}</div>
-      <div class="big" style="margin-top:10px">${esc(exDiv(rows[0][1][0]))}</div>
+      ${lootHTML(rarOfEx(rows[0][1][0]),exDiv(rows[0][1][0]))}
       <div class="note">Market price in ${esc(LG?.league)} · range ${esc(exDiv(rows[0][1][1]))} to ${esc(exDiv(rows[0][1][2]))} · 24h ${rows[0][1][4]>0?'+':''}${esc(rows[0][1][4]??'?')}%</div>
     </div><div class="body">
       ${rows.length>1?`<h3>Other versions</h3><ul class="mods">${rows.slice(1).map(([k,v])=>`<li><span>${esc(k)}</span><b class="tl">${esc(exDiv(v[0]))}</b></li>`).join('')}</ul>`:''}
       <p class="note">Unique prices come from poe.ninja via the Exiled Exchange 2 feed. Good rolls can sell for more than this average, and bad rolls for less.</p>
       <a class="copy" style="display:inline-flex;align-items:center;margin-top:8px" href="https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify({query:{status:{option:'online'},name:rows[0][0].replace(/\s*\(.*\)$/,''),type:(rows[0][0].match(/\(([^)]*)\)$/)||['',''])[1].replace(/^Runemastered /,'')},sort:{price:'asc'}}))}" target="_blank" rel="noopener">Search trade for this unique</a>
     </div></div>`;
+    lootGo(el);
     return;
   }
   // Runes, soul cores and enchants sit between "Requires" and the implicit, and use the same wording as explicit mods.
@@ -539,6 +566,8 @@ function analyse(){
   const val=mods.reduce((a,r)=>a+tq(r.tier)*DW[r.des],0),vMax=val+open*DW[3]*.8;
   const nDes=mods.filter(r=>r.des>=2).length;
   const grade2=magic?null:val>=3.2?['Excellent','var(--uniq)','Strong mods that buyers want, at high tiers. Check trade carefully: items like this can sell for divines.']:val>=2.3?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:open&&vMax>=2.3&&!/corrupted/i.test(raw)?['Slam base','var(--rare)',`${nDes} of ${mods.length} mods are ones buyers want, with ${open} open ${open===1?'affix':'affixes'}. The value is in slamming it: see “If you slam it”.`]:val>=1.4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value: too few wanted mods at good tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or item level alone is in demand.'];
+  const rar0=normal||magic?1:val>=4?5:val>=3.2?4:val>=2.3?3:val>=1.4?2:1;
+  const rar=normal&&rankTop(base)?2:grade2&&grade2[0]==='Slam base'?Math.max(rar0,2):rar0;
   const grade=normal?['White base','var(--ink)','No mods, so it\'s only worth its base and item level. See “Base and item level” below, and “Best outcome” for what a craft on it could aim for.']:grade2||(magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.']);
   const stats=statRolls.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:Math.floor(Math.abs(r.val)*0.9)}}));
   const q={query:{status:{option:'online'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{})},sort:{price:'asc'}};
@@ -549,7 +578,7 @@ function analyse(){
     ${cls?'<div class="note" style="margin:0">Couldn\'t read the base name, so tiers use the highest-level '+esc(cls)+' base. Type the base under “Edit the text it read” for exact tiers.</div>':''}
     <div style="color:var(--dim)">${base?esc(base.type+(base.sub?' · '+base.sub:'')):'Set the base under “Edit the text it read” for exact tiers'}</div>
     ${/corrupted/i.test(raw)?'<div style="margin-top:6px"><span class="tag" style="color:var(--bad)">Corrupted</span><span class="note">Can only be changed with Vaal currency now.</span></div>':''}
-    <div class="big" style="margin-top:10px;color:${grade[1]}">${grade[0]}</div>
+    ${lootHTML(rar,grade[0])}
     ${normal?'':`<div class="note" style="color:var(--ink)">${top} mod${top===1?'':'s'} at T1–T2 · ${P} prefix / ${S} suffix · ${open} open</div>`}
     <p style="margin:8px 0 0;font-weight:700">${esc(grade[2])}</p>
     ${normal?'':(()=>{const why=[...mods.filter(r=>r.des<=1).map(r=>esc(r.line)+' is filler'),...mods.filter(r=>r.des>=2&&(!r.tier||r.tier>3)).map(r=>esc(r.line)+' is only '+(r.tier?'T'+r.tier:'an unknown tier')),...(open?[open+' empty '+(open===1?'affix':'affixes')]:[])];return why.length&&grade[0]!=='Excellent'?`<p class="note" style="margin:6px 0 0">Holding it back: ${why.join('; ')}.</p>`:''})()}
@@ -566,12 +595,56 @@ function analyse(){
     ${base&&!normal&&(open||magic)&&!/corrupted/i.test(raw)?`<div id="slam"></div>`:''}
     <p class="note">Tiers come from Path of Building's mod data for this base. If a tier looks wrong, the photo probably misread a number, so fix it in the text and re-check.</p>
   </div></div>`;
+  lootGo(el);
   if($('best'))try{bestUI(base,mods,ilRead)}catch(e){$('best').innerHTML=''}
   if($('ilbox'))ilUI(base,mods,ilRead,magic,cls,grade[0]);if($('best'))$('p-il').addEventListener('input',()=>bestUI(base,mods,+$('p-il').value));
   if($('slam'))try{slamUI(base,mods,stats,cls,magic)}catch(e){$('slam').innerHTML=`<p class="err">Couldn't work out slam odds (${esc(e.message)}).</p>`}
   if($('cp-trade'))$('cp-trade').onclick=e=>navigator.clipboard.writeText(filt).then(()=>e.target.textContent='Copied').catch(()=>e.target.textContent='Copy blocked');
 }
 
+// ---------- LOOT REVEAL: rarity tiers with a bit of drama
+const RAR=[null,{n:'Common',c:'#c8c3b8'},{n:'Uncommon',c:'#4fd16a'},{n:'Rare',c:'#4aa8ff'},{n:'Epic',c:'#b25cff'},{n:'Legendaryyy',c:'#ff9a1f'}];
+let ACX=null,SND=store.get('sound',true);
+const sndBtn=()=>{$('snd').textContent=SND?'🔊 Loot sounds on':'🔇 Loot sounds off'};sndBtn();
+$('snd').onclick=()=>{SND=!SND;store.set('sound',SND);sndBtn();if(SND)chime(3)};
+// iPhone only plays sound after a tap, so wake the audio on the first touch
+addEventListener('pointerdown',()=>{try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();ACX.resume()}catch{}},{passive:true});
+function chime(r){
+  if(!SND||!ACX)return;try{
+  const t0=ACX.currentTime+.02,out=ACX.createGain();out.gain.value=.18;out.connect(ACX.destination);
+  const note=(f,t,d,type='triangle',v=1)=>{const o=ACX.createOscillator(),g=ACX.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(v,t0+t+.01);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);o.connect(g);g.connect(out);o.start(t0+t);o.stop(t0+t+d+.05)};
+  const S={1:[[392,0,.25]],2:[[523,0,.2],[659,.1,.3]],3:[[523,0,.18],[659,.09,.18],[784,.18,.4]],
+    4:[[440,0,.18],[554,.08,.18],[659,.16,.18],[880,.24,.6],[1319,.36,.5,'sine',.5]],
+    5:[[392,0,.2],[523,.1,.2],[659,.2,.2],[784,.3,.25],[1047,.45,1.1],[784,.45,1.1,'sawtooth',.25],[1319,.6,.9,'sine',.6],[1568,.75,.9,'sine',.5],[2093,.9,.8,'sine',.4]]}[r];
+  for(const [f,t,d,ty,v] of S)note(f,t,d,ty,v)}catch{}
+}
+function burst(el,r){
+  if(r<3||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=$('fx'),dpr=devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const b=el.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,col=RAR[r].c;
+  const N=r===3?26:r===4?70:150,P=[];
+  for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,sp=(r===5?7:5)*(.4+Math.random());P.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(r===5?4:2),life:1,s:r===5&&i%3===0?6:3,c:r===5?['#ff9a1f','#ffd36b','#fff2b0','#ff5e3a'][i%4]:col,rot:Math.random()*6,conf:r===5&&i%3===0})}
+  let last=performance.now();
+  const step=now=>{const dt=Math.min(2,(now-last)/16.7);last=now;g.clearRect(0,0,innerWidth,innerHeight);let alive=0;
+    for(const p of P){if(p.life<=0)continue;alive++;p.vy+=.18*dt;p.vx*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=.012*dt*(p.conf?.6:1);p.rot+=.2*dt;
+      g.globalAlpha=Math.max(0,p.life);g.fillStyle=p.c;
+      if(p.conf){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillRect(-p.s,-p.s/3,p.s*2,p.s*.7);g.restore()}
+      else{g.shadowColor=p.c;g.shadowBlur=8;g.beginPath();g.arc(p.x,p.y,p.s*p.life+.5,0,7);g.fill();g.shadowBlur=0}}
+    if(alive)requestAnimationFrame(step);else g.clearRect(0,0,innerWidth,innerHeight)};
+  requestAnimationFrame(step);
+}
+// html for the banner; call lootGo() after it's in the page
+function lootHTML(r,sub,anim=true){const R=RAR[r];return `<div class="loot${anim?' wait':''}" data-r="${r}" style="--rc:${R.c}">${r===5?'<div class="beam"></div>':''}<div class="flash"></div><div class="rw">${R.n}${r>=4?'!':''}</div>${sub?`<div class="sub">${esc(sub)}</div>`:''}<div class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</div></div>`}
+function lootGo(root){
+  const el=root.querySelector('.loot.wait');if(!el)return;const r=+el.dataset.r;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>{el.classList.remove('wait');el.classList.add('go');chime(r);burst(el,r);
+    if(r===5&&!reduce){document.body.classList.add('quake');setTimeout(()=>document.body.classList.remove('quake'),950)}
+    try{navigator.vibrate?.(r>=4?[30,40,60]:20)}catch{}},reduce?0:r>=4?1100:650);
+}
+const rankTop=b=>{const same=G.bases.filter(x=>x.type===b.type&&(x.sub||'')===(b.sub||'')&&!x.tags.has('runeforged')).sort((a,c)=>c.req-a.req);return same.findIndex(x=>x.name===b.name)<3};
+const LOOTLAST={};const lootAnim=(k,id)=>{const a=LOOTLAST[k]!==id;LOOTLAST[k]=id;return a};
+const rarOfEx=x=>x==null?1:x<5?1:x<50?2:x<(LG?.divine||300)*.5?3:x<(LG?.divine||300)*5?4:5;
 // ---------- Desirability: how much buyers care about a mod on this kind of item (3 premium, 2 good, 1 filler).
 // A general trade-value guide for 1.0, not sales data: some builds want "filler" mods.
 const DNAME={3:'Premium',2:'Wanted',1:'Filler'},DCOL={3:'var(--uniq)',2:'var(--good)',1:'var(--dim)'},DW={3:1,2:.6,1:.15};
@@ -816,12 +889,13 @@ function ritRender(){
     <div class="note" style="margin:0">Best favour on this page</div>
     <div class="name" style="color:var(--gold);margin-top:4px">${esc(best.label)}</div>
     <div style="color:var(--dim)">${esc(best.sub)}</div>
-    <div class="big" style="margin-top:6px">${U(best.v)}</div>
+    ${lootHTML(rarOfEx(best.v),U(best.v),lootAnim('rit',best.n+RIT.length*0))}
     ${rows[1]?.v?`<p class="note" style="margin:4px 0 0">${best.v>=rows[1].v*2?`More than ${Math.floor(best.v/rows[1].v)}× the next best.`:`Next best is ${U(rows[1].v)}: close, so take whichever you'd use if you play it.`}</p>`:''}
   </div><div class="body">
     <ul class="mods">${rows.map((r,j)=>`<li><span><b style="color:${j?'var(--ink)':'var(--gold)'}">${j+1}. ${esc(r.label)}</b><br><small style="color:var(--dim)">${esc(r.sub)}${r.vol!=null&&r.vol<1000?' · few trades, price less reliable':''}</small><br><button class="ri-x" data-i="${r.i}" style="margin-top:4px;min-height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:13px">Remove</button></span><b class="${j?'tl':'t1'}" style="white-space:nowrap">${U(r.v)}</b></li>`).join('')}</ul>
     <p class="note">Unique prices are poe.ninja's average for that version; good rolls sell for more, bad ones for less. All values in ${inDiv?'divines':'exalts'} so you can compare them.</p>
   </div></div>`;
+  lootGo(out);
   out.querySelectorAll('.ri-x').forEach(b=>b.onclick=()=>{RIT.splice(+b.dataset.i,1);ritRender()});
 }
 suggest($('ri-name'),$('ri-sugg'),ritItems,o=>{RIT.push({n:o.n,label:o.label,sub:o.sub});ritRender()});
@@ -923,7 +997,7 @@ function remRender(){
     ${gamble?`<div class="note" style="margin:0">Best bet</div><div class="name" style="color:var(--uniq)">${esc(gamble.n)}</div><p style="margin:6px 0 10px;font-weight:700">Even a middle-of-the-pack unique (${esc(U(uqMed))}) is worth more than the best guaranteed reward here.</p>`:''}
     <div class="note" style="margin:0">Best guaranteed pick</div>
     <div class="name" style="color:var(--uniq)">${pick.q>1?pick.q+'× ':''}${esc(pick.n)}</div>
-    <div class="big" style="margin-top:6px">${pick.v!=null?esc(U(pick.v)):'No price yet'}</div>
+    ${pick.v!=null?lootHTML(rarOfEx(pick.v),U(pick.v),lootAnim('rem',pick.n+'|'+pick.q)):'<div class="big" style="margin-top:6px">No price yet</div>'}
     <p style="margin:6px 0 0;font-weight:700">${next&&pick.v!=null?`${esc(U(pick.v-next.v))} more than ${esc(next.n)}.`:'Highest value of the priced options.'}</p>
   </div><div class="body">
     ${rows.map(r=>`<div class="opt2"><div class="hd"><strong>${r.q>1?r.q+'× ':''}${esc(r.n)}</strong><b style="color:var(--gold);white-space:nowrap;text-align:right">${r.v!=null?esc(U(r.v))+(r.q>1?`<br><small style="color:var(--dim);font-weight:500">${esc(U(r.v/r.q))} each</small>`:''):(SPECIAL.includes(r.n)?'random':'no price')}</b></div>${PV[r.n]!=null&&PV[r.n]<1000?'<div class="note" style="margin:0;color:var(--rare)">Few trades: this price may be off</div>':''}${randomNote(r)?`<p class="note" style="margin:6px 0 0;color:var(--ink)">${randomNote(r)}</p>`:''}</div>`).join('')}
@@ -935,6 +1009,7 @@ function remRender(){
     </ul>
     <p class="note">All prices in ${useDiv?'divines':'exalts'} for ${esc(LG?.league||'your league')}, live market averages.</p>
   </div></div>`;
+  lootGo(el);
 }
 $('m-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;RSEL.splice(+b.dataset.i,1);remRender()};
 $('m-find').addEventListener('change',e=>{const raw=e.target.value.trim(),m=raw.match(/^(\d+)\s*[x×]\s*(.+)$/i),q=m?+m[1]:1,v=(m?m[2]:raw).toLowerCase();const n=[...new Set([...RSHAPES.map(x=>x[0]),...Object.keys(PX),...SPECIAL])].find(x=>x.toLowerCase()===v);if(n&&!RSEL.some(o=>o.n===n)){RSEL.push({n,q});remRender()}e.target.value=''});

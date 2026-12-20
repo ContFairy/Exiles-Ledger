@@ -76,7 +76,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 16 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 17 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -1032,15 +1032,30 @@ function renderLoops(){
   loops.sort((x,y)=>Math.min(y.p,y.p1)*Math.log10(y.thin)-Math.min(x.p,x.p1)*Math.log10(x.thin));
   const amt=x=>x>=100?Math.round(x).toLocaleString():x>=10?x.toFixed(1):x>=1?x.toFixed(2):x.toPrecision(2);
   const startAmt=x=>{const v=exv(x)||1;return x===IDV?1:x===IEX?100:x===ICH?10:Math.max(1,Math.round(100/v))};
+  // Trades happen in whole orbs. Each step: if one unit buys several of the next, sell them all; if the next one
+  // costs several, buy as many whole ones as you can and keep the change. The change is part of the profit.
+  const plan=(L,S)=>{let have=S;const steps=[],left=[];
+    for(let j=0;j<3;j++){const from=L.cyc[j],to=L.cyc[(j+1)%3],r=L.legs[j].r;
+      if(r>=1){const get=Math.floor(have*r);steps.push({from,to,give:have,get,r});have=get}
+      else{const get=Math.floor(have*r+1e-9),pay=Math.ceil(get/r-1e-9);steps.push({from,to,give:pay,get,r});if(have-pay>0)left.push([from,have-pay]);have=get}}
+    const cost=S*(exv(L.cyc[0])||0),back=have*(exv(L.cyc[0])||0)+left.reduce((m,[c,n])=>m+n*(exv(c)||0),0);
+    return {S,steps,end:have,left,profit:back-cost,ratio:cost?back/cost:0}};
+  const bestPlan=L=>{const v=exv(L.cyc[0])||1,maxS=Math.max(1,Math.min(200,Math.round(div*10/v)));let best=null,first=null;
+    for(let S=1;S<=maxS;S=S<10?S+1:S<50?S+5:S+25){const p=plan(L,S);if(p.steps.some(x=>x.get<1))continue;if(!best||p.ratio>best.ratio)best=p;
+      if(!first&&p.ratio-1>=(L.p-1)*.75)first=p}
+    return first||best};
   const card=(L,i)=>{
-    const s0=startAmt(L.cyc[0]);let have=s0;
-    const steps=L.legs.map((l,j)=>{const from=L.cyc[j],to=L.cyc[(j+1)%3],get=have*l.r,line=`<li><b>Trade ${amt(have)} ${esc(N[from])}</b> for about <b>${amt(get)} ${esc(N[to])}</b><br><small style="color:var(--dim)">${l.r>=1?`Average: 1 ${esc(N[from])} = ${amt(l.r)} ${esc(N[to])}${l.r1?` (latest hour ${amt(l.r1)})`:''}. Under ${amt(l.r*.98)} each, the loop barely pays.`:`Average: 1 ${esc(N[to])} costs ${amt(1/l.r)} ${esc(N[from])}${l.r1?` (latest hour ${amt(1/l.r1)})`:''}. Paying over ${amt(1/l.r*1.02)} each, the loop barely pays.`}</small></li>`;have=get;return line}).join('');
-    const gain=have-s0,gEx=gain*(exv(L.cyc[0])||0),pct=Math.round((Math.min(L.p,L.p1)-1)*1000)/10,wild=pct>25;
+    const P=bestPlan(L);if(!P||P.profit<=0)return '';
+    const nm=(c,n)=>`${n.toLocaleString()}× ${esc(N[c])}`;
+    const steps=P.steps.map(x=>`<li><b>Give ${nm(x.from,x.give)}</b> for <b>${nm(x.to,x.get)}</b><br><small style="color:var(--dim)">${x.r>=1?`Average: 1 ${esc(N[x.from])} = ${amt(x.r)} ${esc(N[x.to])}. Under ${amt(x.r*.98)} each, the loop barely pays.`:`Average: 1 ${esc(N[x.to])} costs ${amt(1/x.r)} ${esc(N[x.from])}. Paying over ${amt(1/x.r*1.02)} each, the loop barely pays.`}</small></li>`).join('');
+    const pct=Math.round((P.ratio-1)*1000)/10,wild=pct>25;
+    const same=P.left.filter(([c])=>c===L.cyc[0]).reduce((m,[,n])=>m+n,0),other=P.left.filter(([c])=>c!==L.cyc[0]);
+    const endTxt=`${nm(L.cyc[0],P.end+same)}${other.length?` plus ${other.map(([c,n])=>nm(c,n)).join(' and ')} left over`:''}`;
     return `<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="color:var(--gold);font-size:17px">${L.cyc.map(x=>esc(N[x])).join(' → ')} → ${esc(N[L.cyc[0]])}</b><b class="${pct>=10?'t1':pct>=5?'t2':'t3'}" style="white-space:nowrap">+${pct}%</b></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="color:var(--gold);font-size:17px">${L.cyc.map(x=>esc(N[x])).join(' → ')} → ${esc(N[L.cyc[0]])}</b><b class="${pct>=10?'t1':pct>=5?'t2':'t3'}" style="flex:none;white-space:nowrap;padding:3px 10px;border-radius:8px;font-size:15px">+${pct}%</b></div>
       <ol class="pl" style="margin-top:8px">${steps}</ol>
-      <p style="margin:6px 0 0"><b>End with ${amt(have)} ${esc(N[L.cyc[0]])}: +${amt(gain)} (≈ ${esc(exDiv(gEx))}) per loop.</b></p>
-      <p class="note" style="margin:4px 0 0">Thinnest step: ≈ ${esc(exDiv(L.thin))} traded in ${PAIRS.hours}h · latest hour ${L.p1>=1?'+':''}${Math.round((L.p1-1)*1000)/10}%${wild?' · <span style="color:var(--bad)">a gap this big is unusual: check every ratio in game first and start small</span>':''}</p>
+      <p style="margin:6px 0 0"><b>You started with ${nm(L.cyc[0],P.S)} and end with ${endTxt}: profit ≈ ${esc(exDiv(P.profit))} per loop.</b></p>
+      <p class="note" style="margin:4px 0 0">Smallest start that keeps most of the gap in whole orbs. Thinnest step: ≈ ${esc(exDiv(L.thin))} traded in ${PAIRS.hours}h · latest hour ${L.p1>=1?'+':''}${Math.round((L.p1-1)*1000)/10}%${wild?' · <span style="color:var(--bad)">a gap this big is unusual: check every ratio in game first and start small</span>':''}</p>
     </div></div>`};
   // the big three always shown, both directions
   const core=[[IDV,ICH,IEX],[IDV,IEX,ICH]].map(cyc=>{const legs=[g(cyc[0],cyc[1]),g(cyc[1],cyc[2]),g(cyc[2],cyc[0])];if(legs.some(l=>!l))return null;return {cyc,legs,p:legs.reduce((m,l)=>m*l.r,1),p1:legs.every(l=>l.r1)?legs.reduce((m,l)=>m*l.r1,1):1,thin:Math.min(...legs.map((l,i)=>l.ua*(exv(cyc[i])||0)))}}).filter(Boolean).sort((a,b)=>b.p-a.p);

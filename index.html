@@ -38,7 +38,7 @@ nav button{flex:1;min-width:0;min-height:48px;padding:0 2px;background:var(--pan
 nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
 </style>
 <header>
-  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 13 · Dec 20</p><button id="snd" aria-label="Toggle loot sounds"></button></div>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 14 · Dec 20</p><button id="snd" aria-label="Toggle loot sounds"></button></div>
   <select id="league" aria-label="League"></select>
 </header>
 <nav role="tablist">
@@ -430,8 +430,11 @@ const CLASSES=['Body Armour','Helmet','Gloves','Boots','Shield','Focus','Quiver'
 function findClass(lines){for(const l of lines.slice(0,10)){const L=l.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ');for(const c of CLASSES)if(L.includes(c.toLowerCase())||L.split(' ').length<6&&sim(L.trim(),c.toLowerCase())>.8)return c}return null}
 function findBase(lines,hint){
   if(hint&&G.byName[hint.toLowerCase()])return G.byName[hint.toLowerCase()];
+  return findBase0(lines)||findBase0(lines,true);
+}
+function findBase0(lines,all){
   // the base line sits just above "Requires"; scenery text from the map can push it well down the list, so look at every line up to there
-  const req=lines.findIndex(l=>/requires|item level/i.test(l));lines=lines.slice(0,req>0?req+1:20);
+  const req=lines.findIndex(l=>/requires|item level/i.test(l));if(!all)lines=lines.slice(0,req>0?req+1:20);
   let best=null,bs=0;
   for(const l of lines){const L=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();if(!L)continue;
     for(const b of G.bases){const n=b.name.toLowerCase();if(L.includes(n)&&n.length>bs){best=b;bs=n.length}}}
@@ -554,21 +557,23 @@ function analyse(){
   if(!mods.length&&!normal){el.innerHTML=`<div class="err">I couldn't match any mods in that text. Open “Edit the text it read”, fix the lines, then tap Re-check.</div>`;$('p-rawbox').open=true;return}
   const statRolls=mods.slice(),hyb=mergeHybrids(mods,base,magic0(mods,base,cls,lines));
   const vw=l=>norm(l).split(' ').filter(w=>VOCAB?.has(w)||w==='#').join(' ');
-  for(let i=miss.length-1;i>=0;i--)if(mods.some(r=>sim(vw(miss[i]),r.mod.tpl)>.8))miss.splice(i,1);
+  const strip=l=>norm(l.replace(/(\d)\s*[({][^)]*\)/g,'$1'));
+  for(let i=miss.length-1;i>=0;i--)if(statRolls.some(r=>sim(vw(miss[i]),r.mod.tpl)>.8||sim(strip(miss[i]),norm(r.line))>.7))miss.splice(i,1);
   const pts=mods.reduce((s,r)=>s+(r.tier===1?3:r.tier===2?2:r.tier===3?1:0),0);
   const top=mods.filter(r=>r.tier&&r.tier<=2).length,P=mods.filter(r=>r.mod.t==='P').length,S=mods.length-P;
   const magic=magic0(mods,base,cls,lines);
   const _unused=mods.length<=2&&!!base&&!cls&&lines.some(l=>{const L=l.toLowerCase(),n=base.name.toLowerCase(),i=L.indexOf(n);return i>=0&&(/^\s+of\s+[a-z]{3,}/.test(L.slice(i+n.length))||/[a-z]{4,}\s+$/.test(L.slice(0,i).replace(/^.*[^a-z\s]/,'')))});
   const capN=magic?1:3,open=Math.max(0,capN-P)+Math.max(0,capN-S);
-  const ilRead=+(raw.match(/item\s*level\W{0,3}(\d{1,3})/i)||[])[1]||null;
+  let ilRead=+(raw.match(/item\s*level\W{0,3}(\d{1,3})/i)||[])[1]||null;if(ilRead>100)ilRead=+String(ilRead).slice(0,2);
   const strong=mods.length&&mods.every(r=>r.tier&&r.tier<=3);
   for(const r of mods)r.des=desir(r.mod,base);
   const val=mods.reduce((a,r)=>a+tq(r.tier)*DW[r.des],0),vMax=val+open*DW[3]*.8;
   const nDes=mods.filter(r=>r.des>=2).length;
   const grade2=magic?null:val>=3.2?['Excellent','var(--uniq)','Strong mods that buyers want, at high tiers. Check trade carefully: items like this can sell for divines.']:val>=2.3?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:open&&vMax>=2.3&&!/corrupted/i.test(raw)?['Slam base','var(--rare)',`${nDes} of ${mods.length} mods are ones buyers want, with ${open} open ${open===1?'affix':'affixes'}. The value is in slamming it: see “If you slam it”.`]:val>=1.4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value: too few wanted mods at good tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or item level alone is in demand.'];
-  const rar0=normal||magic?1:val>=4?5:val>=3.2?4:val>=2.3?3:val>=1.4?2:1;
+  const mr=val/1.6; // magic: the best realistic pair is a premium T1 + a wanted T1
+  const rar0=normal?1:magic?(mr>=.85?4:mr>=.6?3:mr>=.35?2:1):val>=3.8?5:val>=3?4:val>=2?3:val>=1.2?2:1;
   const rar=normal&&rankTop(base)?2:grade2&&grade2[0]==='Slam base'?Math.max(rar0,2):rar0;
-  const grade=normal?['White base','var(--ink)','No mods, so it\'s only worth its base and item level. See “Base and item level” below, and “Best outcome” for what a craft on it could aim for.']:grade2||(magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.']);
+  const grade=magic&&mr>=.6?['Regal base','var(--magic)',`Two strong mods on a magic item: a Regal Orb makes it rare and adds a third, then Exalt the rest. Items like this are what crafters buy. See “If you slam it”.`]:normal?['White base','var(--ink)','No mods, so it\'s only worth its base and item level. See “Base and item level” below, and “Best outcome” for what a craft on it could aim for.']:grade2||(magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.']);
   const stats=statRolls.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:Math.floor(Math.abs(r.val)*0.9)}}));
   const q={query:{status:{option:'online'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{})},sort:{price:'asc'}};
   const url=`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
@@ -737,7 +742,7 @@ function ilUI(base,mods,ilRead,magic,cls,grade){
       const L=Object.values(lk).sort((a,b)=>desir(b,base)-desir(a,base)||prio(b.group)-prio(a.group)||a.lvl-b.lvl);
       return L.length?`<p style="margin:8px 0 0">At item level ${il} it <b>can't roll</b> these wanted top tiers:</p><ul class="pl">${L.slice(0,8).map(m=>`<li>${esc(m.text)} <span class="note">(needs ${m.lvl}${desir(m,base)===3?', premium':''})</span></li>`).join('')}</ul><p class="note" style="margin-top:4px">Crafters pay more for bases that can roll the mods they're chasing, so item level ${maxL} bases usually list higher than this one.</p>`:`<p style="margin:8px 0 0">At item level ${il} it can roll every wanted top tier on ${esc(base.name)}.</p>`})()}
     ${weak?`<a class="copy" style="display:inline-flex;align-items:center;margin-top:8px" href="${esc(url)}" target="_blank" rel="noopener">Search trade: white ${esc(base.name)}, item level ${Math.min(il,maxL)}+</a>
-      <p class="note">Listings are asking prices, not sales. Judge by the cheapest few, and compare item level ${Math.min(il,maxL)} with ${maxL} to see what the extra levels are worth.</p>`:''}`;
+      <p class="note">Listings are asking prices, not sales. Judge by the cheapest few${il<maxL?`, and compare item level ${il} with ${maxL} to see what the extra levels are worth`:''}.</p>`:''}`;
   };
   $('p-il').addEventListener('input',draw);draw();
 }
@@ -978,7 +983,7 @@ function remRender(){
   const rows=RSEL.map(({n,q})=>{const p=PX[n];return{n,q,v:p!=null?p*q:null}}).sort((a,b)=>(b.v??-1)-(a.v??-1));
   // one unit for every row so they compare at a glance: divines if the best is worth half a divine or more, else exalts
   const div=LG?.divine||0,useDiv=div&&(rows[0].v??0)>=div*.5;
-  const U=x=>x==null?'?':useDiv?`${(x/div).toFixed(x/div>=10?1:2)} div`:`${fmtEx(x)} ex`;
+  const U=x=>{if(x==null)return '?';if(!useDiv)return `${fmtEx(x)} ex`;const d=x/div;return `${d.toFixed(d>=10?1:d>=.1?2:d>=.01?3:4)} div`};
   const fixed=rows.filter(r=>r.v!=null),best=fixed[0],pick=best||rows[0],next=fixed[1];
   // Random rewards: GGG doesn't publish their pools, so show what they'd need to roll to beat the best fixed reward
   const uq=Object.values(UQ).map(v=>v[0]).filter(x=>x>0).sort((a,b)=>a-b);
@@ -1013,21 +1018,41 @@ function remRender(){
 }
 $('m-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;RSEL.splice(+b.dataset.i,1);remRender()};
 $('m-find').addEventListener('change',e=>{const raw=e.target.value.trim(),m=raw.match(/^(\d+)\s*[x×]\s*(.+)$/i),q=m?+m[1]:1,v=(m?m[2]:raw).toLowerCase();const n=[...new Set([...RSHAPES.map(x=>x[0]),...Object.keys(PX),...SPECIAL])].find(x=>x.toLowerCase()===v);if(n&&!RSEL.some(o=>o.n===n)){RSEL.push({n,q});remRender()}e.target.value=''});
+// Remnant rewards are right-aligned at the end of each line, sometimes after "3x". Compare the end of the line with
+// every reward name (digits kept, so "Level 19" isn't "Level 12"); the longest good match wins.
+function remParse(t){
+  const n2=x=>x.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  const rs=new Set([...RSHAPES.map(r=>r[0]),...SPECIAL]);
+  const pool=[...new Set([...rs,...Object.keys(PX)])].map(n=>{const k=n2(n);return {n,k,w:k.split(' ').length,rs:rs.has(n)}});
+  const passes=t.split(/^-{4}$/m).map(block=>{const out=[];
+    for(const l of block.split('\n')){
+      // the quantity is the last "Nx" before the name (rune icons on the left can look like "12 X")
+      const qms=[...l.matchAll(/(\d{1,2})\s*[x×X*]\s*(?=[A-Za-z])/g)],qm=qms[qms.length-1],tail=qm?l.slice(qm.index+qm[0].length):l;
+      const W=n2(tail).split(' ').filter(Boolean);if(!W.length||W.join('').length<4)continue;
+      let best=null,bs=0,raw=0;
+      for(const c of pool)for(const off of [0,1]){if(c.w+off>W.length)continue;
+        const win=W.slice(W.length-c.w-off,W.length-off).join(' ');
+        // a name cut off at the edge of the photo ("3x Chaos O") still counts if what's there is its start
+        const s0=Math.max(sim(win,c.k),!off&&qm&&win.length>=c.k.length*.6&&c.k.startsWith(win)?.9:0);
+        // with "3x" the whole rest of the line should be the name: penalise names that leave words before them
+        const left=qm?W.length-c.w-off:0,sc=s0+c.w*.01+(c.rs?.02:0)-off*.03-left*.04;
+        if(sc>bs){bs=sc;best=c;raw=s0}}
+      if(best&&raw>=(best.w===1?.93:.86))out.push({n:best.n,q:qm?Math.min(99,Math.max(1,+qm[1])):1,x:!!qm});
+      else{ // "Uncut Skill Gem" with no level shown: the start of several known names
+        for(let len=Math.min(4,W.length);len>=2;len--){const k=W.slice(-len).join(' '),hits=pool.filter(c=>c.k.startsWith(k+' '));
+          if(hits.length>=2&&pool.every(c=>c.k!==k)){out.push({n:hits[0].n.split(' ').slice(0,len).join(' '),q:qm?+qm[1]:1,x:!!qm});break}}}}
+    return out});
+  // use the pass that read the most rewards, plus anything only the other pass caught
+  passes.sort((a,b)=>b.length-a.length);const list=[...(passes[0]||[])];
+  for(const p of passes.slice(1))for(const o of p){const m=list.find(x=>x.n===o.n);if(!m)list.push(o);else if(o.x&&!m.x){m.q=o.q;m.x=true}}
+  // the same reward twice with the same quantity is one OCR line read twice
+  return list.filter((o,i)=>list.findIndex(x=>x.n===o.n&&x.q===o.q)===i);
+}
 $('f-rem').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;e.target.value='';showImg('rem',f);
   try{
     const t=await readPhoto(f,$('m-prog'),'dark'); // the list is dark text on light parchment
-    // rewards are either a known Runeshape (e.g. Ancient Rune of Prowess) or "3x Chaos Orb" style currency
-    const pool=[...new Set([...RSHAPES.map(r=>r[0]),...Object.keys(PX),...SPECIAL])].map(n=>[n,n.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()]);
-    const found=new Map();
-    for(const l of t.split(/\n/)){
-      const qm=l.match(/(\d+)\s*[x×X%*]\s*[A-Za-z]/),q=qm?+qm[1]:1;
-      const L=l.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim(),W=L.split(' ');if(L.length<4)continue;
-      let best=null,bs=qm?.72:.82;for(const [n,nl] of pool){const k=nl.split(' ').length;for(let i=0;i+k<=W.length;i++){const s=sim(W.slice(i,i+k).join(' '),nl)+k*.002;if(s>bs){bs=s;best=n}}}
-      if(best){const o=found.get(best),e={q:q>0&&q<100?q:1,s:bs,x:!!qm};if(!o)found.set(best,e);else{if(e.x&&!o.x)o.q=e.q,o.x=true;if(e.s>o.s)o.s=e.s}}
-    }
-    const keys=[...found.keys()];
-    const list=keys.filter(n=>!keys.some(m=>m!==n&&m.toLowerCase().includes(n.toLowerCase()))).map(n=>({n,q:found.get(n).q}));
+    const list=remParse(t);
     RSEL=list;remRender();
     if(!list.length)$('m-prog').innerHTML='<div class="err">I couldn\'t match any Runeshape names. Add them with the box below.</div>';
   }catch(err){$('m-prog').innerHTML='<div class="err">Couldn\'t read the photo. Add the options with the box below.</div>'}

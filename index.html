@@ -38,7 +38,7 @@ nav button{flex:1;min-width:0;min-height:48px;padding:0 2px;background:var(--pan
 nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
 </style>
 <header>
-  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 8 · Dec 20</p></div>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 9 · Dec 20</p></div>
   <select id="league" aria-label="League"></select>
 </header>
 <nav role="tablist">
@@ -559,7 +559,7 @@ const WEAP=c=>!['Ring','Amulet','Belt','Jewel','Body Armour','Helmet','Gloves','
 const CASTER=c=>['Wand','Staff','Sceptre','Focus'].includes(c);
 function desir(m,base){
   const g=m.group,c=base?.cls||'';
-  if(/Fishing|Remnant|LightRadius|AttributeRequirements|GainedFromEnemyDeath|LifeGainPerTarget|ThornsPhysical|^StunThreshold$|LocalStunDamage|DodgeRoll|Glory|Rage|Reduced(Bleed|Burn|Chill|Freeze|Shock|Poison)Duration|AilmentDurationOnYou|DebuffTimePassed|Accuracy(?!.*PhysicalDamage)|^ProjectileSpeed$|Warcry|Curse|Charm|Flask|ManaRegeneration|ManaLeech|ManaGained|RecoverLifeOnWarcry|ArmourBreak|Mark|ElementalExposure/.test(g))return 1;
+  if(/Fishing|Remnant|LightRadius|AttributeRequirements|GainedFromEnemyDeath|LifeGainPerTarget|ThornsPhysical|^StunThreshold$|LocalStunDamage|DodgeRoll|Glory|Rage|Reduced(Bleed|Burn|Chill|Freeze|Shock|Poison)Duration|AilmentDurationOnYou|DebuffTimePassed|^(Local)?(IncreasedAccuracy|AccuracyRating)$|^ProjectileSpeed$|Warcry|Curse|Charm|Flask|ManaRegeneration|ManaLeech|ManaGained|RecoverLifeOnWarcry|ArmourBreak|Mark|ElementalExposure/.test(g))return 1;
   if(/GemLevel/.test(g))return 3;
   if(/Spirit/.test(g))return 3;
   if(/^MovementVelocity(SlowPotencyHybrid)?$/.test(g))return c==='Boots'?3:2;
@@ -637,8 +637,11 @@ function ilUI(base,mods,ilRead,magic,cls,grade){
       <li>${il>=maxL?`Item level ${il} can roll every tier on ${esc(base.name)} (the top tiers need level ${maxL}).`:`Item level ${il}: ${locked} mod type${locked===1?' has':'s have'} top tiers it can't roll (they need up to level ${maxL}).`}</li>
       ${cls?'':`<li>${esc(base.name)} is #${rank} of ${same.length} ${esc(base.sub||base.type)} bases by level${rank>1?` (highest is ${esc(same[0].name)}, level ${same[0].req})`:''}${base.imp?`. Implicit: ${esc(base.imp.split('\n')[0])}`:''}.</li>`}
     </ul>
-    ${weak?`<p style="margin:8px 0 0">${il>=maxL-1&&rank<=3&&!cls?'<b>Worth checking as a crafting base.</b> Top-level bases at item level 81–82 are what crafters buy.':il>=maxL-1?'Item level is high enough for a crafting base, but crafters mostly buy the top two or three bases of each type, so this one usually sells for little.':'Item level is too low for top-tier crafting, so the base alone usually sells for little.'}</p>
-      <a class="copy" style="display:inline-flex;align-items:center;margin-top:8px" href="${esc(url)}" target="_blank" rel="noopener">Search trade: white ${esc(base.name)}, item level ${Math.min(il,maxL)}+</a>`:''}`;
+    ${(()=>{const lk={};for(const m of pool)if(m.lvl>il&&desir(m,base)>=2){const g=m.group;if(!lk[g]||m.lvl>lk[g].lvl)lk[g]=m}
+      const L=Object.values(lk).sort((a,b)=>desir(b,base)-desir(a,base)||prio(b.group)-prio(a.group)||a.lvl-b.lvl);
+      return L.length?`<p style="margin:8px 0 0">At item level ${il} it <b>can't roll</b> these wanted top tiers:</p><ul class="pl">${L.slice(0,8).map(m=>`<li>${esc(m.text)} <span class="note">(needs ${m.lvl}${desir(m,base)===3?', premium':''})</span></li>`).join('')}</ul><p class="note" style="margin-top:4px">Crafters pay more for bases that can roll the mods they're chasing, so item level ${maxL} bases usually list higher than this one.</p>`:`<p style="margin:8px 0 0">At item level ${il} it can roll every wanted top tier on ${esc(base.name)}.</p>`})()}
+    ${weak?`<a class="copy" style="display:inline-flex;align-items:center;margin-top:8px" href="${esc(url)}" target="_blank" rel="noopener">Search trade: white ${esc(base.name)}, item level ${Math.min(il,maxL)}+</a>
+      <p class="note">Listings are asking prices, not sales. Judge by the cheapest few, and compare item level ${Math.min(il,maxL)} with ${maxL} to see what the extra levels are worth.</p>`:''}`;
   };
   $('p-il').addEventListener('input',draw);draw();
 }

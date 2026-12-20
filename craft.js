@@ -196,18 +196,29 @@ function routes() {
   };
   const base = (t, omens, stopAt) => (it, sp) => { sp.push(...ACT.trans.run(it, t)); sp.push(...ACT.aug.run(it, t)); sp.push(...ACT.regal.run(it, t, {})); slam(it, t, omens, sp, stopAt) };
   const stop = dT.length ? 5 : 6;
+  // next-step rules (same logic as run(), one step at a time) for the guided craft
+  const withoutT = (keys, fn) => { const save = {}; for (const k of keys) { save[k] = TGT[k]; delete TGT[k] } try { return fn() } finally { for (const k of keys) if (save[k] != null) TGT[k] = save[k] } };
+  const slamNext = (it, t, omens, stopAt) => { if (!(it.r === 'r' && it.mods.length + (it.hid ? 1 : 0) < stopAt && (open(it, 'P') || open(it, 'S')))) return null;
+    const om = {}; if (omens) { const m = missing(it).filter(k => k[0] === 'N'); const mp = m.some(k => side(k) === 'P') && open(it, 'P'), ms = m.some(k => side(k) === 'S') && open(it, 'S'); if (mp && (!ms || cnt(it, 'P') <= cnt(it, 'S'))) om.sinEx = 1; else if (ms) om.dexEx = 1 }
+    return { a: 'exalt', t, om } };
+  const baseNext = (it, t, omens, stopAt) => it.r === 'n' ? { a: 'trans', t } : it.r === 'm' ? (it.mods.length < 2 ? { a: 'aug', t } : { a: 'regal', t, om: {} }) : slamNext(it, t, omens, stopAt);
+  const desNext = (it, st) => { if (!dT.length || st.des || it.r !== 'r' || it.hid || it.mods.some(x => x.d)) return null; st.des = 1; const k = dT[0], f = tiersOf(k).find(m => m.fac)?.fac || ''; const om = { [side(k) === 'P' ? 'sinNe' : 'dexNe']: 1, echo: 1 }; if (f) om[FACOMEN[f]] = 1; return { a: 'bone', t: ILVL() <= 64 ? 0 : 1, om } };
   const finishDes = (it, sp) => { if (!dT.length) return; const k = dT[0], f = tiersOf(k).find(m => m.fac)?.fac || ''; const om = { [side(k) === 'P' ? 'sinNe' : 'dexNe']: 1, echo: 1 }; if (f) om[FACOMEN[f]] = 1; const t = ILVL() <= 64 ? 0 : 1; sp.push(...ACT.bone.run(it, t, om)); autoReveal(it) };
-  R.push({ short: 'Budget', name: 'Budget', desc: 'Basic orbs, no omens', run: (it, sp) => { base(0, false, stop)(it, sp); finishDes(it, sp) }, steps: () => [`${NAMES.trans[0]} → ${NAMES.aug[0]} → ${NAMES.regal[0]}`, `${NAMES.exalt[0]} until ${stop} mods`, ...desSteps()] });
-  R.push({ short: 'Mid', name: 'Mid', desc: 'Greater orbs and side omens', run: (it, sp) => { base(1, true, stop)(it, sp); finishDes(it, sp) }, steps: () => [`${NAMES.trans[1]} → ${NAMES.aug[1]} → ${NAMES.regal[1]}`, `${NAMES.exalt[1]} until ${stop} mods, with ${OMEN.sinEx} or ${OMEN.dexEx} toward the side you still need`, ...desSteps()] });
-  R.push({ short: 'High', name: 'High budget', desc: 'Perfect orbs and side omens', run: (it, sp) => { base(2, true, stop)(it, sp); finishDes(it, sp) }, steps: () => [`${NAMES.trans[2]} → ${NAMES.aug[2]} → ${NAMES.regal[2]}`, `${NAMES.exalt[2]} until ${stop} mods, with side omens`, ...desSteps()] });
+  R.push({ short: 'Budget', name: 'Budget', desc: 'Basic orbs, no omens', next: (it, st) => baseNext(it, 0, false, stop) || desNext(it, st), run: (it, sp) => { base(0, false, stop)(it, sp); finishDes(it, sp) }, steps: () => [`${NAMES.trans[0]} → ${NAMES.aug[0]} → ${NAMES.regal[0]}`, `${NAMES.exalt[0]} until ${stop} mods`, ...desSteps()] });
+  R.push({ short: 'Mid', name: 'Mid', desc: 'Greater orbs and side omens', next: (it, st) => baseNext(it, 1, true, stop) || desNext(it, st), run: (it, sp) => { base(1, true, stop)(it, sp); finishDes(it, sp) }, steps: () => [`${NAMES.trans[1]} → ${NAMES.aug[1]} → ${NAMES.regal[1]}`, `${NAMES.exalt[1]} until ${stop} mods, with ${OMEN.sinEx} or ${OMEN.dexEx} toward the side you still need`, ...desSteps()] });
+  R.push({ short: 'High', name: 'High budget', desc: 'Perfect orbs and side omens', next: (it, st) => baseNext(it, 2, true, stop) || desNext(it, st), run: (it, sp) => { base(2, true, stop)(it, sp); finishDes(it, sp) }, steps: () => [`${NAMES.trans[2]} → ${NAMES.aug[2]} → ${NAMES.regal[2]}`, `${NAMES.exalt[2]} until ${stop} mods, with side omens`, ...desSteps()] });
   for (const e of essT.slice(0, 3)) {
-    R.push({ name: 'Essence: ' + label(e.key), short: 'Essence', ess: 1, desc: `Guarantees ${label(e.key)}`, run: (it, sp) => { sp.push(...ACT.trans.run(it, 2)); if (!it.mods.some(x => groupOf(x.k) === groupOf(e.key))) { if (!open(it, side(e.key))) { sp.push(...ACT.annul.run(it, 0, {})) } sp.push(...(ACT.ess.run(it, 0, {}, e) || [])) } else { sp.push(...ACT.regal.run(it, 2, {})) } slam(it, 2, true, sp, stop); finishDes(it, sp) },
+    R.push({ name: 'Essence: ' + label(e.key), short: 'Essence', ess: 1, desc: `Guarantees ${label(e.key)}`,
+      next: (it, st) => { if (it.r === 'n') return { a: 'trans', t: 2 }; if (it.r === 'm') { if (it.mods.some(x => groupOf(x.k) === groupOf(e.key))) return { a: 'regal', t: 2, om: {} }; if (!open(it, side(e.key))) return it.mods.some(x => TGT[x.k] != null && hasT(it, x.k)) ? { a: 'regal', t: 2, om: {} } : { a: 'annul', t: 0, om: {} }; return { a: 'ess', e } } return slamNext(it, 2, true, stop) || desNext(it, st) },
+      run: (it, sp) => { sp.push(...ACT.trans.run(it, 2)); if (!it.mods.some(x => groupOf(x.k) === groupOf(e.key))) { if (!open(it, side(e.key))) { sp.push(...ACT.annul.run(it, 0, {})) } sp.push(...(ACT.ess.run(it, 0, {}, e) || [])) } else { sp.push(...ACT.regal.run(it, 2, {})) } slam(it, 2, true, sp, stop); finishDes(it, sp) },
       steps: () => [`${NAMES.trans[2]} on the base`, `${e.name} (${EL.exDiv(px(e.name))}) to make it rare with ${label(e.key)}. If the transmute already hit the same side, annul it first.`, `${NAMES.exalt[2]} until ${stop} mods, with side omens`, ...desSteps()] });
   }
   const perT = nT.map(k => ESS.filter(e => e.key && (e.perfect || e.corrupted) && groupOf(e.key) === groupOf(k) && e.key[1] === k[1] && e.mlvl >= need(k) && e.mlvl <= ILVL())[0]).filter(Boolean);
   for (const e of perT.slice(0, 2)) {
     const s = side(e.key), cr = s === 'P' ? 'sinCr' : 'dexCr';
-    R.push({ name: 'Perfect essence: ' + label(e.key), short: 'Perfect ess.', ess: 1, desc: `Finish with ${e.name}`, run: (it, sp) => {
+    R.push({ name: 'Perfect essence: ' + label(e.key), short: 'Perfect ess.', ess: 1, desc: `Finish with ${e.name}`,
+      next: (it, st) => withoutT([e.key], () => baseNext(it, 2, true, stop)) || (!st.pe && !it.mods.some(x => groupOf(x.k) === groupOf(e.key)) ? (st.pe = 1, { a: 'ess', e, om: { [cr]: 1 } }) : null) || desNext(it, st),
+      run: (it, sp) => {
         const save = TGT[e.key]; delete TGT[e.key]; base(2, true, stop)(it, sp); TGT[e.key] = save;
         if (!it.mods.some(x => groupOf(x.k) === groupOf(e.key))) { const r = ACT.ess.run(it, 0, { [cr]: 1 }, e); if (r) sp.push(...r) }
         finishDes(it, sp);
@@ -216,7 +227,12 @@ function routes() {
   const bT = T.filter(k => k[0] === 'B'), nNT = nT.filter(k => k[0] === 'N');
   if (nNT.length || bT.length) {
     const FK = FORGE[forgeKind()];
-    R.push({ name: 'High + Reforging Bench', short: 'Reforge', desc: 'Re-roll junk mods into fractured ones', run: (it, sp) => {
+    R.push({ name: 'High + Reforging Bench', short: 'Reforge', desc: 'Re-roll junk mods into fractured ones',
+      next: (it, st) => withoutT(bT, () => baseNext(it, 2, true, stop)) || (() => { if (st.forged || it.mods.some(x => x.f)) return null; st.forged = 1;
+          const marks = {}; let bl = !bT.length;
+          it.mods.forEach((x, i) => { if (x.d) return; if (TGT[x.k] != null && hasT(it, x.k)) return; if (!bl && side(x.k) === 'S') { marks[i] = 'blood'; bl = true } else marks[i] = 'forge' });
+          return Object.keys(marks).length ? { a: 'forge', t: 2, om: { marks } } : null })() || desNext(it, st),
+      run: (it, sp) => {
         const save = { ...TGT }; for (const k of bT) delete TGT[k];
         base(2, true, stop)(it, sp); Object.assign(TGT, save);
         if (it.mods.some(x => x.f)) return finishDes(it, sp);
@@ -229,7 +245,14 @@ function routes() {
       }, steps: () => [`High budget route up to ${stop} mods`, `At the Reforging Bench, mark every mod you don't want with ${FK.mark[2]} (${EL.exDiv(px(FK.mark[2]))} each)${bT.length && vial() ? `, and one junk suffix with ${vial()} (${EL.exDiv(px(vial()))}) for your Bloodforged mod` : ''}. Reforge once: every mark becomes a random fractured mod on the same side, minimum mod level 50.`, 'You only get one reforge per item, so place every mark before you press it.', ...desSteps()] });
   }
   if (nT.length >= 2) {
-    R.push({ short: 'Fracture', name: 'High + fracture and repair', desc: 'Lock a hit in, then annul and re-slam misses', run: (it, sp) => {
+    R.push({ short: 'Fracture', name: 'High + fracture and repair', repairs: 1, desc: 'Lock a hit in, then annul and re-slam misses',
+      next: (it, st) => (!st.fr ? baseNext(it, 2, true, stop) : null) || (() => {
+          if (!st.fr) { st.fr = 1; if (it.mods.length >= 4 && it.mods.some(x => TGT[x.k] != null && hasT(it, x.k)) && ACT.frac.need(it) === true) return { a: 'frac' } }
+          if ((st.rep || 0) < 2) { const m = missing(it).filter(k => k[0] === 'N')[0]; if (m) { const s = side(m);
+            if (!open(it, s)) { if (it.mods.some(x => side(x.k) === s && !x.f && TGT[x.k] == null)) return { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } } }
+            else { st.rep = (st.rep || 0) + 1; return { a: 'exalt', t: 2, om: { [s === 'P' ? 'sinEx' : 'dexEx']: 1 } } } } }
+          return null })() || desNext(it, st),
+      run: (it, sp) => {
         base(2, true, stop)(it, sp);
         const hit = it.mods.filter(x => TGT[x.k] != null && hasT(it, x.k));
         if (it.mods.length >= 4 && hit.length) sp.push(...ACT.frac.run(it));
@@ -390,7 +413,8 @@ $('go-craft').onclick = () => {
     </div><div class="body">
       ${R.map(r => `<div class="plan"><div class="ph"><strong style="font-family:Cinzel,serif;color:var(--gold)">${esc(r.rt.name)}</strong><span style="color:var(--dim)">${esc(r.rt.desc)}</span></div>
         <div class="kv"><div>Hit all<b>${pc(r.p)}</b></div><div>Cost per try<b>${hasPx ? esc(EL.exDiv(r.cost)) : '?'}</b></div><div>Avg to success<b>${hasPx && r.p > 0 ? esc(EL.exDiv(exp(r))) : '—'}</b></div></div>
-        <ol>${r.rt.steps().map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>`).join('')}
+        <ol>${r.rt.steps().map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+        ${r.rt.next ? `<button class="btn" data-guide="${R.indexOf(r)}" style="width:100%;margin-top:10px">Craft this way, step by step</button>` : ''}</div>`).join('')}
       ${hidden && R.every(r => r.p > 0) ? `<p class="note">${hidden} route${hidden > 1 ? 's' : ''} that can't make this item ${hidden > 1 ? 'are' : 'is'} hidden.</p>` : ''}
       <h3>Chance of each mod at your tier or better</h3>
       <div class="bars">${T.map(k => `<div><div style="font-weight:700;color:var(--magic)">${k[0] === 'D' ? 'Desecrated: ' : ''}${esc(label(k))} <span style="color:var(--dim);font-weight:500">T${TGT[k] + 1}+</span></div>
@@ -403,11 +427,115 @@ $('go-craft').onclick = () => {
         <li>Catalysts with Omen of Catalysing Exaltation (rings and amulets) aren't modelled, because GGG hasn't published how much they boost the odds. Corruption (Vaal, Architect's, Orb of Sacrifice) happens after the craft and isn't covered either.</li>
         ${hasPx ? '<li>Costs use live prices and don\'t include the base.</li>' : '<li>Prices didn\'t load, so costs are hidden.</li>'}
       </ul>
-      <div class="row"><button class="btn alt" onclick="document.getElementById('bench').scrollIntoView({behavior:'smooth'})">Work it step by step on the bench</button></div>
+      <div class="row">${best && best.rt.next ? `<button class="btn" data-guide="${R.indexOf(best)}">Craft the cheapest way, step by step</button>` : ''}<button class="btn alt" onclick="document.getElementById('bench').scrollIntoView({behavior:'smooth'})">Free bench</button></div>
     </div></div>`;
+    LASTR = R; el.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => startGuide(LASTR[+b.dataset.guide]));
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 30);
 };
+
+// ---------- GUIDED CRAFT: one step at a time on the bench, with keep-going / call-it advice
+let LASTR = [], GUIDE = null;
+const allHit = it => Object.keys(TGT).every(k => hasT(it, k));
+function playOut(rt, it0, st0, N) { let ok = 0, spent = 0;
+  for (let n = 0; n < N; n++) { const it = clone(it0), st = { ...st0 }; let d, g = 0;
+    while (g++ < 25 && (d = rt.next(it, st))) { const sp = ACT[d.a].run(it, d.t || 0, d.om || {}, d.e); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0); if (d.a === 'bone') autoReveal(it) }
+    if (allHit(it)) ok++ }
+  return { p: ok / N, cost: spent / N } }
+// why this item can't finish any more on this route (or '' if it still can)
+function deadEnd(rt, it) { if (rt.repairs) return ''; const miss = missing(it).filter(k => k[0] === 'N');
+  const blk = miss.find(k => it.mods.some(x => groupOf(x.k) === groupOf(k) && !x.e)); if (blk) return `it rolled ${label(blk)} below T${TGT[blk] + 1}, and this route has no way to take it off`;
+  for (const s of ['P', 'S']) { const n = miss.filter(k => side(k) === s).length, free = 3 - cnt(it, s); if (n > free) return `there's no ${s === 'P' ? 'prefix' : 'suffix'} room left for ${miss.filter(k => side(k) === s).map(label).join(' and ')}` }
+  return '' }
+function stepName(d) {
+  const om = Object.keys(d.om || {}).filter(k => k !== 'marks' && d.om[k]).map(k => OMEN[k]);
+  const main = d.a === 'ess' ? d.e.name : d.a === 'annul' ? 'Orb of Annulment' : d.a === 'frac' ? 'Fracturing Orb' : d.a === 'bone' ? boneName(d.t) : d.a === 'forge' ? 'Reforging Bench' : NAMES[d.a][d.t || 0];
+  return { main, om, all: [main, ...om] } }
+function lookFor(d, it) {
+  const miss = missing(it), want = s => miss.filter(k => k[0] === 'N' && (!s || side(k) === s));
+  const s = d.om?.sinEx || d.om?.sinCor ? 'P' : d.om?.dexEx || d.om?.dexCor ? 'S' : null;
+  if (d.a === 'ess') return `It adds ${label(d.e.key)}${d.e.perfect || d.e.corrupted ? ` and removes a random ${side(d.e.key) === 'P' ? 'prefix' : 'suffix'}` : ''}.`;
+  if (d.a === 'annul') return `It removes a random ${d.om?.sinAn ? 'prefix' : d.om?.dexAn ? 'suffix' : 'mod'} that isn't fractured. You want it to take a mod you don't need.`;
+  if (d.a === 'frac') return `It locks one random mod in for good. You want it to land on ${it.mods.filter(x => TGT[x.k] != null && hasT(it, x.k)).map(x => label(x.k)).join(' or ')}.`;
+  if (d.a === 'forge') return 'Every marked mod becomes a random fractured mod on the same side.';
+  if (d.a === 'bone') return `Then reveal it at the Well of Souls and pick ${dTlabel()}.`;
+  const w = want(s); return w.length ? `Hoping for: ${w.map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}.` : 'Filling a slot. None of your targets fit on this side.' }
+function dTlabel() { const k = Object.keys(TGT).find(k => k[0] === 'D'); return k ? label(k) : 'your desecrated mod' }
+function stepOdds(d, it) { if (!['trans', 'aug', 'regal', 'exalt', 'ess', 'frac'].includes(d.a)) return null; const N = 1500, before = new Set(Object.keys(TGT).filter(k => hasT(it, k))); let g = 0;
+  for (let i = 0; i < N; i++) { const x = clone(it); if (!ACT[d.a].run(x, d.t || 0, d.om || {}, d.e)) continue; if (Object.keys(TGT).some(k => hasT(x, k) && !before.has(k))) g++ }
+  return g / N }
+function startGuide(r) { GUIDE = { rt: r.rt, p: r.p, cost: r.cost, st: {}, log: [], stack: [], tries: 1 }; resetBench(); renderGuide(); $('g-box').scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+function guideCommit(newItem, d, s2, note) {
+  GUIDE.stack.push({ item: clone(ITEM), spent: SPENT, st: { ...GUIDE.st }, log: GUIDE.log.length });
+  const sp = ACT[d.a].run(clone(ITEM), d.t || 0, d.om || {}, d.e) || stepName(d).all; SPENT += sp.reduce((a, y) => a + cost(y), 0);
+  ITEM = newItem; GUIDE.st = s2; GUIDE.log.push(`${stepName(d).all.join(' + ')}: ${note}`); renderBench(); renderGuide() }
+function renderGuide() {
+  const box = $('g-box'); if (!GUIDE) { box.innerHTML = ''; return }
+  const rt = GUIDE.rt, it = ITEM;
+  const head = `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 style="margin:0">Guided: ${esc(rt.name)}</h3><button class="copy" id="g-stop">Stop</button></div>
+    <p class="note" style="margin:2px 0 8px">Attempt ${GUIDE.tries}${SPENT ? ` · spent ${esc(EL.exDiv(SPENT))} on this one` : ''}${GUIDE.p > 0 ? ` · from a fresh base this route hits everything ${pc(GUIDE.p)} of the time` : ''}</p>
+    ${GUIDE.log.length ? `<ol class="pl" style="margin:0 0 8px;color:var(--dim)">${GUIDE.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol>` : ''}`;
+  const restartBtn = `<button class="btn" id="g-restart" style="width:100%;margin-top:8px">Start again with a new base</button>`;
+  if (allHit(it)) { box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}<div class="loot" data-r="5" style="--rc:#ff9a1f"><div class="rw">Done!</div><div class="sub">Every target hit</div></div><p>Stop here: anything more risks knocking a mod off.${GUIDE.tries > 1 ? ` Took ${GUIDE.tries} attempts.` : ''}</p></div></div>`; bindGuide(); return }
+  const s2 = { ...GUIDE.st }, d = rt.next(clone(it), s2);
+  const N = 400, dead = GUIDE.log.length && d ? deadEnd(rt, it) : '', cont = d && !dead && GUIDE.log.length ? playOut(rt, it, GUIDE.st, N) : null, fresh = GUIDE.p > 0 ? GUIDE.cost / GUIDE.p : Infinity;
+  const CALL = '<b style="color:var(--bad)">Call it and restart.</b> ', KEEP = '<b style="color:var(--good)">Keep going.</b> ';
+  let verdict = '', stop = false;
+  if (!d) { stop = true; verdict = `${CALL}This route has nothing left to do and you're still missing ${missing(it).map(k => esc(label(k))).join(', ')}. Sell it or keep it as a base for something else.` }
+  else if (dead) { stop = true; verdict = `${CALL}It can't finish any more: ${esc(dead)}.` }
+  else if (cont && cont.p === 0) { if (GUIDE.p > 2 / N) { stop = true; verdict = `${CALL}From here it finishes less than 1 in ${N} times, worse than the ${pc(GUIDE.p)} a fresh base gives.` } else verdict = `${KEEP}It's a long shot from here (under 1 in ${N}), but a fresh base is no better.` }
+  else if (cont && isFinite(fresh) && cont.cost > cont.p * fresh) { stop = true; verdict = `${CALL}From here it finishes ${pc(cont.p)} of the time, and starting over is cheaper on average.` }
+  else if (cont) verdict = `${KEEP}From here it finishes ${pc(cont.p)} of the time${GUIDE.p > 0 ? ` (${pc(GUIDE.p)} from a fresh base)` : ''}.`;
+  if (!d) { box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}<p>${verdict}</p>${restartBtn}</div></div>`; bindGuide(); return }
+  const nm = stepName(d), price = nm.all.reduce((a, n) => a + (px(n) || 0), 0), od = stepOdds(d, it);
+  const marks = d.a === 'forge' ? `<ul class="pl">${Object.entries(d.om.marks).map(([i, m]) => `<li>${m === 'blood' ? `${esc(vial())} on` : `${esc(FORGE[forgeKind()].mark[2])} on`} ${esc(label(it.mods[i].k))}</li>`).join('')}</ul>` : '';
+  box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}
+    ${verdict ? `<p style="margin:0 0 8px">${verdict}</p>` : ''}
+    ${stop ? `<button class="btn" id="g-restart" style="width:100%">Start again with a new base</button><details style="margin-top:10px"><summary class="note">Keep going anyway</summary>` : ''}
+    <div style="border:1px solid var(--gold);border-radius:12px;padding:12px;background:#d4af6a12">
+      <div class="note" style="margin:0">Step ${GUIDE.log.length + 1}</div>
+      <div style="font-family:Cinzel,serif;font-size:19px;color:var(--gold);margin-top:2px">Use ${esc(nm.main)}${nm.om.length ? ` with ${nm.om.map(esc).join(' and ')}` : ''}</div>
+      ${marks}
+      <p style="margin:6px 0 0">${esc(lookFor(d, it))}</p>
+      <p class="note" style="margin:4px 0 0">${price ? `About ${esc(EL.exDiv(price))}` : ''}${od != null ? `${price ? ' · ' : ''}${pc(od)} chance this step lands a target` : ''}</p>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="g-did">I did it: enter result</button><button class="btn alt" id="g-sim">Practise: roll it</button></div>
+    <div id="g-entry"></div>${stop ? '</details>' : ''}
+    <div class="row">${GUIDE.stack.length ? '<button class="btn alt" id="g-undo">Undo last step</button>' : ''}${!stop && GUIDE.log.length ? '<button class="btn alt" id="g-restart">Start again</button>' : ''}</div>
+  </div></div>`;
+  bindGuide(d, s2);
+}
+function bindGuide(d, s2) {
+  const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
+  on('g-stop', () => { GUIDE = null; renderGuide() });
+  on('g-restart', () => { GUIDE.tries++; GUIDE.st = {}; GUIDE.log = []; GUIDE.stack = []; resetBench(); renderGuide() });
+  on('g-undo', () => { const h = GUIDE.stack.pop(); if (!h) return; ITEM = h.item; SPENT = h.spent; GUIDE.st = h.st; GUIDE.log.length = h.log; renderBench(); renderGuide() });
+  if (!d) return;
+  on('g-sim', () => { const x = clone(ITEM), sp = ACT[d.a].run(x, d.t || 0, d.om || {}, d.e); if (!sp) return flash('That step can\'t be done on this item.'); if (d.a === 'bone') autoReveal(x);
+    const added = x.mods.filter(m => !ITEM.mods.some(o => o.k === m.k && o.lvl === m.lvl && !!o.f === !!m.f)), gone = ITEM.mods.filter(o => !x.mods.some(m => m.k === o.k && m.lvl === o.lvl));
+    guideCommit(x, d, s2, `${added.map(m => `+ ${label(m.k)} T${tierNo(m.k, m.lvl)}`).concat(gone.map(m => `− ${label(m.k)}`)).join(', ') || 'no change'} (practice)`) });
+  on('g-did', () => { const box = $('g-entry'), it = ITEM;
+    if (d.a === 'ess' && !(d.e.perfect || d.e.corrupted)) { const x = clone(it); ACT.ess.run(x, 0, {}, d.e); guideCommit(x, d, s2, `+ ${label(d.e.key)}`); return }
+    if (['trans', 'aug', 'regal', 'exalt'].includes(d.a)) {
+      const x0 = clone(it); if (d.a === 'trans') x0.r = 'm'; if (d.a === 'regal') x0.r = 'r';
+      const sd = d.om?.sinEx || d.om?.sinCor ? 'P' : d.om?.dexEx || d.om?.dexCor ? 'S' : null;
+      const groups = [...new Set(pool(x0, { side: sd }).map(p => p[0]))].sort((a, b) => ((TGT[b] != null) - (TGT[a] != null)) || label(a).localeCompare(label(b)));
+      box.innerHTML = `<label for="g-mod">What did it add?</label><select id="g-mod">${groups.map(k => `<option value="${esc(k)}">${TGT[k] != null ? '★ ' : ''}${side(k) === 'P' ? 'Prefix' : 'Suffix'}: ${esc(label(k))}</option>`).join('')}</select>
+        <label for="g-tier">Tier (hold Alt in game to see it)</label><select id="g-tier"></select><div class="row"><button class="btn" id="g-ok">Add it</button></div>`;
+      const fillT = () => { const k = $('g-mod').value; $('g-tier').innerHTML = tiersOf(k).map((m, i) => `<option value="${m.lvl}" ${m.lvl > ILVL() ? 'disabled' : ''}>T${i + 1} ${esc(m.text)}</option>`).join(''); const f = tiersOf(k).findIndex(m => m.lvl <= ILVL()); if (f >= 0) $('g-tier').selectedIndex = f };
+      $('g-mod').onchange = fillT; fillT();
+      $('g-ok').onclick = () => { const k = $('g-mod').value, lvl = +$('g-tier').value; const x = clone(x0); x.mods.push({ k, lvl }); guideCommit(x, d, s2, `+ ${label(k)} T${tierNo(k, lvl)}`) };
+      return }
+    if (d.a === 'annul' || d.a === 'frac' || (d.a === 'ess' && (d.e.perfect || d.e.corrupted))) {
+      const c = it.mods.map((m, i) => [m, i]).filter(([m]) => !m.f && (d.a !== 'annul' || !(d.om?.sinAn && side(m.k) !== 'P') && !(d.om?.dexAn && side(m.k) !== 'S')));
+      box.innerHTML = `<label for="g-which">${d.a === 'frac' ? 'Which mod got fractured?' : 'Which mod was removed?'}</label><select id="g-which">${c.map(([m, i]) => `<option value="${i}">${esc(label(m.k))} T${tierNo(m.k, m.lvl)}</option>`).join('')}</select><div class="row"><button class="btn" id="g-ok">Done</button></div>`;
+      $('g-ok').onclick = () => { const i = +$('g-which').value, x = clone(it), m = x.mods[i];
+        if (d.a === 'frac') { m.f = 1; guideCommit(x, d, s2, `fractured ${label(m.k)}`) }
+        else { x.mods.splice(i, 1); if (d.a === 'ess') x.mods.push({ k: d.e.key, lvl: d.e.mlvl, e: 1 }); guideCommit(x, d, s2, `− ${label(m.k)}${d.a === 'ess' ? `, + ${label(d.e.key)}` : ''}`) } };
+      return }
+    box.innerHTML = `<p class="note">Copy what happened with “Match my item” on the bench below (and the Reveal box for bones), then tap Done.</p><div class="row"><button class="btn" id="g-ok">Done</button></div>`;
+    $('g-ok').onclick = () => guideCommit(clone(ITEM), d, s2, 'entered on the bench') });
+}
 
 // ---------- UI: bench (step-by-step, mirrors your in-game item)
 function resetBench() { ITEM = newItem(); HIST = []; SPENT = 0; $('b-act').value = 'trans'; $('b-omens').innerHTML = ''; renderBench() }

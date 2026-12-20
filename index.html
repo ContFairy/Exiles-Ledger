@@ -38,7 +38,7 @@ nav button{flex:1;min-width:0;min-height:48px;padding:0 2px;background:var(--pan
 nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
 </style>
 <header>
-  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 5 · Dec 20</p></div>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 6 · Dec 20</p></div>
   <select id="league" aria-label="League"></select>
 </header>
 <nav role="tablist">
@@ -409,8 +409,10 @@ function findUnique(lines,raw){
       for(const n in names){const k=n.split(' ').length;for(let i=0;i+k<=W.length;i++){const s=sim(W.slice(i,i+k).join(' '),n);if(s>bs&&(k>1||s>=.9)){bs=s;best=names[n]}}}}}
   if(!best)return null;
   // pick the variant that matches what's on the tooltip (Runemastered items say so)
-  const rm=/runemaster/i.test(raw);
-  return best.slice().sort((a,b)=>((/Runemastered/.test(b)===rm)-(/Runemastered/.test(a)===rm))||(UQ[b][0]-UQ[a][0]));
+  // a special version (Runeforged, Runemastered...) only counts if the tooltip says so; otherwise prefer the plain one
+  const tags=['runeforg','runemaster'],has=t=>new RegExp(t,'i').test(raw.replace(/\s+/g,''));
+  const sc=k=>{const b=(k.match(/\(([^)]*)\)$/)||['',''])[1].toLowerCase();return tags.reduce((s,t)=>s+(b.includes(t)?(has(t)?2:-1):0),0)};
+  return best.slice().sort((a,b)=>(sc(b)-sc(a))||(UQ[b][0]-UQ[a][0]));
 }
 let VOCAB=null,RUNES=null,VLONG=null;
 function rollTier(base,line){

@@ -34,18 +34,19 @@ header h1{font-size:32px;font-weight:800}
 header p{margin:4px 0 0;color:var(--dim);font-size:15px}
 #league{width:auto;min-height:40px;font-size:14px;padding:6px 10px}
 nav{display:flex;gap:6px;max-width:760px;margin:12px auto 0;padding:8px 16px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
-nav button{flex:1;min-height:48px;padding:0 4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--dim);font-family:Cinzel,serif;font-weight:600;font-size:14px}
+nav button{flex:1;min-width:0;min-height:48px;padding:0 2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--dim);font-family:Cinzel,serif;font-weight:600;font-size:12px;letter-spacing:-.2px}
 nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
 </style>
 <header>
-  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 4 · Dec 20</p></div>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 5 · Dec 20</p></div>
   <select id="league" aria-label="League"></select>
 </header>
 <nav role="tablist">
-  <button role="tab" id="t-price" aria-selected="true" data-v="price">Price check</button>
-  <button role="tab" id="t-waters" aria-selected="false" data-v="waters">Uncharted Waters</button>
-  <button role="tab" id="t-rem" aria-selected="false" data-v="rem">Remnants</button>
-  <button role="tab" id="t-craft" aria-selected="false" data-v="craft">Crafting</button>
+  <button role="tab" id="t-price" aria-selected="true" data-v="price">Price</button>
+  <button role="tab" id="t-waters" aria-selected="false" data-v="waters">Waters</button>
+  <button role="tab" id="t-rem" aria-selected="false" data-v="rem">Remnant</button>
+  <button role="tab" id="t-craft" aria-selected="false" data-v="craft">Craft</button>
+  <button role="tab" id="t-flip" aria-selected="false" data-v="flip">Flips</button>
 </nav>
 
 <style>
@@ -124,6 +125,24 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <datalist id="rshapes"></datalist>
   <div id="m-list" class="chips2"></div>
   <div id="r-rem"></div>
+</section>
+
+<section class="view" id="v-flip">
+  <h2 style="font-size:26px">Currency flips</h2>
+  <p class="note" id="f-age"></p>
+  <div id="f-core"></div>
+  <div id="f-list"></div>
+  <details class="raw"><summary>How to use this</summary>
+    <ol class="pl">
+      <li>Pick an item from the lists. Busy, steady markets are safest.</li>
+      <li>In game, put it in the exchange and <b>hold Alt on the market ratio</b> to see the live buy and sell orders. That's what counts, not this list.</li>
+      <li>Place a buy order just above the biggest buy order, and a sell order just below the biggest sell order. Ignore lone 1-stock orders.</li>
+      <li>Fills within minutes: you're too generous. Nothing for hours: too greedy.</li>
+      <li>Sell stacks for Divines when you can. Bulk buyers pay a premium in Divines, and gold fees are much lower (about 800 gold per Divine vs about 13,400 in Exalted).</li>
+      <li>Every order costs gold up front, and cancelling doesn't refund it. Skip anything where the margin is only a few percent.</li>
+    </ol>
+    <p class="note">Gaps and fees from ConquestCapped's and Dving's 1.0 flipping guides; prices from the feed shown above.</p>
+  </details>
 </section>
 
 <section class="view" id="v-craft">
@@ -277,7 +296,7 @@ function setLeague(slug){
   UQ=LG.uniques||{};
   const div=LG.divine;
   $('feedline').textContent=`${LG.league} · 1 div ≈ ${fmtEx(div)} ex · prices ${new Date(LG.updatedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;
-  renderWaters();try{remList();remRender()}catch{}
+  renderWaters();try{remList();remRender()}catch{};try{renderFlips()}catch(e){$('f-list').innerHTML='<div class="err">'+esc(e.message)+'</div>'}
 }
 const exDiv=x=>x==null?'?':LG?.divine&&x>=LG.divine*0.5?`${(x/LG.divine).toFixed(x/LG.divine>=10?0:1)} div`:`${fmtEx(x)} ex`;
 function initFeed(){
@@ -463,13 +482,13 @@ function analyse(){
   // Per OCR pass: anything above the base's implicit line, or a rune-worded line whose value isn't a real explicit roll, is set aside.
   if(!RUNES)RUNES=G.runes.map(t=>norm(t));
   const isRune=l=>{const t=norm(l).split(' ').filter(w=>VOCAB?.has(w)||w==='#').join(' ');return t.length>6&&RUNES.some(r=>sim(t,r)>.85)};
-  const impl=base?.imp?norm(base.imp.split('\n')[0]):null;
+  const IMPS=base?.imp?base.imp.split('\n').map(norm).filter(Boolean):[],impl=IMPS[0]||null;
   const rolls=[],miss=[],augs=new Map();
   for(const block of raw.split(/^-{4}$/m)){
     const bl=block.split(/\n/).map(x=>x.trim()).filter(Boolean);
-    const req=bl.findIndex(l=>/requires|level \d/i.test(l)),ii=impl?bl.findIndex(l=>sim(norm(l).split(' ').filter(w=>VOCAB?.has(w)||w==='#').join(' '),impl)>.75):-1;
+    const req=bl.findIndex(l=>/requires|level \d/i.test(l)),isImp=l=>IMPS.some(t=>Math.max(sim(norm(l).split(' ').filter(w=>VOCAB?.has(w)||w==='#').join(' '),t),sim(norm(l).replace(/^[^#a-z]+/,''),t))>.75),ii=impl?bl.findIndex(isImp):-1;
     bl.forEach((l,i)=>{
-      if(i===ii)return;
+      if(i===ii||(ii>=0&&isImp(l)))return;
       const r=rollTier(base,l);
       if(r&&((ii>=0&&i<ii&&i>req)||(!r.fit&&isRune(l)))){augs.set(r.mod.group,{line:r.line});return}
       if(!r&&/\d/.test(l)&&isRune(l)&&i>req&&(ii<0||i<ii)){const k=norm(l).split(' ').filter(w=>VOCAB?.has(w)).join(' ');if(!augs.has(k))augs.set(k,{line:l.replace(/^[^\da-z+]*(?=[\d+])/i,'').replace(/[^a-z\d%)]+$/i,'')});return}
@@ -480,9 +499,11 @@ function analyse(){
   for(let i=miss.length-1;i>=0;i--)if(mods.some(r=>sim(vw(miss[i]),r.mod.tpl)>.8))miss.splice(i,1);
   const pts=mods.reduce((s,r)=>s+(r.tier===1?3:r.tier===2?2:r.tier===3?1:0),0);
   const top=mods.filter(r=>r.tier&&r.tier<=2).length,P=mods.filter(r=>r.mod.t==='P').length,S=mods.length-P;
-  const open=Math.max(0,3-P)+Math.max(0,3-S);
+  const magic=mods.length<=2&&!!base&&!cls&&lines.some(l=>{const L=l.toLowerCase(),n=base.name.toLowerCase(),i=L.indexOf(n);return i>=0&&(/^\s+of\s+[a-z]{3,}/.test(L.slice(i+n.length))||/[a-z]{4,}\s+$/.test(L.slice(0,i).replace(/^.*[^a-z\s]/,'')))});
+  const capN=magic?1:3,open=Math.max(0,capN-P)+Math.max(0,capN-S);
+  const ilRead=+(raw.match(/item\s*level\W{0,3}(\d{1,3})/i)||[])[1]||null;
   const strong=mods.length&&mods.every(r=>r.tier&&r.tier<=3);
-  const grade=strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.'];
+  const grade=magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.'];
   const stats=mods.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:Math.floor(Math.abs(r.val)*0.9)}}));
   const q={query:{status:{option:'online'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{})},sort:{price:'asc'}};
   const url=`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
@@ -503,13 +524,38 @@ function analyse(){
     <h3>Check the real price</h3>
     <p style="margin:0">No public feed has live prices for rares. This opens a trade search with these mods at 90% of your rolls:</p>
     <div class="row"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Search trade</a><button class="btn alt" id="cp-trade">Copy filters</button></div>
-    ${base&&open&&!/corrupted/i.test(raw)?`<div id="slam"></div>`:''}
+    ${base?`<div id="ilbox"></div>`:''}
+    ${base&&(open||magic)&&!/corrupted/i.test(raw)?`<div id="slam"></div>`:''}
     <p class="note">Tiers come from Path of Building's mod data for this base. If a tier looks wrong, the photo probably misread a number, so fix it in the text and re-check.</p>
   </div></div>`;
-  if($('slam'))try{slamUI(base,mods,stats,cls)}catch(e){$('slam').innerHTML=`<p class="err">Couldn't work out slam odds (${esc(e.message)}).</p>`}
+  if($('ilbox'))ilUI(base,mods,ilRead,magic,cls,grade[0]);
+  if($('slam'))try{slamUI(base,mods,stats,cls,magic)}catch(e){$('slam').innerHTML=`<p class="err">Couldn't work out slam odds (${esc(e.message)}).</p>`}
   $('cp-trade').onclick=e=>navigator.clipboard.writeText(filt).then(()=>e.target.textContent='Copied').catch(()=>e.target.textContent='Copy blocked');
 }
 
+// ---------- Base and item level: whether the base itself is worth something
+function ilUI(base,mods,ilRead,magic,cls,grade){
+  const pool=modsFor(base),maxL=Math.max(...pool.map(m=>m.lvl)),guess=ilRead||Math.max(base.req||1,...mods.map(r=>r.tiers?.[r.tier-1]?.lvl||0));
+  const same=G.bases.filter(b=>b.type===base.type&&(b.sub||'')===(base.sub||'')&&!b.tags.has('runeforged')).sort((a,b)=>b.req-a.req),rank=same.findIndex(b=>b.name===base.name)+1;
+  const weak=magic||mods.length<=2||grade==='Poor';
+  const el=$('ilbox');
+  el.innerHTML=`<h3>Base and item level</h3>
+    <label for="p-il">Item level ${ilRead?'(read from the photo)':'(a guess: hold Alt on the item in game to see the real one, then type it here)'}</label>
+    <input type="number" id="p-il" inputmode="numeric" min="1" max="100" value="${guess}" style="max-width:120px">
+    <div id="il-out"></div>`;
+  const draw=()=>{const il=Math.max(1,Math.min(100,parseInt($('p-il').value)||guess));
+    const locked=[...new Set(pool.filter(m=>m.lvl>il).map(m=>m.group))].length;
+    const q={query:{status:{option:'online'},type:base.name,filters:{misc_filters:{filters:{ilvl:{min:Math.min(il,maxL)}}},type_filters:{filters:{rarity:{option:'normal'}}}}},sort:{price:'asc'}};
+    const url=`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
+    $('il-out').innerHTML=`<ul class="pl">
+      <li>${il>=maxL?`Item level ${il} can roll every tier on ${esc(base.name)} (the top tiers need level ${maxL}).`:`Item level ${il}: ${locked} mod type${locked===1?' has':'s have'} top tiers it can't roll (they need up to level ${maxL}).`}</li>
+      ${cls?'':`<li>${esc(base.name)} is #${rank} of ${same.length} ${esc(base.sub||base.type)} bases by level${rank>1?` (highest is ${esc(same[0].name)}, level ${same[0].req})`:''}${base.imp?`. Implicit: ${esc(base.imp.split('\n')[0])}`:''}.</li>`}
+    </ul>
+    ${weak?`<p style="margin:8px 0 0">${il>=maxL-1&&rank<=3&&!cls?'<b>Worth checking as a crafting base.</b> Top-level bases at item level 81–82 are what crafters buy.':il>=maxL-1?'Item level is high enough for a crafting base, but crafters mostly buy the top two or three bases of each type, so this one usually sells for little.':'Item level is too low for top-tier crafting, so the base alone usually sells for little.'}</p>
+      <a class="copy" style="display:inline-flex;align-items:center;margin-top:8px" href="${esc(url)}" target="_blank" rel="noopener">Search trade: white ${esc(base.name)}, item level ${Math.min(il,maxL)}+</a>`:''}`;
+  };
+  $('p-il').addEventListener('input',draw);draw();
+}
 // ---------- "If you slam it": what an Exalted Orb can add to the open affixes, using the same weights as the crafting tab
 const wtm=(m,tags)=>{for(let i=0;i<m.wk.length;i++)if(tags.has(m.wk[i]))return m.wv[i];return 0};
 function slamOdds(base,mods,il){
@@ -527,13 +573,13 @@ function slamOdds(base,mods,il){
   for(const r of out)r.p=r.by.map((b,i)=>({any:b.all/tot[i],top:b.top/tot[i]}));
   return {rows:out.sort((a,b)=>b.p[2].any-a.p[2].any),topAny:[0,1,2].map(i=>out.reduce((a,r)=>a+r.p[i].top,0))};
 }
-function slamUI(base,mods,stats,cls){
-  const el=$('slam'),ORB=['Exalted Orb','Greater Exalted Orb','Perfect Exalted Orb'];
+function slamUI(base,mods,stats,cls,magic){
+  const el=$('slam'),ORB=magic?['Regal Orb','Greater Regal Orb','Perfect Regal Orb']:['Exalted Orb','Greater Exalted Orb','Perfect Exalted Orb'];
   const guess=Math.max(65,...mods.map(r=>r.tiers?.[r.tier-1]?.lvl||0));
   const pct=x=>x>=.1?Math.round(x*100)+'%':x>=.01?(x*100).toFixed(1)+'%':x>0?'<1%':'0%';
   const lbl=m=>m.text.replace(/\(\s*(-?[\d.]+)\s*-\s*(-?[\d.]+)\s*\)/g,'#');
   const draw=()=>{
-    const il=Math.max(1,Math.min(100,parseInt($('slam-il').value)||guess)),o=slamOdds(base,mods,il);
+    const il=Math.max(1,Math.min(100,parseInt($('p-il').value)||guess)),o=slamOdds(base,mods,il);
     const tradeWith=r=>{const t2=r.tiers[Math.min(1,r.tiers.length-1)],rg=[...t2.text.matchAll(/\(\s*(-?[\d.]+)\s*-\s*(-?[\d.]+)\s*\)/g)];
       const f={id:'explicit.stat_'+t2.hash,...(rg.length===1?{value:{min:Math.floor(Math.abs(+rg[0][1]))}}:{})};
       const q={query:{status:{option:'online'},stats:[{type:'and',filters:[...stats,f]}],type:base.name},sort:{price:'asc'}};
@@ -541,19 +587,91 @@ function slamUI(base,mods,stats,cls){
     $('slam-out').innerHTML=`
       <ul class="mods">${ORB.map((n,i)=>`<li><span>${esc(n)}<br><small style="color:var(--dim)">${PX[n]!=null?esc(exDiv(PX[n]))+' each · ':''}chance it adds a T1–T2 mod</small></span><b class="${o.topAny[i]>=.2?'t2':o.topAny[i]>=.08?'t3':'tl'}">${pct(o.topAny[i])}</b></li>`).join('')}</ul>
       <h3 style="margin-top:12px">What it can add</h3>
-      <p class="note" style="margin:0 0 6px">Chance per orb: Exalted · Perfect (and Perfect landing T1–T2). Tap a mod to search trade for your item with that mod added at T2 or better.</p>
+      <p class="note" style="margin:0 0 6px">Chance per orb: ${magic?'Regal · Perfect Regal':'Exalted · Perfect'} (and Perfect landing T1–T2). Tap a mod to search trade for your item with that mod added at T2 or better.</p>
       <ul class="mods">${o.rows.slice(0,12).map(r=>`<li><span><a href="${esc(tradeWith(r))}" target="_blank" rel="noopener" style="color:var(--magic)">${esc(lbl(r.tiers[0]))}</a><br><small style="color:var(--dim)">${r.side==='P'?'Prefix':'Suffix'} · best roll ${esc(r.tiers[0].text)}${r.tiers.findIndex(m=>m.lvl<=il)>0?' · T'+(r.tiers.findIndex(m=>m.lvl<=il)+1)+' is the best at this item level':''}${r.est?' · weight estimated':''}</small></span><b class="tl" style="white-space:nowrap">${pct(r.p[0].any)} · ${pct(r.p[2].any)} (${pct(r.p[2].top)})</b></li>`).join('')}</ul>
       ${o.rows.length>12?`<p class="note">${o.rows.length-12} rarer mods not shown.</p>`:''}`;
   };
   el.innerHTML=`<h3>If you slam it</h3>
     <p style="margin:0">The app can't price rares itself: no public feed has them and the trade site doesn't let apps read it. To see what a slam is worth, compare <b>Search trade</b> above (as is) with the trade link on the mod you'd hope to hit.</p>
     ${cls?`<p class="note">Odds use the highest-level ${esc(cls)} base (${esc(base.name)}) because the base name didn't read. Type your base under “Edit the text it read” for exact odds.</p>`:''}
-    <label for="slam-il">Item level (hold Alt on the item in game to see it)</label>
-    <input type="number" id="slam-il" inputmode="numeric" min="1" max="100" value="${guess}" style="max-width:120px">
+    ${magic?'<p class="note">A Regal Orb makes it rare and adds one mod, so these are Regal odds.</p>':''}
     <div id="slam-out"></div>`;
-  $('slam-il').oninput=draw;draw();
+  $('p-il').addEventListener('input',draw);draw();
 }
 
+// ---------- FLIPS
+// The public feed has 24h prices and volumes, not the live order book, and its 24h highs/lows include 1:1-ratio fills
+// (e.g. an item "selling" for exactly 1 Chaos). So the tab ranks nothing on raw ranges: it gives the guide-tested 1.0 flips
+// with current data, clean swings only, and a calculator for the live prices you read in game.
+const GOLD={'Scroll of Wisdom':1,'Orb of Transmutation':50,'Exalted Orb':120,'Regal Orb':120,'Chaos Orb':160,'Vaal Orb':160,'Orb of Augmentation':200,'Orb of Alchemy':200,"Armourer's Scrap":250,"Blacksmith's Whetstone":500,"Arcanist's Etcher":500,"Greater Jeweller's Orb":600,"Glassblower's Bauble":750,'Divine Orb':800,'Orb of Chance':1000,'Orb of Annulment':1000,"Artificer's Orb":1000,"Gemcutter's Prism":1000,"Perfect Jeweller's Orb":1000,'Mirror of Kalandra':25000};
+const CORE=new Set(['Divine Orb','Chaos Orb','Exalted Orb']);
+// [name, gap the guides saw, note] — ConquestCapped and Dving 1.0 flipping guides, Dec 2026
+const PICKS=[["Perfect Jeweller's Orb",'~15%','Highest-volume non-core flip. Best pair: buy with Chaos, sell for Divines.'],
+ ['Omen of Whittling','~15%','Sell stacks for Divines.'],['Omen of Light','~9%','Called a safe hold.'],['Omen of Abyssal Echoes','~8%','Fills fast.'],
+ ['Fracturing Orb','~25%','Price has been sliding: turn it over fast, don\'t hold.'],
+ ['Greater Chaos Orb','9–26%','Good starter flip on a small budget.'],['Greater Exalted Orb','9–26%','Good starter flip on a small budget.'],["Greater Jeweller's Orb",'9–26%','Good starter flip on a small budget.'],
+ ['Orb of Annulment','~18%','The 1,000 gold fee per unit eats into it.'],['Expedition Logbook','~11%','Pays more in Exalted than in Divines.'],['Preserved Rib','~11%',''],
+ ['Liquid Envy','~20%','vs Liquid Disgust, before gold. Also via 3-to-1 upgrades at the Forgemaster\'s Bench.'],['Liquid Despair','~17%','vs Concentrated Liquid Fear.'],
+ ['Perfect Essence of Battle','40%+','Thin on the Divine side: orders may sit.']];
+function renderFlips(){
+  const slug=$('league').value,O=FEED?.leagues?.['official-'+slug],N=LG;
+  if(!O){$('f-age').textContent='';$('f-core').innerHTML='';$('f-list').innerHTML='<p class="note">The official exchange data only covers the main trade leagues. Pick one above.</p>';return}
+  const div=+O.divine||LG.divine,hrs=(Date.now()-new Date(O.updatedAt))/36e5;
+  $('f-age').innerHTML=`Official exchange data for the last 24 hours, updated ${hrs<1?'under an hour':Math.round(hrs)+' hours'} ago.${hrs>8?' <b style="color:var(--bad)">Old for flipping: check prices in game.</b>':''}`;
+  const nin={};for(const r of Object.values(N.items||{}))nin[r[0]]=r;
+  const R={};for(const [name,cat,ex,lo,hi,vol,chg] of Object.values(O.items))R[name]={name,cat,ex:+ex,lo:+lo,hi:+hi,vol:+vol,chg:+chg,nx:nin[name]?.[2]};
+  const U=x=>x==null||isNaN(x)?'?':Math.abs(x)>=div*.5?`${(x/div).toFixed(Math.abs(x/div)>=10?1:2)} div`:`${fmtEx(x)} ex`;
+  const ch=R['Chaos Orb']?.ex,cur={ex:1,chaos:ch||LG.chaos,div:div};
+  $('f-core').innerHTML=`<div class="res" style="margin-top:14px"><div class="body" style="padding-top:12px">
+    <h3 style="margin-top:0">Flip calculator</h3>
+    <p class="note" style="margin:0">Read the live prices in game (hold Alt on the market ratio), then enter them here.</p>
+    <label for="fc-item">Item</label><input type="search" id="fc-item" list="fc-items" placeholder="e.g. Perfect Jeweller's Orb"><datalist id="fc-items">${Object.keys(R).sort().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="row" style="margin-top:6px">
+      <div style="flex:1;min-width:150px"><label for="fc-buy" style="margin-top:6px">Buy price each</label><div style="display:flex;gap:6px"><input type="number" id="fc-buy" inputmode="decimal" step="any"><select id="fc-bc" style="max-width:112px;padding:10px 6px"><option value="ex">ex</option><option value="chaos">chaos</option><option value="div">div</option></select></div></div>
+      <div style="flex:1;min-width:150px"><label for="fc-sell" style="margin-top:6px">Sell price each</label><div style="display:flex;gap:6px"><input type="number" id="fc-sell" inputmode="decimal" step="any"><select id="fc-sc" style="max-width:112px;padding:10px 6px"><option value="ex">ex</option><option value="chaos">chaos</option><option value="div" selected>div</option></select></div></div>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <div style="flex:1;min-width:120px"><label for="fc-qty" style="margin-top:6px">How many</label><input type="number" id="fc-qty" inputmode="numeric" value="10"></div>
+      <div style="flex:1;min-width:120px"><label for="fc-gold" style="margin-top:6px">Gold per item bought</label><input type="number" id="fc-gold" inputmode="numeric" placeholder="shown in game"></div>
+    </div>
+    <div id="fc-out"></div>
+    <p class="note">Rates used: 1 div = ${fmtEx(div)} ex${ch?`, 1 chaos = ${fmtEx(ch)} ex`:''} (official exchange, last 24h).</p>
+  </div></div>`;
+  const calc=()=>{
+    const it=$('fc-item').value.trim(),r=R[it],q=Math.max(1,parseInt($('fc-qty').value)||1);
+    if(r&&!$('fc-buy').value){$('fc-buy').placeholder=(r.ex/cur[$('fc-bc').value]).toPrecision(3)}
+    if(r&&!$('fc-sell').value){$('fc-sell').placeholder=(r.ex/cur[$('fc-sc').value]).toPrecision(3)}
+    if(GOLD[it]&&!$('fc-gold').value)$('fc-gold').placeholder=GOLD[it];
+    const b=parseFloat($('fc-buy').value),sl=parseFloat($('fc-sell').value);
+    if(!(b>0&&sl>0)){$('fc-out').innerHTML='';return}
+    const bc=$('fc-bc').value,sc=$('fc-sc').value,cost=b*cur[bc]*q,rev=sl*cur[sc]*q,prof=rev-cost,m=prof/cost;
+    // gold is paid per unit you REQUEST: the items when buying, the payment currency when selling
+    const gItem=(parseFloat($('fc-gold').value)||GOLD[it]||0)*q,payName={ex:'Exalted Orb',chaos:'Chaos Orb',div:'Divine Orb'}[sc],gSell=GOLD[payName]*sl*q,gold=Math.round(gItem+gSell);
+    const per10k=gold?prof/gold*1e4:null;
+    $('fc-out').innerHTML=`<div style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px">
+      <div class="big" style="font-size:30px;color:${prof>0?'var(--good,#8fd18f)':'var(--bad)'}">${prof>=0?'+':''}${U(prof)}</div>
+      <div class="note" style="margin-top:2px">${Math.round(m*100)}% margin · cost ${U(cost)} · back ${U(rev)}</div>
+      <div class="note">Gold: about ${gold.toLocaleString()}${gItem?'':' plus the item\'s own fee'} (${Math.round(gSell).toLocaleString()} to request the ${payName}s)${per10k!=null&&prof>0?` · ${U(per10k)} profit per 10,000 gold`:''}</div>
+      ${m<.05&&prof>0?'<p class="note" style="color:var(--bad)">Under 5%: one undercut or a cancelled order wipes this out.</p>':''}
+      ${sc==='ex'&&sl*cur.ex>=div*.3?'<p class="note">Asking Divines instead usually pays more for bulk and costs far less gold.</p>':''}
+    </div>`;
+  };
+  ['fc-item','fc-buy','fc-sell','fc-qty','fc-gold','fc-bc','fc-sc'].forEach(id=>$(id).oninput=$(id).onchange=()=>{if(id==='fc-item'){$('fc-buy').value='';$('fc-sell').value='';$('fc-gold').value=''}calc()});
+  const card=(r,note,gap)=>{
+    const clean=r.lo>=r.ex*.75&&r.hi<=r.ex*1.35,sw=clean?(r.hi-r.lo)/r.lo:null,diff=r.nx?Math.abs(r.nx-r.ex)/Math.min(r.nx,r.ex):0;
+    const warn=[r.chg<=-8?`Down ${Math.abs(r.chg)}% today: buys can fill on the way down`:'',r.chg>=20?`Up ${r.chg}% today: may be a spike`:'',r.vol<50?`Only ${r.vol} traded today`:'',diff>.25?`poe.ninja says ${U(r.nx)}: check both pairs in game`:''].filter(Boolean);
+    return `<li data-n="${esc(r.name)}" style="cursor:pointer"><span><b style="color:var(--gold)">${esc(r.name)}</b><br><small style="color:var(--dim)">${gap?`Guides saw ${esc(gap)} gaps · `:''}${r.vol.toLocaleString()} traded today · ${r.chg>0?'+':''}${r.chg}%${sw!=null?` · 24h swing ${Math.round(sw*100)}%`:''}${GOLD[r.name]?` · ${GOLD[r.name].toLocaleString()} gold each`:''}${note?'<br>'+esc(note):''}${warn.length?`<br><span style="color:var(--bad)">${warn.map(esc).join(' · ')}</span>`:''}</small></span><b class="tl" style="white-space:nowrap">${U(r.ex)}</b></li>`};
+  const picks=PICKS.filter(([n])=>R[n]);
+  // other markets: busy, priced high enough that gold doesn't eat it, steady, and a 24h swing that isn't a 1:1-ratio artifact
+  const others=Object.values(R).filter(r=>!CORE.has(r.name)&&!PICKS.some(([n])=>n===r.name)&&/ /.test(r.name)&&r.ex>=1&&r.vol*r.ex>=3000&&r.chg>-8&&r.chg<20&&r.lo>=r.ex*.75&&r.hi<=r.ex*1.35&&(r.hi-r.lo)/r.lo>=.12)
+    .sort((a,b)=>(b.hi-b.lo)/b.lo*Math.log10(b.vol*b.ex)-(a.hi-a.lo)/a.lo*Math.log10(a.vol*a.ex)).slice(0,15);
+  $('f-list').innerHTML=`<h3>Flips the 1.0 guides recommend</h3><p class="note" style="margin:0 0 6px">Current price and today's trading. Tap one to put it in the calculator.</p>
+    <ul class="mods">${picks.map(([n,g,t])=>card(R[n],t,g)).join('')}</ul>
+    <h3>Other busy markets that swing</h3><p class="note" style="margin:0 0 6px">At least 1 ex each, 3,000+ ex traded a day, steady price, and a 24h swing of 12%+ that isn't from 1:1 trades. Not checked by any guide: confirm the live gap in game.</p>
+    <ul class="mods">${others.map(r=>card(r,'',null)).join('')||'<li>None right now.</li>'}</ul>
+    <h3>Avoid</h3><p class="note" style="margin:0">Very expensive singles (Hinekora's Lock, Mirror), thin lineage gem books, anything falling every day, and the Divine/Chaos/Exalted trio itself (2–3% gap, eaten by gold when you ask for Exalted).</p>`;
+  $('f-list').querySelectorAll('li[data-n]').forEach(li=>li.onclick=()=>{$('fc-item').value=li.dataset.n;$('fc-buy').value='';$('fc-sell').value='';$('fc-gold').value='';calc();$('fc-item').scrollIntoView({behavior:'smooth',block:'center'})});
+}
 // ---------- UNCHARTED WATERS (ConquestCapped tier list, Dec 2026)
 const RUM=[
  ['S','Fallen stars...','Moor of Fallen Skies','Grand Expedition with buffed Remnants, including a 10-rune one.',['fallen stars']],

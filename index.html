@@ -77,7 +77,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 21 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 22 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -626,7 +626,7 @@ function analyse(){
     </div><div class="body">
       ${rows.length>1?`<h3>Other versions</h3><ul class="mods">${rows.slice(1).map(([k,v])=>`<li><span>${esc(k)}</span><b class="tl">${esc(exDiv(v[0]))}</b></li>`).join('')}</ul>`:''}
       <p class="note">Unique prices come from poe.ninja via the Exiled Exchange 2 feed. Good rolls can sell for more than this average, and bad rolls for less.</p>
-      <a class="copy" style="display:inline-flex;align-items:center;margin-top:8px" href="https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify({query:{status:{option:'online'},name:rows[0][0].replace(/\s*\(.*\)$/,''),type:(rows[0][0].match(/\(([^)]*)\)$/)||['',''])[1].replace(/^Runemastered /,'')},sort:{price:'asc'}}))}" target="_blank" rel="noopener">Search trade for this unique</a>
+      <a class="copy" style="display:inline-flex;align-items:center;margin-top:8px" href="https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify({query:{status:{option:'any'},name:rows[0][0].replace(/\s*\(.*\)$/,''),type:(rows[0][0].match(/\(([^)]*)\)$/)||['',''])[1].replace(/^Runemastered /,'')},sort:{price:'asc'}}))}" target="_blank" rel="noopener">Search trade for this unique</a>
     </div></div>`;
     lootGo(el);
     return;
@@ -675,7 +675,7 @@ function analyse(){
   const rar=normal&&rankTop(base)?2:grade2&&grade2[0]==='Slam base'?Math.max(rar0,2):rar0;
   const grade=magic&&mr>=.6?['Regal base','var(--magic)',`Two strong mods on a magic item: a Regal Orb makes it rare and adds a third, then Exalt the rest. Items like this are what crafters buy. See “If you slam it”.`]:normal?['White base','var(--ink)','No mods, so it\'s only worth its base and item level. See “Base and item level” below, and “Best outcome” for what a craft on it could aim for.']:grade2||(magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.']);
   const stats=statRolls.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:Math.floor(Math.abs(r.val)*0.9)}}));
-  const q={query:{status:{option:'online'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{})},sort:{price:'asc'}};
+  const q={query:{status:{option:'any'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{})},sort:{price:'asc'}};
   const url=`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
   const filt=statRolls.map(r=>`${r.line}  (min ${isNaN(r.val)?'?':Math.floor(Math.abs(r.val)*0.9)})`).join('\n');
   el.innerHTML=`<div class="res"><div class="top">
@@ -850,7 +850,7 @@ function ilUI(base,mods,ilRead,magic,cls,grade){
     <div id="il-out"></div>`;
   const draw=()=>{const il=Math.max(1,Math.min(100,parseInt($('p-il').value)||guess));
     const locked=[...new Set(pool.filter(m=>m.lvl>il).map(m=>m.group))].length;
-    const q={query:{status:{option:'online'},type:base.name,filters:{misc_filters:{filters:{ilvl:{min:Math.min(il,maxL)}}},type_filters:{filters:{rarity:{option:'normal'}}}}},sort:{price:'asc'}};
+    const q={query:{status:{option:'any'},type:base.name,filters:{misc_filters:{filters:{ilvl:{min:Math.min(il,maxL)}}},type_filters:{filters:{rarity:{option:'normal'}}}}},sort:{price:'asc'}};
     const url=`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
     $('il-out').innerHTML=`<ul class="pl">
       <li>${il>=maxL?`Item level ${il} can roll every tier on ${esc(base.name)} (the top tiers need level ${maxL}).`:`Item level ${il}: ${locked} mod type${locked===1?' has':'s have'} top tiers it can't roll (they need up to level ${maxL}).`}</li>
@@ -890,7 +890,7 @@ function slamUI(base,mods,stats,cls,magic){
     const il=Math.max(1,Math.min(100,parseInt($('p-il').value)||guess)),o=slamOdds(base,mods,il);
     const tradeWith=r=>{const t2=r.tiers[Math.min(1,r.tiers.length-1)],rg=[...t2.text.matchAll(/\(\s*(-?[\d.]+)\s*-\s*(-?[\d.]+)\s*\)/g)];
       const f={id:'explicit.stat_'+t2.hash,...(rg.length===1?{value:{min:Math.floor(Math.abs(+rg[0][1]))}}:{})};
-      const q={query:{status:{option:'online'},stats:[{type:'and',filters:[...stats,f]}],type:base.name},sort:{price:'asc'}};
+      const q={query:{status:{option:'any'},stats:[{type:'and',filters:[...stats,f]}],type:base.name},sort:{price:'asc'}};
       return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`};
     $('slam-out').innerHTML=`
       <ul class="mods">${ORB.map((n,i)=>`<li><span>${esc(n)}<br><small style="color:var(--dim)">${PX[n]!=null?esc(exDiv(PX[n]))+' each · ':''}chance it adds a T1–T2 mod · ${pct(o.goodAny[i])} a wanted one</small></span><b class="${o.topAny[i]>=.2?'t2':o.topAny[i]>=.08?'t3':'tl'}">${pct(o.topAny[i])}</b></li>`).join('')}</ul>

@@ -38,7 +38,7 @@ nav button{flex:1;min-height:48px;padding:0 4px;background:var(--panel);border:1
 nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
 </style>
 <header>
-  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 3 · Dec 20</p></div>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 4 · Dec 20</p></div>
   <select id="league" aria-label="League"></select>
 </header>
 <nav role="tablist">
@@ -422,7 +422,9 @@ function rollTier(base,line){
   const maxV=Math.max(0,...tiers.map(m=>slots(m)[0]?.[1]??0));
   const fits=v=>tiers.some(m=>{const r=slots(m)[0];return r&&v>=r[0]&&v<=r[1]});
   // too big to be real: "+" read as a leading 4, or an underline read as an extra digit ("87%" -> "879%")
-  const fix=n=>{let v=parseFloat(n);if(!maxV||v<=maxV*1.5||n.length<2)return v;const c=(n[0]==='4'?[n.slice(1),n.slice(0,-1)]:[n.slice(0,-1),n.slice(1)]).map(parseFloat).filter(x=>!isNaN(x));return c.find(fits)??(n[0]==='4'?c[0]:v)};
+  const fix=n=>{let v=parseFloat(n);if(!maxV||v<=maxV*1.5||n.length<2)return v;const pre=[],suf=[];for(let i=n.length-1;i>=1;i--){pre.push(n.slice(0,i));suf.push(n.slice(n.length-i))}
+    // "+" read as 4 -> drop the front first; otherwise extra characters (an underline, "TO" read as "70") trail the real number
+    const c=(n[0]==='4'?[suf[0],...pre,...suf.slice(1)]:[...pre,...suf]).map(parseFloat).filter(x=>!isNaN(x));return c.find(fits)??(n[0]==='4'?c[0]:v)};
   const order=[before[before.length-1],...before.slice().reverse(),...all].filter(x=>x!=null);
   let val=order.length?fix(order[0]):NaN;const good=order.map(fix).find(fits);if(good!=null)val=good;
   let val2=null;
@@ -501,10 +503,10 @@ function analyse(){
     <h3>Check the real price</h3>
     <p style="margin:0">No public feed has live prices for rares. This opens a trade search with these mods at 90% of your rolls:</p>
     <div class="row"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Search trade</a><button class="btn alt" id="cp-trade">Copy filters</button></div>
-    ${base&&!cls&&open&&!/corrupted/i.test(raw)?`<div id="slam"></div>`:''}
+    ${base&&open&&!/corrupted/i.test(raw)?`<div id="slam"></div>`:''}
     <p class="note">Tiers come from Path of Building's mod data for this base. If a tier looks wrong, the photo probably misread a number, so fix it in the text and re-check.</p>
   </div></div>`;
-  if($('slam'))slamUI(base,mods,stats);
+  if($('slam'))try{slamUI(base,mods,stats,cls)}catch(e){$('slam').innerHTML=`<p class="err">Couldn't work out slam odds (${esc(e.message)}).</p>`}
   $('cp-trade').onclick=e=>navigator.clipboard.writeText(filt).then(()=>e.target.textContent='Copied').catch(()=>e.target.textContent='Copy blocked');
 }
 
@@ -525,7 +527,7 @@ function slamOdds(base,mods,il){
   for(const r of out)r.p=r.by.map((b,i)=>({any:b.all/tot[i],top:b.top/tot[i]}));
   return {rows:out.sort((a,b)=>b.p[2].any-a.p[2].any),topAny:[0,1,2].map(i=>out.reduce((a,r)=>a+r.p[i].top,0))};
 }
-function slamUI(base,mods,stats){
+function slamUI(base,mods,stats,cls){
   const el=$('slam'),ORB=['Exalted Orb','Greater Exalted Orb','Perfect Exalted Orb'];
   const guess=Math.max(65,...mods.map(r=>r.tiers?.[r.tier-1]?.lvl||0));
   const pct=x=>x>=.1?Math.round(x*100)+'%':x>=.01?(x*100).toFixed(1)+'%':x>0?'<1%':'0%';
@@ -545,6 +547,7 @@ function slamUI(base,mods,stats){
   };
   el.innerHTML=`<h3>If you slam it</h3>
     <p style="margin:0">The app can't price rares itself: no public feed has them and the trade site doesn't let apps read it. To see what a slam is worth, compare <b>Search trade</b> above (as is) with the trade link on the mod you'd hope to hit.</p>
+    ${cls?`<p class="note">Odds use the highest-level ${esc(cls)} base (${esc(base.name)}) because the base name didn't read. Type your base under “Edit the text it read” for exact odds.</p>`:''}
     <label for="slam-il">Item level (hold Alt on the item in game to see it)</label>
     <input type="number" id="slam-il" inputmode="numeric" min="1" max="100" value="${guess}" style="max-width:120px">
     <div id="slam-out"></div>`;

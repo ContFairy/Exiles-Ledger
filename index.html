@@ -38,7 +38,7 @@ nav button{flex:1;min-width:0;min-height:48px;padding:0 2px;background:var(--pan
 nav button[aria-selected=true]{color:#1a1206;background:var(--gold);border-color:var(--gold)}
 </style>
 <header>
-  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 6 · Dec 20</p></div>
+  <div><h1>Exile's Ledger</h1><p id="feedline">Loading prices…</p><p style="margin:0;font-size:11px;opacity:.5">Version 7 · Dec 20</p></div>
   <select id="league" aria-label="League"></select>
 </header>
 <nav role="tablist">
@@ -447,7 +447,7 @@ function rollTier(base,line){
     // "+" read as 4 -> drop the front first; otherwise extra characters (an underline, "TO" read as "70") trail the real number
     const c=(n[0]==='4'?[suf[0],...pre,...suf.slice(1)]:[...pre,...suf]).map(parseFloat).filter(x=>!isNaN(x));return c.find(fits)??(n[0]==='4'?c[0]:v)};
   const order=[before[before.length-1],...before.slice().reverse(),...all].filter(x=>x!=null);
-  let val=order.length?fix(order[0]):NaN;const good=order.map(fix).find(fits);if(good!=null)val=good;
+  let val=order.length?fix(order[0]):NaN;const good=order.map(fix).find(fits);if(good!=null)val=good;const repaired=!order.some(n=>parseFloat(n)===val);
   let val2=null;
   if(nS>=2&&ai>0){const after=low.slice(ai).match(/\d+(?:\.\d+)?/);if(after)val2=parseFloat(after[0]);if(before.length)val=fix(before[before.length-1])}
   const ok=(m,i,v)=>{const r=slots(m)[i];return r&&v>=r[0]&&v<=r[1]};
@@ -455,7 +455,7 @@ function rollTier(base,line){
   if(hit<0)hit=tiers.findIndex(m=>ok(m,0,val));
   if(hit<0&&!isNaN(val))hit=tiers.findIndex(m=>{const r=slots(m)[0];return r&&val>=r[0]});
   let n2=0;const vals=[val,val2];const clean=part.replace(SL,(mm)=>{const v=vals[n2++];return v==null||isNaN(v)?mm:String(v)});
-  return {line:clean,raw:line.trim(),mod:best,tier:hit<0?null:hit+1,of:tiers.length,val,tiers,score:bs+(fits(val)?1:0)-(ai<0?.05:0),fit:fits(val)};
+  return {bp,line:clean,raw:line.trim(),mod:best,tier:hit<0?null:hit+1,of:tiers.length,val,tiers,score:bs+(fits(val)?1:0)-(ai<0?.05:0)-(repaired?.3:0),fit:fits(val)};
 }
 const NOTMOD=/^(item level|requires|quality|armour:|evasion|energy shield:|level|str|dex|int|sockets|stack|physical damage:|critical|attacks per|reload|spirit:|block chance)/i;
 function tierCls(t){return t===1?'t1':t===2?'t2':t===3?'t3':'tl'}
@@ -489,27 +489,39 @@ function analyse(){
   for(const block of raw.split(/^-{4}$/m)){
     const bl=block.split(/\n/).map(x=>x.trim()).filter(Boolean);
     const req=bl.findIndex(l=>/requires|level \d/i.test(l)),isImp=l=>IMPS.some(t=>Math.max(sim(norm(l).split(' ').filter(w=>VOCAB?.has(w)||w==='#').join(' '),t),sim(norm(l).replace(/^[^#a-z]+/,''),t))>.75),ii=impl?bl.findIndex(isImp):-1;
+    const here=[];
     bl.forEach((l,i)=>{
       if(i===ii||(ii>=0&&isImp(l)))return;
-      const r=rollTier(base,l);
+      const r=rollTier(base,l);if(r)r._i=i;
       if(r&&((ii>=0&&i<ii&&i>req)||(!r.fit&&isRune(l)))){augs.set(r.mod.group,{line:r.line});return}
       if(!r&&/\d/.test(l)&&isRune(l)&&i>req&&(ii<0||i<ii)){const k=norm(l).split(' ').filter(w=>VOCAB?.has(w)).join(' ');if(!augs.has(k))augs.set(k,{line:l.replace(/^[^\da-z+]*(?=[\d+])/i,'').replace(/[^a-z\d%)]+$/i,'')});return}
-      if(r)rolls.push(r);else if(/\d/.test(l)&&!NOTMOD.test(l)&&norm(l).split(' ').filter(w=>w.length>2&&VOCAB?.has(w)).length>=2&&!/(requires|quality|level \d|\b(armour|evasion rating|energy shield|damage|chance|spirit|block chance|reload time)\s*[:;!.]|per\W+second)/i.test(l))miss.push(l)})}
-  const bestBy={};for(const r of rolls){const k=r.mod.group+r.mod.t;if(!bestBy[k]||r.score>bestBy[k].score)bestBy[k]=r}const mods=Object.values(bestBy);
+      if(r){rolls.push(r);here.push(r)}else if(/\d/.test(l)&&!NOTMOD.test(l)&&norm(l).split(' ').filter(w=>w.length>2&&VOCAB?.has(w)).length>=2&&!/(requires|quality|level \d|\b(armour|evasion rating|energy shield|damage|chance|spirit|block chance|reload time)\s*[:;!.]|per\W+second)/i.test(l))miss.push(l)});
+    const seen={};for(const r of here){const k=r.mod.group+'|'+r.bp;(seen[k]||=[]).push(r)}
+    for(const k in seen)if(seen[k].length>1)for(const r of seen[k].sort((a,b)=>a._i-b._i).slice(0,-1)){r._rune=1;augs.set('dup'+k+r.val,{line:r.line})}}
+  // drop rune lines from every pass (matched by stat and value)
+  const runeKey=new Set(rolls.filter(r=>r._rune).map(r=>r.mod.group+'|'+r.val));
+  for(let i=rolls.length-1;i>=0;i--)if(rolls[i]._rune||runeKey.has(rolls[i].mod.group+'|'+rolls[i].val))rolls.splice(i,1);
+  const bestBy={};for(const r of rolls){const k=r.mod.group+r.mod.t+'|'+r.bp;if(!bestBy[k]||r.score>bestBy[k].score)bestBy[k]=r}const mods=Object.values(bestBy);
   if(!mods.length){el.innerHTML=`<div class="err">I couldn't match any mods in that text. Open “Edit the text it read”, fix the lines, then tap Re-check.</div>`;$('p-rawbox').open=true;return}
+  const statRolls=mods.slice(),hyb=mergeHybrids(mods,base,magic0(mods,base,cls,lines));
   const vw=l=>norm(l).split(' ').filter(w=>VOCAB?.has(w)||w==='#').join(' ');
   for(let i=miss.length-1;i>=0;i--)if(mods.some(r=>sim(vw(miss[i]),r.mod.tpl)>.8))miss.splice(i,1);
   const pts=mods.reduce((s,r)=>s+(r.tier===1?3:r.tier===2?2:r.tier===3?1:0),0);
   const top=mods.filter(r=>r.tier&&r.tier<=2).length,P=mods.filter(r=>r.mod.t==='P').length,S=mods.length-P;
-  const magic=mods.length<=2&&!!base&&!cls&&lines.some(l=>{const L=l.toLowerCase(),n=base.name.toLowerCase(),i=L.indexOf(n);return i>=0&&(/^\s+of\s+[a-z]{3,}/.test(L.slice(i+n.length))||/[a-z]{4,}\s+$/.test(L.slice(0,i).replace(/^.*[^a-z\s]/,'')))});
+  const magic=magic0(mods,base,cls,lines);
+  const _unused=mods.length<=2&&!!base&&!cls&&lines.some(l=>{const L=l.toLowerCase(),n=base.name.toLowerCase(),i=L.indexOf(n);return i>=0&&(/^\s+of\s+[a-z]{3,}/.test(L.slice(i+n.length))||/[a-z]{4,}\s+$/.test(L.slice(0,i).replace(/^.*[^a-z\s]/,'')))});
   const capN=magic?1:3,open=Math.max(0,capN-P)+Math.max(0,capN-S);
   const ilRead=+(raw.match(/item\s*level\W{0,3}(\d{1,3})/i)||[])[1]||null;
   const strong=mods.length&&mods.every(r=>r.tier&&r.tier<=3);
-  const grade=magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.'];
-  const stats=mods.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:Math.floor(Math.abs(r.val)*0.9)}}));
+  for(const r of mods)r.des=desir(r.mod,base);
+  const val=mods.reduce((a,r)=>a+tq(r.tier)*DW[r.des],0),vMax=val+open*DW[3]*.8;
+  const nDes=mods.filter(r=>r.des>=2).length;
+  const grade2=magic?null:val>=3.2?['Excellent','var(--uniq)','Strong mods that buyers want, at high tiers. Check trade carefully: items like this can sell for divines.']:val>=2.3?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:open&&vMax>=2.3?['Slam base','var(--rare)',`${nDes} of ${mods.length} mods are ones buyers want, with ${open} open ${open===1?'affix':'affixes'}. The value is in slamming it: see “If you slam it”.`]:val>=1.4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value: too few wanted mods at good tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or item level alone is in demand.'];
+  const grade=grade2||(magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.']);
+  const stats=statRolls.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:Math.floor(Math.abs(r.val)*0.9)}}));
   const q={query:{status:{option:'online'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{})},sort:{price:'asc'}};
   const url=`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
-  const filt=mods.map(r=>`${r.line}  (min ${isNaN(r.val)?'?':Math.floor(Math.abs(r.val)*0.9)})`).join('\n');
+  const filt=statRolls.map(r=>`${r.line}  (min ${isNaN(r.val)?'?':Math.floor(Math.abs(r.val)*0.9)})`).join('\n');
   el.innerHTML=`<div class="res"><div class="top">
     <div class="name" style="color:var(--rare)">${esc(base?(cls?cls:base.name):'Unknown base')}</div>
     ${cls?'<div class="note" style="margin:0">Couldn\'t read the base name, so tiers use the highest-level '+esc(cls)+' base. Type the base under “Edit the text it read” for exact tiers.</div>':''}
@@ -518,23 +530,94 @@ function analyse(){
     <div class="big" style="margin-top:10px;color:${grade[1]}">${grade[0]}</div>
     <div class="note" style="color:var(--ink)">${top} mod${top===1?'':'s'} at T1–T2 · ${P} prefix / ${S} suffix · ${open} open</div>
     <p style="margin:8px 0 0;font-weight:700">${esc(grade[2])}</p>
-    ${(()=>{const low=mods.filter(r=>!r.tier||r.tier>3),why=[...low.map(r=>esc(r.line)+' is '+(r.tier?'T'+r.tier:'an unknown tier')),...(open?[open+' empty '+(open===1?'affix':'affixes')]:[])];return why.length&&grade[0]!=='Excellent'?`<p class="note" style="margin:6px 0 0">Holding it back: ${why.join('; ')}.</p>`:''})()}
+    ${(()=>{const why=[...mods.filter(r=>r.des<=1).map(r=>esc(r.line)+' is filler'),...mods.filter(r=>r.des>=2&&(!r.tier||r.tier>3)).map(r=>esc(r.line)+' is only '+(r.tier?'T'+r.tier:'an unknown tier')),...(open?[open+' empty '+(open===1?'affix':'affixes')]:[])];return why.length&&grade[0]!=='Excellent'?`<p class="note" style="margin:6px 0 0">Holding it back: ${why.join('; ')}.</p>`:''})()}
+    ${hyb.note?`<p class="note" style="margin:6px 0 0">${esc(hyb.note)}</p>`:''}
   </div><div class="body">
-    <ul class="mods">${mods.map(r=>`<li><span style="color:var(--magic)">${esc(r.line)}<br><small style="color:var(--dim)">${r.mod.t==='P'?'Prefix':'Suffix'}${r.tiers[0]?' · best roll '+esc(r.tiers[0].text):''}</small></span><b class="${tierCls(r.tier)}">${r.tier?'T'+r.tier:'T?'} / ${r.of}</b></li>`).join('')}</ul>
+    <ul class="mods">${mods.map(r=>`<li><span style="color:var(--magic)">${esc(r.line)}<br><small style="color:var(--dim)"><b style="color:${DCOL[r.des]}">${DNAME[r.des]}</b> · ${r.mod.t==='P'?'Prefix':'Suffix'}${r.hybrid?' (one hybrid mod)':''}${r.tiers[0]?' · best roll '+esc(r.tiers[0].text):''}</small></span><b class="${tierCls(r.tier)}">${r.tier?'T'+r.tier:'T?'} / ${r.of}</b></li>`).join('')}</ul>
     ${augs.size?`<h3>Runes, soul cores and enchants</h3><ul class="pl">${[...augs.values()].map(a=>`<li>${esc(a.line)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Not counted as prefixes or suffixes.</p>`:''}
     ${miss.length?`<h3>Lines it couldn't match</h3><ul class="pl">${miss.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Either the photo misread them or they can't roll on ${esc(base?base.name:'this base')} (implicits and runes also land here).</p>`:''}
     <h3>Check the real price</h3>
     <p style="margin:0">No public feed has live prices for rares. This opens a trade search with these mods at 90% of your rolls:</p>
     <div class="row"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Search trade</a><button class="btn alt" id="cp-trade">Copy filters</button></div>
+    ${base&&!magic?`<div id="best"></div>`:''}
     ${base?`<div id="ilbox"></div>`:''}
     ${base&&(open||magic)&&!/corrupted/i.test(raw)?`<div id="slam"></div>`:''}
     <p class="note">Tiers come from Path of Building's mod data for this base. If a tier looks wrong, the photo probably misread a number, so fix it in the text and re-check.</p>
   </div></div>`;
-  if($('ilbox'))ilUI(base,mods,ilRead,magic,cls,grade[0]);
+  if($('best'))try{bestUI(base,mods,ilRead)}catch(e){$('best').innerHTML=''}
+  if($('ilbox'))ilUI(base,mods,ilRead,magic,cls,grade[0]);if($('best'))$('p-il').addEventListener('input',()=>bestUI(base,mods,+$('p-il').value));
   if($('slam'))try{slamUI(base,mods,stats,cls,magic)}catch(e){$('slam').innerHTML=`<p class="err">Couldn't work out slam odds (${esc(e.message)}).</p>`}
   $('cp-trade').onclick=e=>navigator.clipboard.writeText(filt).then(()=>e.target.textContent='Copied').catch(()=>e.target.textContent='Copy blocked');
 }
 
+// ---------- Desirability: how much buyers care about a mod on this kind of item (3 premium, 2 good, 1 filler).
+// A general trade-value guide for 1.0, not sales data: some builds want "filler" mods.
+const DNAME={3:'Premium',2:'Wanted',1:'Filler'},DCOL={3:'var(--uniq)',2:'var(--good)',1:'var(--dim)'},DW={3:1,2:.6,1:.15};
+const tq=t=>t===1?1:t===2?.8:t===3?.6:t===4?.4:t?.2:.2;
+const WEAP=c=>!['Ring','Amulet','Belt','Jewel','Body Armour','Helmet','Gloves','Boots','TowerShield','Buckler','Targe','CrestShield','Focus','Quiver'].includes(c);
+const CASTER=c=>['Wand','Staff','Sceptre','Focus'].includes(c);
+function desir(m,base){
+  const g=m.group,c=base?.cls||'';
+  if(/Fishing|Remnant|LightRadius|AttributeRequirements|GainedFromEnemyDeath|LifeGainPerTarget|ThornsPhysical|^StunThreshold$|LocalStunDamage|DodgeRoll|Glory|Rage|Reduced(Bleed|Burn|Chill|Freeze|Shock|Poison)Duration|AilmentDurationOnYou|DebuffTimePassed|Accuracy(?!.*PhysicalDamage)|^ProjectileSpeed$|Warcry|Curse|Charm|Flask|ManaRegeneration|ManaLeech|ManaGained|RecoverLifeOnWarcry|ArmourBreak|Mark|ElementalExposure/.test(g))return 1;
+  if(/GemLevel/.test(g))return 3;
+  if(/Spirit/.test(g))return 3;
+  if(/^MovementVelocity(SlowPotencyHybrid)?$/.test(g))return c==='Boots'?3:2;
+  if(/MaximumElementalResistance|Maximum(Fire|Cold|Lightning|Chaos)Resist/.test(g))return 3;
+  if(WEAP(c)&&/^Local(PhysicalDamage|PhysicalDamagePercent|IncreasedPhysicalDamagePercentAndAccuracyRating|IncreasedAttackSpeed|CriticalStrikeChance|CriticalStrikeMultiplier|FireDamage|ColdDamage|LightningDamage)$/.test(g))return 3;
+  if(/AdditionalAmmo|AdditionalArrow|AdditionalProjectile|GrenadeProjectiles|SpellChanceToFireTwo/.test(g))return 3;
+  if(/MoreSpellDamage|DamageGainedAs/.test(g))return 3;
+  if(CASTER(c)&&/^(SpellDamage|IncreasedCastSpeed|Increased(Fire|Cold|Lightning|Chaos)?DamagePercentage|IncreasedChaosDamage)$/.test(g))return 3;
+  if(c==='Gloves'&&/^IncreasedAttackSpeed$/.test(g))return 3;
+  if(/^(IncreasedLife|MaximumLifeIncreasePercent|BaseLifeAndMana)$|AndLife$/.test(g))return 2;
+  if(/Resist/.test(g))return 2;
+  if(/^Local(?!.*(Mana|Stun)).*(Armour|Evasion|EnergyShield|PhysicalDamageReductionRating)|PhysicalDamageReductionRating|^Local.*AndStunThreshold$|^Global(EnergyShield|Evasion|PhysicalDamageReduction)|^(EnergyShield|EvasionRating|PhysicalDamageReductionRating)$|ArmourAppliesToElemental|EvasionAppliesToDeflection|ReducedPhysicalDamageTaken|DamageTakenGainedAsLife|LocalIncreasedBlock/.test(g))return 2;
+  if(/CriticalStrike|AttackSpeed|CastSpeed|SpellDamage|DamagePercentage|IncreasedChaosDamage|WeaponElementalDamage|DamageOverTimeMultiplier|IgniteEffect|PoisonEffect|BleedDotMultiplier|AilmentEffect|ProjectileDamage|DamageWithBow|^(Fire|Cold|Lightning|Physical)Damage$/.test(g))return 2;
+  if(/Minion|AlliesInPresence|PresenceRadius/.test(g))return 2;
+  if(/^(Strength|Dexterity|Intelligence|AllAttributes)$|ItemFoundRarity|LifeLeech|LeechAndLeechSpeed|LifeRegeneration|CooldownRecovery|SkillEffectDuration|SpellAreaOfEffect|ChanceToPierce|ChainFromTerrain|ForkingProjectiles/.test(g))return 2;
+  return 1;
+}
+// Two lines can be one hybrid mod ("40% increased Armour and Evasion" + "+125 to Stun Threshold").
+// Merge them when the item would otherwise have more than 3 prefixes or suffixes; otherwise just mention it.
+function magic0(mods,base,cls,lines){return mods.length<=2&&!!base&&!cls&&lines.some(l=>{const L=l.toLowerCase(),n=base.name.toLowerCase(),i=L.indexOf(n);return i>=0&&(/^\s+of\s+[a-z]{3,}/.test(L.slice(i+n.length))||/[a-z]{4,}\s+$/.test(L.slice(0,i).replace(/^.*[^a-z\s]/,'')))})}
+function mergeHybrids(mods,base,magic){
+  if(!base)return {};
+  const cap=magic?1:3,SL=/\((-?[\d.]+)-(-?[\d.]+)\)|(-?\d+(?:\.\d+)?)/g;
+  const groups={};for(const m of modsFor(base))if(m.text.split(' / ').length===2)(groups[m.t+'|'+m.group]||=[]).push(m);
+  const cands=[];
+  for(const k in groups){const ts=groups[k].sort((a,b)=>b.lvl-a.lvl),parts=ts[0].text.split(' / ').map(norm);
+    for(const a of mods)for(const b of mods){if(a===b)continue;
+      if(sim(norm(a.line),parts[0])<.85||sim(norm(b.line),parts[1])<.85)continue;
+      const fit=(m,i,v)=>{const x=[...(m.text.split(' / ')[i]||'').matchAll(SL)][0];if(!x)return false;const lo=x[3]!=null?+x[3]:+x[1],hi=x[3]!=null?+x[3]:+x[2];return v>=lo&&v<=hi};
+      const t=ts.findIndex(m=>fit(m,0,Math.abs(a.val))&&fit(m,1,Math.abs(b.val)));
+      if(t>=0)cands.push({a,b,ts,t,m:ts[t]})}}
+  if(!cands.length)return {};
+  const side=s=>mods.filter(r=>r.mod.t===s).length;
+  const c=cands.find(c=>side(c.m.t)>cap)||null;
+  if(c){
+    const hy={bp:0,line:c.a.line+' / '+c.b.line,mod:c.m,tier:c.t+1,of:c.ts.length,val:c.a.val,tiers:c.ts,score:3,fit:true,hybrid:true};
+    mods.splice(mods.indexOf(c.a),1);mods.splice(mods.indexOf(c.b),1);mods.push(hy);
+    return {note:`Read “${c.a.line}” and “${c.b.line}” as one hybrid mod (T${c.t+1}): counted separately the item would have more than ${cap} ${c.m.t==='P'?'prefixes':'suffixes'}.`}}
+  const o=cands[0];return {note:`“${o.a.line}” and “${o.b.line}” could also be one hybrid mod (T${o.t+1}). Hold Alt in game to see how the mods are grouped.`};
+}
+const prio=g=>/^(IncreasedLife|MaximumLifeIncreasePercent)$|AndLife$/.test(g)?5:/^(Fire|Cold|Lightning)Resistance$|AllResistances/.test(g)?4:/Resist/.test(g)?3.5:/Local|Global|Armour|Evasion|EnergyShield/.test(g)?4:/^(Strength|Dexterity|Intelligence|AllAttributes)$|Rarity/.test(g)?2:3;
+// Best outcome: the most wanted mods this base can roll at this item level, top tier, 3 prefixes and 3 suffixes
+function bestUI(base,mods,il){
+  il=il||Math.max(base.req||1,...mods.map(r=>r.tiers?.[r.tier-1]?.lvl||0));
+  const W=G.wp[base.page],gr={};
+  for(const m of modsFor(base))if(m.lvl<=il)(gr[m.t+'|'+m.group]||=[]).push(m);
+  const have=new Set(mods.map(r=>r.mod.t+'|'+r.mod.group));
+  const rows=Object.entries(gr).map(([k,ts])=>{ts.sort((a,b)=>b.lvl-a.lvl);const m=ts[0];return {k,m,d:desir(m,base),top:Math.max(...ts.map(x=>x.lvl)),w:ts.reduce((a,x)=>a+(W?.w[x.i]??0),0)}})
+    .filter(r=>r.d>=2).sort((a,b)=>b.d-a.d||prio(b.m.group)-prio(a.m.group)||b.top-a.top||b.w-a.w);
+  // one defence % mod of each kind is enough; prefer distinct stats
+  const pick=side=>{const out=[],used=new Set();for(const r of rows){if(r.k[0]!==side)continue;const stat=norm(r.m.text.split(' / ')[0]).replace(/#/g,'');if(used.has(stat))continue;used.add(stat);out.push(r);if(out.length===3)break}return out};
+  const P=pick('P'),S=pick('S');
+  const li=r=>{const h=have.has(r.k),mine=mods.find(x=>x.mod.t+'|'+x.mod.group===r.k);return `<li><span>${h?'✓ ':''}${esc(r.m.text)}<br><small style="color:var(--dim)"><b style="color:${DCOL[r.d]}">${DNAME[r.d]}</b>${mine?` · yours is T${mine.tier||'?'}`:''}</small></span><b class="${h?'t2':'tl'}">${h?'have':'T1'}</b></li>`};
+  const hit=[...P,...S].filter(r=>have.has(r.k)).length;
+  $('best').innerHTML=`<h3>Best outcome for ${esc(base.name)}</h3>
+    <p class="note" style="margin:0 0 6px">The most wanted mods this base can roll at item level ${il}, at their top tier. You have ${hit} of 6.</p>
+    <ul class="mods"><li><span style="color:var(--gold)"><b>Prefixes</b></span></li>${P.map(li).join('')}<li><span style="color:var(--gold)"><b>Suffixes</b></span></li>${S.map(li).join('')}</ul>
+    <p class="note">“Premium” mods drive the price on this kind of item; “Wanted” mods add value; “Filler” rarely does. A general guide, not sales data: some builds want different mods.</p>`;
+}
 // ---------- Base and item level: whether the base itself is worth something
 function ilUI(base,mods,ilRead,magic,cls,grade){
   const pool=modsFor(base),maxL=Math.max(...pool.map(m=>m.lvl)),guess=ilRead||Math.max(base.req||1,...mods.map(r=>r.tiers?.[r.tier-1]?.lvl||0));
@@ -570,10 +653,10 @@ function slamOdds(base,mods,il){
     const row={k,side:k[0],tiers:ts,est:!W||base.pageEst||ts.some(m=>W?.w[m.i]==null),by:[]};
     for(const minL of [0,35,50]){let pick=ok.filter(m=>m.lvl>=minL);if(!pick.length)pick=[ok[0]];
       row.by.push({all:pick.reduce((a,m)=>a+w(m),0),top:pick.filter(m=>ts.indexOf(m)<2).reduce((a,m)=>a+w(m),0)})}
-    out.push(row)}
+    row.d=desir(ts[0],base);out.push(row)}
   const tot=[0,1,2].map(i=>out.reduce((a,r)=>a+r.by[i].all,0));
   for(const r of out)r.p=r.by.map((b,i)=>({any:b.all/tot[i],top:b.top/tot[i]}));
-  return {rows:out.sort((a,b)=>b.p[2].any-a.p[2].any),topAny:[0,1,2].map(i=>out.reduce((a,r)=>a+r.p[i].top,0))};
+  return {rows:out.sort((a,b)=>b.d-a.d||b.p[2].any-a.p[2].any),topAny:[0,1,2].map(i=>out.reduce((a,r)=>a+r.p[i].top,0)),goodAny:[0,1,2].map(i=>out.filter(r=>r.d>=2).reduce((a,r)=>a+r.p[i].any,0))};
 }
 function slamUI(base,mods,stats,cls,magic){
   const el=$('slam'),ORB=magic?['Regal Orb','Greater Regal Orb','Perfect Regal Orb']:['Exalted Orb','Greater Exalted Orb','Perfect Exalted Orb'];
@@ -587,10 +670,10 @@ function slamUI(base,mods,stats,cls,magic){
       const q={query:{status:{option:'online'},stats:[{type:'and',filters:[...stats,f]}],type:base.name},sort:{price:'asc'}};
       return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`};
     $('slam-out').innerHTML=`
-      <ul class="mods">${ORB.map((n,i)=>`<li><span>${esc(n)}<br><small style="color:var(--dim)">${PX[n]!=null?esc(exDiv(PX[n]))+' each · ':''}chance it adds a T1–T2 mod</small></span><b class="${o.topAny[i]>=.2?'t2':o.topAny[i]>=.08?'t3':'tl'}">${pct(o.topAny[i])}</b></li>`).join('')}</ul>
+      <ul class="mods">${ORB.map((n,i)=>`<li><span>${esc(n)}<br><small style="color:var(--dim)">${PX[n]!=null?esc(exDiv(PX[n]))+' each · ':''}chance it adds a T1–T2 mod · ${pct(o.goodAny[i])} a wanted one</small></span><b class="${o.topAny[i]>=.2?'t2':o.topAny[i]>=.08?'t3':'tl'}">${pct(o.topAny[i])}</b></li>`).join('')}</ul>
       <h3 style="margin-top:12px">What it can add</h3>
       <p class="note" style="margin:0 0 6px">Chance per orb: ${magic?'Regal · Perfect Regal':'Exalted · Perfect'} (and Perfect landing T1–T2). Tap a mod to search trade for your item with that mod added at T2 or better.</p>
-      <ul class="mods">${o.rows.slice(0,12).map(r=>`<li><span><a href="${esc(tradeWith(r))}" target="_blank" rel="noopener" style="color:var(--magic)">${esc(lbl(r.tiers[0]))}</a><br><small style="color:var(--dim)">${r.side==='P'?'Prefix':'Suffix'} · best roll ${esc(r.tiers[0].text)}${r.tiers.findIndex(m=>m.lvl<=il)>0?' · T'+(r.tiers.findIndex(m=>m.lvl<=il)+1)+' is the best at this item level':''}${r.est?' · weight estimated':''}</small></span><b class="tl" style="white-space:nowrap">${pct(r.p[0].any)} · ${pct(r.p[2].any)} (${pct(r.p[2].top)})</b></li>`).join('')}</ul>
+      <ul class="mods">${o.rows.slice(0,12).map(r=>`<li><span><a href="${esc(tradeWith(r))}" target="_blank" rel="noopener" style="color:var(--magic)">${esc(lbl(r.tiers[0]))}</a><br><small style="color:var(--dim)"><b style="color:${DCOL[r.d]}">${DNAME[r.d]}</b> · ${r.side==='P'?'Prefix':'Suffix'} · best roll ${esc(r.tiers[0].text)}${r.tiers.findIndex(m=>m.lvl<=il)>0?' · T'+(r.tiers.findIndex(m=>m.lvl<=il)+1)+' is the best at this item level':''}${r.est?' · weight estimated':''}</small></span><b class="tl" style="white-space:nowrap">${pct(r.p[0].any)} · ${pct(r.p[2].any)} (${pct(r.p[2].top)})</b></li>`).join('')}</ul>
       ${o.rows.length>12?`<p class="note">${o.rows.length-12} rarer mods not shown.</p>`:''}`;
   };
   el.innerHTML=`<h3>If you slam it</h3>

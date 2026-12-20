@@ -77,7 +77,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 19 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 20 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -520,19 +520,26 @@ $('f-price').addEventListener('change',async e=>{
 });
 $('p-redo').onclick=()=>analyse();
 const CLASSES=['Body Armour','Helmet','Gloves','Boots','Shield','Focus','Quiver','Amulet','Ring','Belt','Jewel','One Hand Sword','Two Hand Sword','One Hand Axe','Two Hand Axe','One Hand Mace','Two Hand Mace','Bow','Crossbow','Dagger','Claw','Wand','Staff','Quarterstaff','Sceptre','Spear','Flail','Talisman'];
-function findClass(lines){for(const l of lines.slice(0,10)){const L=l.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ');for(const c of CLASSES)if(L.includes(c.toLowerCase())||L.split(' ').length<6&&sim(L.trim(),c.toLowerCase())>.8)return c}return null}
+function findClass(lines){
+  // whole words only: "Daggerfoot" is not a Dagger. A line that is just the class (the item-class line) wins.
+  const top=lines.slice(0,12).map(l=>' '+l.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()+' ');
+  for(const L of top)for(const c of CLASSES){const k=c.toLowerCase();if(L.trim()===k||L.trim().split(' ').length<=3&&L.includes(' '+k+' '))return c}
+  for(const L of top)for(const c of CLASSES)if(L.includes(' '+c.toLowerCase()+' ')||L.trim().split(' ').length<6&&sim(L.trim(),c.toLowerCase())>.8)return c;
+  return null}
 function findBase(lines,hint){
   if(hint&&G.byName[hint.toLowerCase()])return G.byName[hint.toLowerCase()];
   return findBase0(lines)||findBase0(lines,true);
 }
+const unDigit=l=>l.replace(/0/g,'o').replace(/[1|]/g,'l').replace(/5/g,'s').replace(/8/g,'b');
 function findBase0(lines,all){
+  lines=lines.map(unDigit);
   // the base line sits just above "Requires"; scenery text from the map can push it well down the list, so look at every line up to there
   const req=lines.findIndex(l=>/requires|item level/i.test(l));if(!all)lines=lines.slice(0,req>0?req+1:20);
   let best=null,bs=0;
   for(const l of lines){const L=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();if(!L)continue;
     for(const b of G.bases){const n=b.name.toLowerCase();if(L.includes(n)&&n.length>bs){best=b;bs=n.length}}}
   if(best)return best;
-  for(const l of lines){const L=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim(),W=L.split(' ');for(const b of G.bases){const n=b.name.toLowerCase(),k=n.split(' ').length;for(let i=0;i+k<=W.length;i++){const s=sim(W.slice(i,i+k).join(' '),n);if(s>.8&&s*10>bs){best=b;bs=s*10}}}}
+  for(const l of lines){const L=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim(),W=L.split(' ');for(const b of G.bases){const n=b.name.toLowerCase(),k=n.split(' ').length;for(let i=0;i+k<=W.length;i++){const s=Math.max(sim(W.slice(i,i+k).join(' '),n),i+k<W.length?sim(W.slice(i,i+k+1).join(''),n.replace(/ /g,'')):0,sim(W.slice(i,i+k).join(''),n.replace(/ /g,'')));if(s>.8&&s*10>bs){best=b;bs=s*10}}}}
   return best;
 }
 function findUnique(lines,raw){
@@ -754,7 +761,7 @@ function desir(m,base){
   if(/Fishing|Remnant|LightRadius|AttributeRequirements|GainedFromEnemyDeath|LifeGainPerTarget|ThornsPhysical|^StunThreshold$|LocalStunDamage|DodgeRoll|Glory|Rage|Reduced(Bleed|Burn|Chill|Freeze|Shock|Poison)Duration|AilmentDurationOnYou|DebuffTimePassed|^(Local)?(IncreasedAccuracy|AccuracyRating)$|^ProjectileSpeed$|Warcry|Curse|Charm|Flask|ManaRegeneration|ManaLeech|ManaGained|RecoverLifeOnWarcry|ArmourBreak|Mark|ElementalExposure/.test(g))return 1;
   if(/GemLevel/.test(g))return 3;
   if(/Spirit/.test(g))return 3;
-  if(/^MovementVelocity(SlowPotencyHybrid)?$/.test(g))return c==='Boots'?3:2;
+  if(/^MovementVelocity(SlowPotencyHybrid)?$/.test(g))return c==='Boots'||base?.type==='Boots'?3:2;
   if(/MaximumElementalResistance|Maximum(Fire|Cold|Lightning|Chaos)Resist/.test(g))return 3;
   if(WEAP(c)&&/^Local(PhysicalDamage|PhysicalDamagePercent|IncreasedPhysicalDamagePercentAndAccuracyRating|IncreasedAttackSpeed|CriticalStrikeChance|CriticalStrikeMultiplier|FireDamage|ColdDamage|LightningDamage)$/.test(g))return 3;
   if(/AdditionalAmmo|AdditionalArrow|AdditionalProjectile|GrenadeProjectiles|SpellChanceToFireTwo/.test(g))return 3;
@@ -771,7 +778,11 @@ function desir(m,base){
 }
 // Two lines can be one hybrid mod ("40% increased Armour and Evasion" + "+125 to Stun Threshold").
 // Merge them when the item would otherwise have more than 3 prefixes or suffixes; otherwise just mention it.
-function magic0(mods,base,cls,lines){return mods.length<=2&&!!base&&!cls&&lines.some(l=>{const L=l.toLowerCase(),n=base.name.toLowerCase(),i=L.indexOf(n);return i>=0&&(/^\s+of\s+[a-z]{3,}/.test(L.slice(i+n.length))||/[a-z]{4,}\s+$/.test(L.slice(0,i).replace(/^.*[^a-z\s]/,'')))})}
+function magic0(mods,base,cls,lines){
+  if(mods.length>2||!base)return false;
+  const req=lines.findIndex(l=>/requires/i.test(l)),top=lines.slice(0,req>0?req:12);
+  if(top.some(l=>/[a-z]{3,}['’]s\s+[a-z]+.*\bof\s+[a-z]{4,}/i.test(l)||/\b[a-z]{4,}\s+[a-z]{3,}\s+of\s+(the\s+)?[a-z]{4,}/i.test(l)))return true;
+  return !cls&&lines.some(l=>{const L=l.toLowerCase(),n=base.name.toLowerCase(),i=L.indexOf(n);return i>=0&&(/^\s+of\s+[a-z]{3,}/.test(L.slice(i+n.length))||/[a-z]{4,}\s+$/.test(L.slice(0,i).replace(/^.*[^a-z\s]/,'')))})}
 function mergeHybrids(mods,base,magic){
   if(!base)return {};
   const cap=magic?1:3,SL=/\((-?[\d.]+)-(-?[\d.]+)\)|(-?\d+(?:\.\d+)?)/g;

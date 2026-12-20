@@ -385,7 +385,8 @@ $('go-craft').onclick = () => {
     el.innerHTML = `<div class="res"><div class="top">
       <div class="name" style="color:var(--rare)">${esc(B.name)} · ilvl ${ILVL()}</div>
       <h3 style="margin-top:8px;font-size:20px">${best ? `Cheapest on average: ${esc(best.rt.name)}${hasPx ? `, about ${esc(EL.exDiv(exp(best)))} per finished item` : ''}` : 'Almost no chance to hit all of these'}</h3>
-      ${best ? '' : '<p class="note" style="color:var(--ink)">Pick fewer mods or lower tiers, buy a base that already has the hardest mod, or work it step by step on the bench below.</p>'}
+      ${best ? '' : (() => { const hard = T.map(k => [k, Math.max(...R.map(r => r.per[k]))]).sort((a, b) => a[1] - b[1]).slice(0, 2);
+        return `<p class="note" style="color:var(--ink)">The bottleneck: ${hard.map(([k, p]) => `${esc(label(k))} T${TGT[k] + 1}+ lands at most ${pc(p)} of the time`).join(', and ')}. Needing all of them at once multiplies those odds. Drop a mod or lower a tier, buy a base that already has the hardest one (ideally fractured), or work it step by step on the bench below.</p>` })()}
     </div><div class="body">
       ${R.map(r => `<div class="plan"><div class="ph"><strong style="font-family:Cinzel,serif;color:var(--gold)">${esc(r.rt.name)}</strong><span style="color:var(--dim)">${esc(r.rt.desc)}</span></div>
         <div class="kv"><div>Hit all<b>${pc(r.p)}</b></div><div>Cost per try<b>${hasPx ? esc(EL.exDiv(r.cost)) : '?'}</b></div><div>Avg to success<b>${hasPx && r.p > 0 ? esc(EL.exDiv(exp(r))) : '—'}</b></div></div>
@@ -396,7 +397,7 @@ $('go-craft').onclick = () => {
         ${R.map((r, i) => `<div class="b"><span>${esc(r.rt.short)} ${pc(r.per[k])}</span><i style="width:${Math.max(.5, r.per[k] * 100)}%;background:${col[i % col.length]}"></i></div>`).join('')}</div>`).join('')}</div>
       <h3>Read this before you spend</h3>
       <ul class="pl">
-        <li>Odds use community spawn weights (${esc(G.wsrc)}). ${WEST ? `${Math.round(WEST / WTOT * 100)}% of the tiers on this base had no measured weight and are estimated from the same mod group (marked ~ in the tier lists).` : 'Every tier on this base has a measured weight.'} Desecrated and Bloodforged options are treated as equally likely.</li>
+        <li>Odds use community spawn weights (${esc(G.wsrc)}). ${G.wborrow?.[B.page] ? `No community weights exist for ${esc(B.page.replace(/_/g, ' ').toLowerCase())} yet, so this uses the measured weights of ${esc(G.wborrow[B.page].replace(/_/g, ' ').toLowerCase())}: weights belong to the mod, not the weapon type. ` : ''}${WEST ? `${Math.round(WEST / WTOT * 100)}% of the tiers on this base had no measured weight and are estimated from the same mod group (marked ~ in the tier lists).` : 'Every tier on this base has a measured weight.'} Desecrated and Bloodforged options are treated as equally likely.</li>
         <li>Mod pools and tiers come from Path of Building's data for this base and item level, with 1.0 rules: one essence mod, one desecrated mod and one Bloodforged mod per item, 4 fracturable mods for a Fracturing Orb, one reforge per item, and minimum mod levels on Greater and Perfect orbs and Forgemarks.</li>
         <li>Desecration reveals use community-tested odds: a 50/50 side when both are open, and at item level 65+ at least one Abyssal lord option. GGG hasn't confirmed these.</li>
         <li>Catalysts with Omen of Catalysing Exaltation (rings and amulets) aren't modelled, because GGG hasn't published how much they boost the odds. Corruption (Vaal, Architect's, Orb of Sacrifice) happens after the craft and isn't covered either.</li>
@@ -489,4 +490,5 @@ $('m-add').onclick = () => { const k = $('m-mod').value; if (ITEM.mods.some(x =>
 $('m-del').onclick = () => { const i = $('m-rem').value; if (i === '') return; HIST.push([clone(ITEM), SPENT]); ITEM.mods.splice(+i, 1); renderBench(); fillManual() };
 
 EL.gameP.then(init);
+window.__cdbg = x => eval(x);
 })();

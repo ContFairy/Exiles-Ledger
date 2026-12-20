@@ -372,11 +372,13 @@ const CLASSES=['Body Armour','Helmet','Gloves','Boots','Shield','Focus','Quiver'
 function findClass(lines){for(const l of lines.slice(0,10)){const L=l.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ');for(const c of CLASSES)if(L.includes(c.toLowerCase())||L.split(' ').length<6&&sim(L.trim(),c.toLowerCase())>.8)return c}return null}
 function findBase(lines,hint){
   if(hint&&G.byName[hint.toLowerCase()])return G.byName[hint.toLowerCase()];
+  // the base line sits just above "Requires"; scenery text from the map can push it well down the list, so look at every line up to there
+  const req=lines.findIndex(l=>/requires|item level/i.test(l));lines=lines.slice(0,req>0?req+1:20);
   let best=null,bs=0;
-  for(const l of lines.slice(0,8)){const L=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();if(!L)continue;
+  for(const l of lines){const L=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();if(!L)continue;
     for(const b of G.bases){const n=b.name.toLowerCase();if(L.includes(n)&&n.length>bs){best=b;bs=n.length}}}
   if(best)return best;
-  for(const l of lines.slice(0,8)){const L=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim(),W=L.split(' ');for(const b of G.bases){const n=b.name.toLowerCase(),k=n.split(' ').length;for(let i=0;i+k<=W.length;i++){const s=sim(W.slice(i,i+k).join(' '),n);if(s>.8&&s*10>bs){best=b;bs=s*10}}}}
+  for(const l of lines){const L=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim(),W=L.split(' ');for(const b of G.bases){const n=b.name.toLowerCase(),k=n.split(' ').length;for(let i=0;i+k<=W.length;i++){const s=sim(W.slice(i,i+k).join(' '),n);if(s>.8&&s*10>bs){best=b;bs=s*10}}}}
   return best;
 }
 function findUnique(lines,raw){
@@ -384,8 +386,8 @@ function findUnique(lines,raw){
   // the name sits above the item class and "Requires" lines, but junk from the scenery can come first, so look at the top of each OCR pass
   let best=null,bs=.82;
   for(const block of raw.split(/^-{4}$/m)){const bl=block.split(/\n/).map(x=>x.trim()).filter(Boolean),stop=bl.findIndex(l=>/requires|block chance|armour:|evasion|energy shield:|physical damage|quality/i.test(l));
-    for(const l of bl.slice(0,stop>0?Math.min(stop+1,14):12)){const W=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim().split(' ');
-      for(const n in names){const k=n.split(' ').length;for(let i=0;i+k<=W.length;i++){const s=sim(W.slice(i,i+k).join(' '),n);if(s>bs){bs=s;best=names[n]}}}}}
+    for(const l of bl.slice(0,stop>0?Math.min(stop+1,14):12)){if(/requires|block chance|armour:|evasion|energy shield:|physical damage|quality/i.test(l))continue;const W=l.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim().split(' ');
+      for(const n in names){const k=n.split(' ').length;for(let i=0;i+k<=W.length;i++){const s=sim(W.slice(i,i+k).join(' '),n);if(s>bs&&(k>1||s>=.9)){bs=s;best=names[n]}}}}}
   if(!best)return null;
   // pick the variant that matches what's on the tooltip (Runemastered items say so)
   const rm=/runemaster/i.test(raw);
@@ -467,10 +469,13 @@ function analyse(){
       if(r)rolls.push(r);else if(/\d/.test(l)&&!NOTMOD.test(l)&&norm(l).split(' ').filter(w=>w.length>2&&VOCAB?.has(w)).length>=2&&!/(requires|quality|level \d|\b(armour|evasion rating|energy shield|damage|chance|spirit|block chance|reload time)\s*[:;!.]|per\W+second)/i.test(l))miss.push(l)})}
   const bestBy={};for(const r of rolls){const k=r.mod.group+r.mod.t;if(!bestBy[k]||r.score>bestBy[k].score)bestBy[k]=r}const mods=Object.values(bestBy);
   if(!mods.length){el.innerHTML=`<div class="err">I couldn't match any mods in that text. Open “Edit the text it read”, fix the lines, then tap Re-check.</div>`;$('p-rawbox').open=true;return}
+  const vw=l=>norm(l).split(' ').filter(w=>VOCAB?.has(w)||w==='#').join(' ');
+  for(let i=miss.length-1;i>=0;i--)if(mods.some(r=>sim(vw(miss[i]),r.mod.tpl)>.8))miss.splice(i,1);
   const pts=mods.reduce((s,r)=>s+(r.tier===1?3:r.tier===2?2:r.tier===3?1:0),0);
   const top=mods.filter(r=>r.tier&&r.tier<=2).length,P=mods.filter(r=>r.mod.t==='P').length,S=mods.length-P;
   const open=Math.max(0,3-P)+Math.max(0,3-S);
-  const grade=pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.'];
+  const strong=mods.length&&mods.every(r=>r.tier&&r.tier<=3);
+  const grade=strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.'];
   const stats=mods.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:Math.floor(Math.abs(r.val)*0.9)}}));
   const q={query:{status:{option:'online'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{})},sort:{price:'asc'}};
   const url=`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
@@ -483,6 +488,7 @@ function analyse(){
     <div class="big" style="margin-top:10px;color:${grade[1]}">${grade[0]}</div>
     <div class="note" style="color:var(--ink)">${top} mod${top===1?'':'s'} at T1–T2 · ${P} prefix / ${S} suffix · ${open} open</div>
     <p style="margin:8px 0 0;font-weight:700">${esc(grade[2])}</p>
+    ${(()=>{const low=mods.filter(r=>!r.tier||r.tier>3),why=[...low.map(r=>esc(r.line)+' is '+(r.tier?'T'+r.tier:'an unknown tier')),...(open?[open+' empty '+(open===1?'affix':'affixes')]:[])];return why.length&&grade[0]!=='Excellent'?`<p class="note" style="margin:6px 0 0">Holding it back: ${why.join('; ')}.</p>`:''})()}
   </div><div class="body">
     <ul class="mods">${mods.map(r=>`<li><span style="color:var(--magic)">${esc(r.line)}<br><small style="color:var(--dim)">${r.mod.t==='P'?'Prefix':'Suffix'}${r.tiers[0]?' · best roll '+esc(r.tiers[0].text):''}</small></span><b class="${tierCls(r.tier)}">${r.tier?'T'+r.tier:'T?'} / ${r.of}</b></li>`).join('')}</ul>
     ${augs.size?`<h3>Runes, soul cores and enchants</h3><ul class="pl">${[...augs.values()].map(a=>`<li>${esc(a.line)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Not counted as prefixes or suffixes.</p>`:''}
@@ -490,9 +496,54 @@ function analyse(){
     <h3>Check the real price</h3>
     <p style="margin:0">No public feed has live prices for rares. This opens a trade search with these mods at 90% of your rolls:</p>
     <div class="row"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Search trade</a><button class="btn alt" id="cp-trade">Copy filters</button></div>
+    ${base&&!cls&&open&&!/corrupted/i.test(raw)?`<div id="slam"></div>`:''}
     <p class="note">Tiers come from Path of Building's mod data for this base. If a tier looks wrong, the photo probably misread a number, so fix it in the text and re-check.</p>
   </div></div>`;
+  if($('slam'))slamUI(base,mods,stats);
   $('cp-trade').onclick=e=>navigator.clipboard.writeText(filt).then(()=>e.target.textContent='Copied').catch(()=>e.target.textContent='Copy blocked');
+}
+
+// ---------- "If you slam it": what an Exalted Orb can add to the open affixes, using the same weights as the crafting tab
+const wtm=(m,tags)=>{for(let i=0;i<m.wk.length;i++)if(tags.has(m.wk[i]))return m.wv[i];return 0};
+function slamOdds(base,mods,il){
+  const have=new Set(mods.map(r=>r.mod.group)),P=mods.filter(r=>r.mod.t==='P').length,S=mods.length-P,isOpen={P:P<3,S:S<3};
+  const W=G.wp[base.page],gr={};
+  for(const m of G.mods)if(isOpen[m.t]&&!have.has(m.group)&&wtm(m,base.tags)>0)(gr[m.t+'|'+m.group]||=[]).push(m);
+  const out=[];
+  for(const k in gr){const ts=gr[k].sort((a,b)=>b.lvl-a.lvl),known=ts.map(m=>W?.w[m.i]).filter(w=>w!=null).sort((a,b)=>a-b),med=known.length?known[Math.floor(known.length/2)]:1000;
+    const w=m=>W?.w[m.i]??med,ok=ts.filter(m=>m.lvl<=il);if(!ok.length)continue;
+    const row={k,side:k[0],tiers:ts,est:!W||base.pageEst||ts.some(m=>W?.w[m.i]==null),by:[]};
+    for(const minL of [0,35,50]){let pick=ok.filter(m=>m.lvl>=minL);if(!pick.length)pick=[ok[0]];
+      row.by.push({all:pick.reduce((a,m)=>a+w(m),0),top:pick.filter(m=>ts.indexOf(m)<2).reduce((a,m)=>a+w(m),0)})}
+    out.push(row)}
+  const tot=[0,1,2].map(i=>out.reduce((a,r)=>a+r.by[i].all,0));
+  for(const r of out)r.p=r.by.map((b,i)=>({any:b.all/tot[i],top:b.top/tot[i]}));
+  return {rows:out.sort((a,b)=>b.p[2].any-a.p[2].any),topAny:[0,1,2].map(i=>out.reduce((a,r)=>a+r.p[i].top,0))};
+}
+function slamUI(base,mods,stats){
+  const el=$('slam'),ORB=['Exalted Orb','Greater Exalted Orb','Perfect Exalted Orb'];
+  const guess=Math.max(65,...mods.map(r=>r.tiers?.[r.tier-1]?.lvl||0));
+  const pct=x=>x>=.1?Math.round(x*100)+'%':x>=.01?(x*100).toFixed(1)+'%':x>0?'<1%':'0%';
+  const lbl=m=>m.text.replace(/\(\s*(-?[\d.]+)\s*-\s*(-?[\d.]+)\s*\)/g,'#');
+  const draw=()=>{
+    const il=Math.max(1,Math.min(100,parseInt($('slam-il').value)||guess)),o=slamOdds(base,mods,il);
+    const tradeWith=r=>{const t2=r.tiers[Math.min(1,r.tiers.length-1)],rg=[...t2.text.matchAll(/\(\s*(-?[\d.]+)\s*-\s*(-?[\d.]+)\s*\)/g)];
+      const f={id:'explicit.stat_'+t2.hash,...(rg.length===1?{value:{min:Math.floor(Math.abs(+rg[0][1]))}}:{})};
+      const q={query:{status:{option:'online'},stats:[{type:'and',filters:[...stats,f]}],type:base.name},sort:{price:'asc'}};
+      return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`};
+    $('slam-out').innerHTML=`
+      <ul class="mods">${ORB.map((n,i)=>`<li><span>${esc(n)}<br><small style="color:var(--dim)">${PX[n]!=null?esc(exDiv(PX[n]))+' each · ':''}chance it adds a T1–T2 mod</small></span><b class="${o.topAny[i]>=.2?'t2':o.topAny[i]>=.08?'t3':'tl'}">${pct(o.topAny[i])}</b></li>`).join('')}</ul>
+      <h3 style="margin-top:12px">What it can add</h3>
+      <p class="note" style="margin:0 0 6px">Chance per orb: Exalted · Perfect (and Perfect landing T1–T2). Tap a mod to search trade for your item with that mod added at T2 or better.</p>
+      <ul class="mods">${o.rows.slice(0,12).map(r=>`<li><span><a href="${esc(tradeWith(r))}" target="_blank" rel="noopener" style="color:var(--magic)">${esc(lbl(r.tiers[0]))}</a><br><small style="color:var(--dim)">${r.side==='P'?'Prefix':'Suffix'} · best roll ${esc(r.tiers[0].text)}${r.tiers.findIndex(m=>m.lvl<=il)>0?' · T'+(r.tiers.findIndex(m=>m.lvl<=il)+1)+' is the best at this item level':''}${r.est?' · weight estimated':''}</small></span><b class="tl" style="white-space:nowrap">${pct(r.p[0].any)} · ${pct(r.p[2].any)} (${pct(r.p[2].top)})</b></li>`).join('')}</ul>
+      ${o.rows.length>12?`<p class="note">${o.rows.length-12} rarer mods not shown.</p>`:''}`;
+  };
+  el.innerHTML=`<h3>If you slam it</h3>
+    <p style="margin:0">The app can't price rares itself: no public feed has them and the trade site doesn't let apps read it. To see what a slam is worth, compare <b>Search trade</b> above (as is) with the trade link on the mod you'd hope to hit.</p>
+    <label for="slam-il">Item level (hold Alt on the item in game to see it)</label>
+    <input type="number" id="slam-il" inputmode="numeric" min="1" max="100" value="${guess}" style="max-width:120px">
+    <div id="slam-out"></div>`;
+  $('slam-il').oninput=draw;draw();
 }
 
 // ---------- UNCHARTED WATERS (ConquestCapped tier list, Dec 2026)

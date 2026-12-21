@@ -78,7 +78,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 46 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 47 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -294,7 +294,10 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
     <div id="g-box"></div>
     <div class="res" style="margin-top:10px"><div class="top" id="b-item"></div>
     <div class="body">
-      <label for="b-act" style="margin-top:0">Action</label>
+      <label for="b-find" style="margin-top:0">Find a currency, omen, essence or bone</label>
+      <input id="b-find" type="search" autocomplete="off" placeholder="e.g. abrasion, perfect exalted, jawbone">
+      <div class="sugg" id="b-findsugg"></div>
+      <label for="b-act">Action</label>
       <select id="b-act">
         <optgroup label="Rarity"><option value="trans">Orb of Transmutation</option><option value="aug">Orb of Augmentation</option><option value="regal">Regal Orb</option><option value="alch">Orb of Alchemy</option></optgroup>
         <optgroup label="Add / change"><option value="exalt" selected>Exalted Orb</option><option value="chaos">Chaos Orb</option><option value="annul">Orb of Annulment</option><option value="ess">Essence</option></optgroup>
@@ -309,7 +312,8 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
       <div class="row"><button class="btn alt" id="b-manual">Match my item</button></div>
       <div id="b-man" hidden>
         <label for="m-rar">Rarity</label><select id="m-rar"><option value="n">Normal</option><option value="m">Magic</option><option value="r">Rare</option></select>
-        <label for="m-mod">Add a mod</label><select id="m-mod"></select>
+        <label for="m-modfind">Add a mod</label><input id="m-modfind" type="search" autocomplete="off" placeholder="Type to filter, e.g. attack speed">
+        <select id="m-mod" style="margin-top:6px"></select>
         <label for="m-tier">Tier</label><select id="m-tier"></select>
         <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="m-frac" style="width:20px;height:20px">Fractured</label>
         <div class="row"><button class="btn alt" id="m-add">Add mod</button></div>

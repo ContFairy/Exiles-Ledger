@@ -117,7 +117,7 @@ const ACT = {
   annul: { name: 'Annulment', omens: ['sinAn', 'dexAn', 'grAn', 'light'], need: it => ((it.r === 'r' || it.r === 'm') && removable(it).length > 0) || 'Needs a magic or rare item with a removable mod', run(it, t, om) { const o = { side: sideOmen(om, 'sinAn', 'dexAn'), desOnly: om.light }; if (!remove(it, o)) return null; if (om.grAn) remove(it, o); return ['Orb of Annulment', ...used(om)] } },
   ess: { name: 'Essence', omens: ['sinCr', 'dexCr'], need: it => true, run(it, t, om, e) {
       if (!e) return null; if (it.mods.some(x => x.e)) return null;
-      if (e.perfect || e.corrupted) { if (it.r !== 'r') return null; const rs = sideOmen(om, 'sinCr', 'dexCr'); if (e.key && !open(it, side(e.key)) && rs && rs !== side(e.key)) return null; if (!remove(it, { side: rs })) return null }
+      if (e.perfect || e.corrupted) { if (it.r !== 'r') return null; let rs = sideOmen(om, 'sinCr', 'dexCr'); if (e.key && !open(it, side(e.key))) { if (rs && rs !== side(e.key)) return null; rs = side(e.key) } if (!remove(it, { side: rs })) return null }
       else { if (it.r !== 'm') return null; it.r = 'r' }
       if (!e.key) return null;
       if (it.mods.some(x => groupOf(x.k) === groupOf(e.key))) return null;
@@ -722,7 +722,7 @@ function renderBench() {
   const modLine = x => `<li class="${x.f ? 'fr' : ''}${x.d ? ' de' : ''}"><span>${esc(tiersOf(x.k).find(m => m.lvl === x.lvl)?.text || label(x.k))}${x.f ? ' <em>Fractured</em>' : ''}${x.d ? ' <em>Desecrated</em>' : ''}${x.e ? ' <em>Essence</em>' : ''}${x.b ? ' <em>Bloodforged</em>' : ''}</span><b class="${TGT[x.k] != null && x.lvl >= need(x.k) ? 't1' : 'tl'}">${side(x.k)} T${tierNo(x.k, x.lvl)}</b></li>`;
   $('b-item').innerHTML = `<div class="name" style="color:${it.r === 'r' ? 'var(--rare)' : it.r === 'm' ? 'var(--magic)' : 'var(--ink)'}">${esc(B.name)}</div>
     <div class="note" style="margin:0">${rar} · ilvl ${ILVL()} · ${cnt(it, 'P')}/${cap(it)} prefixes · ${cnt(it, 'S')}/${cap(it)} suffixes · spent ${esc(EL.exDiv(SPENT))}</div>
-    <ul class="mods">${it.mods.map(modLine).join('')}${it.hid ? `<li class="de"><span>Unrevealed desecrated ${it.hid.s === 'P' ? 'prefix' : 'suffix'}</span><button class="copy" id="b-reveal">Reveal</button></li>` : ''}${!it.mods.length && !it.hid ? '<li><span style="color:var(--dim)">No mods yet</span></li>' : ''}</ul>
+    <ul class="mods">${B.imp ? `<li style="opacity:.75"><span>${esc(B.imp)} <em>Implicit</em></span><b class="tl">base</b></li>` : ''}${it.mods.map(modLine).join('')}${it.hid ? `<li class="de"><span>Unrevealed desecrated ${it.hid.s === 'P' ? 'prefix' : 'suffix'}</span><button class="copy" id="b-reveal">Reveal</button></li>` : ''}${!it.mods.length && !it.hid ? '<li><span style="color:var(--dim)">No mods yet</span></li>' : ''}</ul>
     <div class="note" style="margin-top:6px">${Object.keys(TGT).length ? `Still missing: ${missing(it).map(k => esc(label(k))).join(', ') || 'nothing. You hit everything!'}` : 'Pick target mods above to see odds.'}</div>`;
   const a = $('b-act').value, A = ACT[a];
   $('b-tierrow').hidden = !(A.tiers || a === 'bone' || a === 'ess');
@@ -746,7 +746,9 @@ function renderBench() {
   const rv = $('b-reveal'); if (rv) rv.onclick = reveal;
 }
 function benchArgs() { const a = $('b-act').value, om = {}; document.querySelectorAll('#b-omens input:checked').forEach(x => om[x.value] = 1); if (a === 'forge') { om.marks = {}; document.querySelectorAll('#b-omens select').forEach(x => { if (x.value) om.marks[x.dataset.i] = x.value }) } const tv = $('b-tier').value; const e = a === 'ess' ? ESS.find(x => x.name === tv && x.key) : null; return { a, t: a === 'ess' ? 0 : +tv || 0, om, e } }
-function check(it, { a, e }) { const A = ACT[a]; if (it.corr) return 'Corrupted: this item can\'t be changed any more'; const n = A.need(it); if (n !== true) return n; if (a === 'ess' && e) { if (it.mods.some(x => x.e)) return 'This item already has an essence mod (one per item).'; if (!(e.perfect || e.corrupted) && it.r !== 'm') return 'This essence needs a magic item.'; if ((e.perfect || e.corrupted) && it.r !== 'r') return 'Perfect and corrupted essences need a rare item.' } if (a === 'bone' && $('b-tier').value === '0' && ILVL() > 64 && boneKind() !== 'cra') return 'Gnawed bones only work on item level 64 or lower.';
+function check(it, { a, e }) { const A = ACT[a]; if (it.corr) return 'Corrupted: this item can\'t be changed any more'; const n = A.need(it); if (n !== true) return n; if (a === 'ess' && e) { if (it.mods.some(x => x.e)) return 'This item already has an essence mod (one per item).'; if (!(e.perfect || e.corrupted) && it.r !== 'm') return 'This essence needs a magic item.'; if ((e.perfect || e.corrupted) && it.r !== 'r') return 'Perfect and corrupted essences need a rare item.';
+    if ((e.perfect || e.corrupted) && e.key && !open(it, side(e.key))) { const o = benchArgs().om || {}, other = side(e.key) === 'P' ? o.dexCr : o.sinCr; if (other) return `The ${side(e.key) === 'P' ? 'prefixes' : 'suffixes'} are full, so this essence has to remove one of them. Untick ${side(e.key) === 'P' ? 'Dextral' : 'Sinistral'} Crystallisation (or use ${side(e.key) === 'P' ? 'Sinistral' : 'Dextral'}).` }
+    if (!(e.perfect || e.corrupted) && e.key && !open(it, side(e.key))) return `No ${side(e.key) === 'P' ? 'prefix' : 'suffix'} room for this essence's mod.` } if (a === 'bone' && $('b-tier').value === '0' && ILVL() > 64 && boneKind() !== 'cra') return 'Gnawed bones only work on item level 64 or lower.';
   if (a === 'forge') { const m = Object.values(benchArgs().om.marks || {}); if (!m.length) return 'Choose at least one mod to mark.'; if (m.filter(x => x === 'blood').length > 1) return 'Only one Bloodvial per item.'; if (m.includes('forge') && $('b-tier').value === '0' && ILVL() > 64 && forgeKind() !== 'jewel') return 'The basic Forgemark only works on item level 64 or lower.' }
   return true }
 function odds() {
@@ -769,6 +771,25 @@ function odds() {
 }
 $('b-act').onchange = () => { $('b-omens').innerHTML = ''; renderBench() };
 $('b-tier').onchange = odds; $('b-omens').onchange = odds;
+// search box: type part of any currency, omen-free version, essence (or the mod it adds) or bone, then tap it
+function benchIndex() {
+  const out = [];
+  for (const a of ['trans', 'aug', 'regal', 'exalt', 'chaos']) NAMES[a].forEach((n, i) => out.push({ n, a, v: String(i) }));
+  out.push({ n: 'Orb of Alchemy', a: 'alch' }, { n: 'Orb of Annulment', a: 'annul' }, { n: 'Fracturing Orb', a: 'frac' }, { n: 'Reforging Bench: Forgemarks, Bloodvial', a: 'forge' });
+  for (const e of ESS.filter(e => e.key)) out.push({ n: e.name, a: 'ess', v: e.name, sub: label(e.key) });
+  (boneKind() === 'cra' ? ['Preserved Cranium'] : ['Gnawed', 'Preserved', 'Ancient'].map(x => x + ' ' + BONE[boneKind()])).forEach((n, i) => out.push({ n, a: 'bone', v: boneKind() === 'cra' ? '1' : String(i) }));
+  return out;
+}
+$('b-find').oninput = () => {
+  const q = $('b-find').value.toLowerCase().trim().split(/\s+/).filter(Boolean), box = $('b-findsugg');
+  if (!q.length || !B) { box.innerHTML = ''; return }
+  const hits = benchIndex().filter(x => { const t = (x.n + ' ' + (x.sub || '')).toLowerCase(); return q.every(w => t.includes(w)) }).slice(0, 8);
+  box.innerHTML = hits.length ? hits.map((x, i) => `<button type="button" data-i="${i}"><span>${esc(x.n)}${x.sub ? `<br><small>${esc(x.sub)}</small>` : ''}</span><b>${px(x.n) != null ? esc(EL.exDiv(px(x.n))) : ''}</b></button>`).join('') : '<p class="note" style="margin:6px 0">Nothing matches.</p>';
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { const x = hits[+b.dataset.i]; $('b-act').value = x.a; $('b-omens').innerHTML = ''; renderBench(); if (x.v != null) { $('b-tier').value = x.v; odds() } $('b-find').value = ''; box.innerHTML = ''; $('b-act').scrollIntoView({ behavior: 'smooth', block: 'center' }) });
+};
+$('m-modfind').oninput = () => { const q = $('m-modfind').value.toLowerCase().trim().split(/\s+/).filter(Boolean), sel = $('m-mod'); if (!sel.dataset.all) return;
+  const all = JSON.parse(sel.dataset.all), keep = all.filter(([, t]) => q.every(w => t.toLowerCase().includes(w)));
+  sel.innerHTML = (keep.length ? keep : all).map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(''); sel.onchange?.() };
 $('b-roll').onclick = () => { const args = benchArgs(); if (check(ITEM, args) !== true) return; const it = clone(ITEM); const sp = ACT[args.a].run(it, args.t, args.om, args.e); if (!sp) return flash('That didn\'t do anything here. Check the item and omens.'); HIST.push([clone(ITEM), SPENT]); ITEM = it; SPENT += sp.reduce((s, x) => s + cost(x), 0); document.querySelectorAll('#b-omens input').forEach(x => x.checked = false); renderBench() };
 $('b-undo').onclick = () => { const h = HIST.pop(); if (h) { ITEM = h[0]; SPENT = h[1]; renderBench() } };
 $('b-reset').onclick = resetBench;
@@ -782,14 +803,15 @@ function showReveal(opts, canEcho) {
 $('b-manual').onclick = () => { const box = $('b-man'); box.hidden = !box.hidden; if (!box.hidden) fillManual() };
 function fillManual() {
   const il = ILVL(), all = [...Object.keys(NG), ...Object.keys(DG), ...Object.keys(BG)].filter(k => tiersOf(k).some(m => m.lvl <= il));
-  $('m-mod').innerHTML = all.sort((a, b) => label(a).localeCompare(label(b))).map(k => `<option value="${esc(k)}">${k[0] === 'D' ? '[Desecrated] ' : k[0] === 'B' ? '[Bloodforged] ' : ''}${side(k)}: ${esc(label(k))}</option>`).join('');
+  const mm = all.sort((a, b) => label(a).localeCompare(label(b))).map(k => [k, `${k[0] === 'D' ? '[Desecrated] ' : k[0] === 'B' ? '[Bloodforged] ' : ''}${side(k)}: ${label(k)}`]);
+  $('m-mod').dataset.all = JSON.stringify(mm); $('m-mod').innerHTML = mm.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(''); if ($('m-modfind')) $('m-modfind').value = '';
   fillManTier();
   $('m-rem').innerHTML = ITEM.mods.map((x, i) => `<option value="${i}">${esc(label(x.k))} T${tierNo(x.k, x.lvl)}</option>`).join('') || '<option value="">Nothing to remove</option>';
 }
 function fillManTier() { const k = $('m-mod').value; $('m-tier').innerHTML = tiersOf(k).map((m, i) => `<option value="${m.lvl}" ${m.lvl > ILVL() ? 'disabled' : ''}>T${i + 1} ${esc(m.text)}</option>`).join('') }
 $('m-mod').onchange = fillManTier;
 $('m-rar').onchange = () => { HIST.push([clone(ITEM), SPENT]); ITEM.r = $('m-rar').value; renderBench() };
-$('m-add').onclick = () => { const k = $('m-mod').value; if (ITEM.mods.some(x => groupOf(x.k) === groupOf(k))) return flash('That mod group is already on the item.'); HIST.push([clone(ITEM), SPENT]); if (ITEM.r === 'n') ITEM.r = 'm'; ITEM.mods.push({ k, lvl: +$('m-tier').value, ...(k[0] === 'D' ? { d: 1 } : {}), ...(k[0] === 'B' ? { b: 1, f: 1 } : {}), ...($('m-frac').checked ? { f: 1 } : {}) }); $('m-frac').checked = false; renderBench(); fillManual() };
+$('m-add').onclick = () => { const k = $('m-mod').value; if (ITEM.mods.some(x => groupOf(x.k) === groupOf(k))) return flash('That mod group is already on the item.'); if (cnt(ITEM, side(k)) >= (ITEM.r === 'r' ? 3 : 1) && ITEM.r !== 'n') return flash(`No ${side(k) === 'P' ? 'prefix' : 'suffix'} room: remove one first${ITEM.r === 'm' ? ', or set the rarity to Rare' : ''}.`); HIST.push([clone(ITEM), SPENT]); if (ITEM.r === 'n') ITEM.r = 'm'; ITEM.mods.push({ k, lvl: +$('m-tier').value, ...(k[0] === 'D' ? { d: 1 } : {}), ...(k[0] === 'B' ? { b: 1, f: 1 } : {}), ...($('m-frac').checked ? { f: 1 } : {}) }); $('m-frac').checked = false; renderBench(); fillManual() };
 $('m-del').onclick = () => { const i = $('m-rem').value; if (i === '') return; HIST.push([clone(ITEM), SPENT]); ITEM.mods.splice(+i, 1); renderBench(); fillManual() };
 
 EL.gameP.then(init);

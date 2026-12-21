@@ -333,7 +333,7 @@ function smartPlan(cfg) {
         const om = { [s === 'P' ? 'sinNe' : 'dexNe']: 1 }; if (cfg.echo) om.echo = 1; if (f) om[FACOMEN[f]] = 1; return { a: 'bone', t: bt, om } } }
     }
     // 3. finisher
-    if (cfg.fin === 'pess' && pe && !st.pe && !hasT(it, pe.key) && !it.mods.some(x => groupOf(x.k) === groupOf(pe.key)) && !it.mods.some(x => x.e)) { st.pe = 1; return { a: 'ess', e: pe, om: { [crOmen(it, pe)]: 1 } } }
+    if (cfg.fin === 'pess' && pe && !st.pe && !hasT(it, pe.key) && hitsN(it) + 1 >= NEEDN() && !it.mods.some(x => groupOf(x.k) === groupOf(pe.key)) && !it.mods.some(x => x.e)) { st.pe = 1; return { a: 'ess', e: pe, om: { [crOmen(it, pe)]: 1 } } }
     if (cfg.fin === 'forge' && !st.forged && !it.mods.some(x => x.f)) { st.forged = 1;
       const need = new Set(missing(it).filter(k => k[0] === 'N').map(side)); const marks = {}; let bl = !bT.length || hasT(it, bT[0]);
       it.mods.forEach((x, i) => { if (x.d || !useless(it, x)) return; if (!bl && side(x.k) === 'S') { marks[i] = 'blood'; bl = true } else if (need.has(side(x.k))) marks[i] = 'forge' });

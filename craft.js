@@ -292,6 +292,8 @@ function routes() {
 const hitsN = it => Object.keys(TGT).filter(k => hasT(it, k)).length;
 const NEEDN = () => { const n = Object.keys(TGT).length, v = document.getElementById('c-need')?.value; return v === '1' ? Math.max(1, n - 1) : n };
 const done = it => hitsN(it) >= NEEDN();
+const FROMBENCH = () => !!document.getElementById('c-frombench')?.checked;
+const START = () => FROMBENCH() && typeof ITEM !== 'undefined' && ITEM ? clone(ITEM) : newItem();
 function smartPlan(cfg) {
   const T = Object.keys(TGT), bT = T.filter(k => k[0] === 'B'), t = cfg.t, e = cfg.e, pe = cfg.pe;
   const bt = cfg.des === 2 ? 2 : ILVL() <= 64 ? 0 : 1;
@@ -300,7 +302,7 @@ function smartPlan(cfg) {
   const useless = (it, x) => !(TGT[x.k] != null && hasT(it, x.k)) && !x.f;
   const next = (it, st) => {
     if (done(it) || it.corr) return null;
-    if (it.r === 'n') return { a: 'trans', t: e ? 0 : t };
+    if (it.r === 'n') { if (cfg.start === 'alch' && !e) { const s = sideOf(it, true) || 'P'; return { a: 'alch', om: { [s === 'P' ? 'sinAl' : 'dexAl']: 1 } } } return { a: 'trans', t: e ? 0 : t } }
     if (it.r === 'm') {
       if (e && !st.noEss && !it.mods.some(x => x.e)) {
         if (it.mods.some(x => groupOf(x.k) === groupOf(e.key))) st.noEss = 1;
@@ -314,7 +316,11 @@ function smartPlan(cfg) {
     const hasDes = it.mods.some(x => x.d) || !!it.hid, tries = st.des || 0, maxTries = cfg.des ? 1 + (cfg.retry || 0) : 0;
     const reserve = cfg.des && !hasDes && tries < maxTries ? 1 : 0;
     // 1. fill open slots toward the sides that still need a mod
-    if (!st.filled) { if (it.mods.length + (it.hid ? 1 : 0) < 6 - reserve) { const s = sideOf(it, true); if (s && missing(it).some(k => k[0] === 'N' && side(k) === s)) return { a: 'exalt', t, om: { [s === 'P' ? 'sinEx' : 'dexEx']: 1 } } } st.filled = 1 }
+    if (!st.filled) { if (it.mods.length + (it.hid ? 1 : 0) < 6 - reserve) { const s = sideOf(it, true); const ms = missing(it).filter(k => k[0] === 'N' && side(k) === s);
+        if (s && ms.length) { const om = { [s === 'P' ? 'sinEx' : 'dexEx']: 1 };
+          if (cfg.hom) { const tg = tagsOn(it); if (tg.size && ms.some(k => tiersOf(k).some(m => (m.tags || []).some(x => tg.has(x))))) om.homEx = 1 }
+          if (cfg.gr && ms.length >= 2 && 3 - cnt(it, s) >= 2 && it.mods.length + (it.hid ? 1 : 0) + 2 <= 6 - reserve) om.grEx = 1;
+          return { a: 'exalt', t, om } } } st.filled = 1 }
     // 2. desecration fishing (with Omen of Light retries)
     if (cfg.des && tries < maxTries) {
       const d = it.mods.find(x => x.d);
@@ -328,6 +334,11 @@ function smartPlan(cfg) {
       const need = new Set(missing(it).filter(k => k[0] === 'N').map(side)); const marks = {}; let bl = !bT.length || hasT(it, bT[0]);
       it.mods.forEach((x, i) => { if (x.d || !useless(it, x)) return; if (!bl && side(x.k) === 'S') { marks[i] = 'blood'; bl = true } else if (need.has(side(x.k))) marks[i] = 'forge' });
       if (Object.keys(marks).length) return { a: 'forge', t: 2, om: { marks } } }
+    if (cfg.fin === 'chaos' || cfg.fin === 'repair') {
+      const m = missing(it).filter(k => k[0] === 'N')[0]; if (m) { const s = side(m), junk = it.mods.some(x => side(x.k) === s && !x.f && !x.d && useless(it, x));
+        if (open(it, s) && (st.fx || 0) < (cfg.n || 3) + 1) return { a: 'exalt', t: 2, om: { [s === 'P' ? 'sinEx' : 'dexEx']: 1 } };
+        if (junk && (st.fx || 0) < (cfg.n || 3)) { st.fx = (st.fx || 0) + 1; return cfg.fin === 'chaos' ? { a: 'chaos', t: 2, om: { [s === 'P' ? 'sinEr' : 'dexEr']: 1 } } : { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } } } }
+    }
     if (cfg.fin === 'frac') {
       if (!st.fr) { st.fr = 1; if (ACT.frac.need(it) === true && it.mods.some(x => !x.d && TGT[x.k] != null && hasT(it, x.k))) return { a: 'frac' } }
       if ((st.rep || 0) < 2) { const m = missing(it).filter(k => k[0] === 'N')[0]; if (m) { const s = side(m);
@@ -340,14 +351,16 @@ function smartPlan(cfg) {
   const tn = ['', 'Greater ', 'Perfect '][t], BN = boneName(bt), FK = FORGE[forgeKind()];
   const steps = () => [
     `${NAMES.trans[e ? 0 : t]} on the base`,
-    e ? `${e.name} (${EL.exDiv(px(e.name))}) to make it rare with ${label(e.key)} guaranteed. If the transmute landed on the essence's side and missed, ${(px('Orb of Annulment') || 0) > 3 ? 'start over on a new white base (cheaper than an Annulment)' : 'annul it first'}.` : `${NAMES.aug[t]}, then ${NAMES.regal[t]} with ${OMEN.sinCor}/${OMEN.dexCor} toward the side you still need`,
-    `${NAMES.exalt[t]} with ${OMEN.sinEx} or ${OMEN.dexEx}, always toward the side where a mod is still missing${cfg.des ? '. Leave one slot open for desecration' : ''}`,
+    cfg.start === 'alch' && !e ? `Orb of Alchemy with ${OMEN.sinAl}/${OMEN.dexAl} (3 mods on the side you need most, 1 on the other)` : e ? `${e.name} (${EL.exDiv(px(e.name))}) to make it rare with ${label(e.key)} guaranteed. If the transmute landed on the essence's side and missed, ${(px('Orb of Annulment') || 0) > 3 ? 'start over on a new white base (cheaper than an Annulment)' : 'annul it first'}.` : `${NAMES.aug[t]}, then ${NAMES.regal[t]} with ${OMEN.sinCor}/${OMEN.dexCor} toward the side you still need`,
+    `${NAMES.exalt[t]} with ${OMEN.sinEx} or ${OMEN.dexEx}, always toward the side where a mod is still missing${cfg.hom ? `, plus ${OMEN.homEx} when a missing mod shares a type with one you have` : ''}${cfg.gr ? `, plus ${OMEN.grEx} when that side needs 2` : ''}${cfg.des ? '. Leave one slot open for desecration' : ''}`,
     ...(cfg.des ? [`${BN} with ${OMEN.sinNe}/${OMEN.dexNe} on the side you still need${cfg.echo ? ` and ${OMEN.echo}` : ''}. Reveal at the Well of Souls and take your mod if offered${cfg.retry ? `. Missed? ${OMEN.light} + Orb of Annulment removes only that mod: try again, up to ${cfg.retry} more time${cfg.retry > 1 ? 's' : ''}` : ''}`] : []),
     ...(cfg.fin === 'forge' ? [`Reforging Bench: ${FK.mark[2]} on every junk mod on the side you still need. Each becomes a random fractured mod (minimum level 50)`] : []),
+    ...(cfg.fin === 'chaos' ? [`Up to ${cfg.n} ${NAMES.chaos[2]} with ${OMEN.sinEr}/${OMEN.dexEr}: each swaps a mod on the side that's still missing one (it can hit a good mod too)`] : []),
+    ...(cfg.fin === 'repair' ? [`Up to ${cfg.n} times: ${OMEN.sinAn}/${OMEN.dexAn} + Orb of Annulment on that side, then ${NAMES.exalt[2]} with the side omen`] : []),
     ...(cfg.fin === 'frac' ? [`Fracturing Orb once a target has landed (it locks a random mod), then up to twice: ${OMEN.sinAn}/${OMEN.dexAn} + Orb of Annulment on junk, ${NAMES.exalt[2]} with the side omen`] : []),
     ...(cfg.fin === 'pess' && pe ? [`${pe.name} with ${side(pe.key) === 'P' ? OMEN.sinCr : OMEN.dexCr} if ${label(pe.key)} still hasn't landed`] : []),
     'Stop the moment the guide says done or call it'];
-  const parts = [tn.trim() || 'Basic', e ? e.name.replace(/^(Lesser|Greater|Perfect|Corrupted) /, '') : null, cfg.des ? (cfg.des === 2 ? 'Ancient' : 'Desecrate') + (cfg.echo ? '+Echo' : '') + (cfg.retry ? ` ×${1 + cfg.retry}` : '') : null, { forge: 'Forgemarks', frac: 'Fracture', pess: 'Perfect ess.' }[cfg.fin] || null].filter(Boolean);
+  const parts = [(tn.trim() || 'Basic') + (cfg.start === 'alch' && !e ? ' + Alchemy' : '') + (cfg.hom ? ' + Homog.' : '') + (cfg.gr ? ' + Greater Exalt.' : ''), e ? e.name.replace(/^(Lesser|Greater|Perfect|Corrupted) /, '') : null, cfg.des ? (cfg.des === 2 ? 'Ancient' : 'Desecrate') + (cfg.echo ? '+Echo' : '') + (cfg.retry ? ` ×${1 + cfg.retry}` : '') : null, { forge: 'Forgemarks', frac: 'Fracture', pess: 'Perfect ess.', chaos: `Chaos ×${cfg.n}`, repair: `Annul+Exalt ×${cfg.n}` }[cfg.fin] || null].filter(Boolean);
   return { smart: 1, cfg, repairs: !!(cfg.des || cfg.fin !== 'none'), name: parts.join(' → '), short: parts.join('+'), desc: e ? `Guarantees ${label(e.key)}, then adapts each step` : 'Adapts each step to the item', next, run, steps };
 }
 function plans() {
@@ -355,17 +368,19 @@ function plans() {
   const essT = nT.map(k => ESS.filter(e => e.key && groupOf(e.key) === groupOf(k) && e.key[1] === k[1] && e.mlvl >= need(k) && e.mlvl <= ILVL() && !e.perfect && !e.corrupted).sort((a, b) => a.lvl - b.lvl)[0]).filter(Boolean).slice(0, 2);
   const perT = nT.map(k => ESS.filter(e => e.key && (e.perfect || e.corrupted) && groupOf(e.key) === groupOf(k) && e.key[1] === k[1] && e.mlvl >= need(k) && e.mlvl <= ILVL())[0]).filter(Boolean);
   const out = [];
-  for (const t of [1, 2]) for (const e of [null, ...essT]) for (const d of [{}, { des: 1 }, { des: 1, echo: 1, retry: 2 }, { des: 2, echo: 1 }, { des: 2, echo: 1, retry: 2 }])
-    for (const fin of ['none', 'forge', 'frac', ...(perT.length ? ['pess'] : [])]) {
-      const pe = fin === 'pess' ? perT.find(x => !e || groupOf(x.key) !== groupOf(e.key)) : null; if (fin === 'pess' && !pe) continue;
-      out.push(smartPlan({ t, e, pe, fin, ...d }));
+  const fins = [{ fin: 'none' }, { fin: 'forge' }, { fin: 'frac' }, { fin: 'chaos', n: 5 }, { fin: 'chaos', n: 12 }, { fin: 'repair', n: 3 }, ...(perT.length ? [{ fin: 'pess' }] : [])];
+  const starts = FROMBENCH() ? [{}] : [{}, { start: 'alch' }];
+  for (const t of [1, 2]) for (const e of FROMBENCH() ? [null] : [null, ...essT]) for (const st of e ? [{}] : starts) for (const d of [{}, { des: 1 }, { des: 1, echo: 1, retry: 2 }, { des: 2, echo: 1 }, { des: 2, echo: 1, retry: 2 }])
+    for (const f of fins) {
+      const pe = f.fin === 'pess' ? perT.find(x => !e || groupOf(x.key) !== groupOf(e.key)) : null; if (f.fin === 'pess' && !pe) continue;
+      out.push(smartPlan({ t, e, pe, ...st, ...f, ...d }));
     }
   return out;
 }
 function simulate(rt, N) {
   let ok = 0, spend = 0; const per = Object.fromEntries(Object.keys(TGT).map(k => [k, 0]));
   for (let n = 0; n < N; n++) {
-    const it = newItem(), sp = [];
+    const it = START(), sp = [];
     rt.run(it, sp);
     spend += sp.reduce((s, x) => s + cost(x), 0);
     for (const k in TGT) if (hasT(it, k)) per[k]++;
@@ -495,16 +510,19 @@ $('go-craft').onclick = async () => {
   const el = $('r-craft'), wait = () => new Promise(r => setTimeout(r, 0));
   // 1. try every combination of tools quickly, then re-run the most promising ones with many more crafts
   const P = plans(), first = [];
-  for (let i = 0; i < P.length; i++) { if (i % 6 === 0) { el.innerHTML = `<div class="prog" role="status">Trying ${P.length} ways to craft it… ${Math.round(i / P.length * 100)}%</div>`; await wait() } first.push({ rt: P[i], ...simulate(P[i], 200) }) }
+  for (let i = 0; i < P.length; i++) { if (i % 10 === 0) { el.innerHTML = `<div class="prog" role="status">Trying ${P.length} ways to craft it… ${Math.round(i / P.length * 100)}%</div>`; await wait() } first.push({ rt: P[i], ...simulate(P[i], 120) }) }
   const xp = r => r.p > 0 ? r.cost / r.p : Infinity;
-  const cand = [...new Set([...first.slice().sort((a, b) => b.p - a.p).slice(0, 5), ...first.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, 5)])];
+  const top = [...new Set([...first.slice().sort((a, b) => b.p - a.p).slice(0, 6), ...first.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, 6)])], mid = [];
+  for (let i = 0; i < top.length; i++) { el.innerHTML = `<div class="prog" role="status">Fine-tuning the best ones with extra omens… ${i + 1}/${top.length}</div>`; await wait();
+    for (const v of [{}, { hom: 1 }, { gr: 1 }, { hom: 1, gr: 1 }]) { const rt = Object.keys(v).length ? smartPlan({ ...top[i].rt.cfg, ...v }) : top[i].rt; mid.push({ rt, ...simulate(rt, 400) }) } }
+  const cand = [...new Set([...mid.slice().sort((a, b) => b.p - a.p).slice(0, 5), ...mid.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, 5)])];
   const fin = [];
   for (let i = 0; i < cand.length; i++) { el.innerHTML = `<div class="prog" role="status">Checking the best ${cand.length} closely… ${i + 1}/${cand.length}</div>`; await wait(); fin.push({ rt: cand[i].rt, ...simulate(cand[i].rt, 2000) }) }
   const bOdds = fin.slice().sort((a, b) => b.p - a.p)[0], bVal = fin.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b))[0];
   const FEAT = [...(bOdds && bOdds.p > 0 ? [{ ...bOdds, tag: 'Best odds' }] : []), ...(bVal && bVal.rt !== bOdds?.rt ? [{ ...bVal, tag: 'Best value' }] : [])];
   el.innerHTML = '<div class="prog" role="status">Comparing single-tool routes…</div>'; await wait();
   {
-    let R = routes().map(rt => ({ rt, ...simulate(rt, rt.ess ? 6000 : 10000) }));
+    let R = FROMBENCH() ? [] : routes().map(rt => ({ rt, ...simulate(rt, 2500) }));
     const hidden = R.filter(r => r.p === 0).length; if (hidden < R.length) R = R.filter(r => r.p > 0);
     const er = R.filter(r => r.rt.ess); if (er.length > 1) { const keep = er.sort((a, b) => (b.p / (b.cost || 1)) - (a.p / (a.cost || 1)))[0]; R = R.filter(r => !r.rt.ess || r === keep) }
     const exp = r => r.p > 0 ? r.cost / r.p : Infinity, hasPx = Object.keys(EL.PX).length > 0;
@@ -513,7 +531,7 @@ $('go-craft').onclick = async () => {
     el.innerHTML = `<div class="res"><div class="top">
       <div class="name" style="color:var(--rare)">${esc(B.name)} · ilvl ${ILVL()}</div>
       <h3 style="margin-top:8px;font-size:20px">${FEAT.length ? `Best odds: ${pc(FEAT[0].p)} per try${FEAT[1] && hasPx ? ` · Best value: about ${esc(EL.exDiv(exp(FEAT[1])))} per finished item` : ''}` : best ? `Cheapest on average: ${esc(best.rt.name)}${hasPx ? `, about ${esc(EL.exDiv(exp(best)))} per finished item` : ''}` : 'Almost no chance to hit all of these'}</h3>
-      <p class="note" style="margin:4px 0 0">Tried ${P.length} combinations of essences, Exalts with side omens, desecration with retries, Forgemarks, fracturing and Perfect Essences.${NEEDN() < Object.keys(TGT).length ? ` Counting it as done when ${NEEDN()} of ${Object.keys(TGT).length} mods land.` : ''}</p>
+      <p class="note" style="margin:4px 0 0">Tried ${P.length} combinations of essences, Alchemy, Exalts with side, Homogenising and Greater omens, desecration with retries, Forgemarks, fracturing, Chaos and Annulment repairs, and Perfect Essences${FROMBENCH() ? ', starting from the item on the bench' : ''}.${NEEDN() < Object.keys(TGT).length ? ` Counting it as done when ${NEEDN()} of ${Object.keys(TGT).length} mods land.` : ''}</p>
       ${best ? '' : (() => { const hard = T.map(k => [k, Math.max(...R.map(r => r.per[k]))]).sort((a, b) => a[1] - b[1]).slice(0, 2);
         return `<p class="note" style="color:var(--ink)">The bottleneck: ${hard.map(([k, p]) => `${esc(label(k))} T${TGT[k] + 1}+ lands at most ${pc(p)} of the time`).join(', and ')}. Needing all of them at once multiplies those odds. Drop a mod or lower a tier, buy a base that already has the hardest one (ideally fractured), or work it step by step on the bench below.</p>` })()}
     </div><div class="body">
@@ -561,12 +579,14 @@ function deadEnd(rt, it) { if (rt.repairs) return ''; const miss = missing(it).f
   return '' }
 function stepName(d) {
   const om = Object.keys(d.om || {}).filter(k => k !== 'marks' && k !== 'echoes' && d.om[k]).map(k => OMEN[k]).concat(d.om?.echoes ? [`${d.om.echoes} ${OMEN.echo} (one per reveal)`] : []);
-  const main = d.a === 'scrap' ? 'a new white base' : d.a === 'putre' ? boneName(d.t) : d.a === 'ess' ? d.e.name : d.a === 'annul' ? 'Orb of Annulment' : d.a === 'frac' ? 'Fracturing Orb' : d.a === 'bone' ? boneName(d.t) : d.a === 'forge' ? 'Reforging Bench' : NAMES[d.a][d.t || 0];
+  const main = d.a === 'alch' ? 'Orb of Alchemy' : d.a === 'scrap' ? 'a new white base' : d.a === 'putre' ? boneName(d.t) : d.a === 'ess' ? d.e.name : d.a === 'annul' ? 'Orb of Annulment' : d.a === 'frac' ? 'Fracturing Orb' : d.a === 'bone' ? boneName(d.t) : d.a === 'forge' ? 'Reforging Bench' : NAMES[d.a][d.t || 0];
   return { main, om, all: [main, ...om] } }
 function lookFor(d, it) {
   const miss = missing(it), want = s => miss.filter(k => k[0] === 'N' && (!s || side(k) === s));
   const s = d.om?.sinEx || d.om?.sinCor ? 'P' : d.om?.dexEx || d.om?.dexCor ? 'S' : null;
   if (d.a === 'ess') return `It adds ${label(d.e.key)}${d.e.perfect || d.e.corrupted ? ` and removes a random ${side(d.e.key) === 'P' ? 'prefix' : 'suffix'}` : ''}.`;
+  if (d.a === 'alch') return `It makes the item rare with 4 mods: 3 ${d.om?.sinAl ? 'prefixes' : 'suffixes'} and 1 ${d.om?.sinAl ? 'suffix' : 'prefix'}. Hoping for: ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}. Then copy the result with “Match my item”.`;
+  if (d.a === 'chaos') return `It removes a random ${d.om?.sinEr ? 'prefix' : d.om?.dexEr ? 'suffix' : 'mod'} (it can take a good one) and adds a random mod, level 50+. Hoping for: ${missing(it).filter(k => k[0] === 'N').map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}. Copy the result with “Match my item”.`;
   if (d.a === 'scrap') return `The transmute took the essence's side without a target. A new white base (about 1 ex) is cheaper than an Orb of Annulment (${EL.exDiv(px('Orb of Annulment'))}). Practise or “I did it” resets the bench to a white base.`;
   if (d.a === 'annul' && d.om?.light) return 'It removes only the desecrated mod, so you can desecrate again.';
   if (d.a === 'annul') return `It removes a random ${d.om?.sinAn ? 'prefix' : d.om?.dexAn ? 'suffix' : 'mod'} that isn't fractured. You want it to take a mod you don't need.`;
@@ -577,10 +597,10 @@ function lookFor(d, it) {
   if (d.a === 'putre') return `Every mod becomes hidden and the item is corrupted. At the Well of Souls reveal all 6: take ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ') || 'your targets'} when offered, otherwise anything that doesn't take a target's slot. Then copy the result with “Match my item” below.`;
   const w = want(s); return w.length ? `Hoping for: ${w.map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}.` : 'Filling a slot. None of your targets fit on this side.' }
 function dTlabel() { const k = Object.keys(TGT).find(k => k[0] === 'D'); return k ? label(k) : 'your desecrated mod' }
-function stepOdds(d, it) { if (GUIDE?.rt?.putre && d.a !== 'putre') return null; if (!['trans', 'aug', 'regal', 'exalt', 'ess', 'frac'].includes(d.a)) return null; const N = 1500, before = new Set(Object.keys(TGT).filter(k => hasT(it, k))); let g = 0;
+function stepOdds(d, it) { if (GUIDE?.rt?.putre && d.a !== 'putre') return null; if (!['trans', 'aug', 'regal', 'exalt', 'ess', 'frac', 'chaos', 'alch'].includes(d.a)) return null; const N = 1500, before = new Set(Object.keys(TGT).filter(k => hasT(it, k))); let g = 0;
   for (let i = 0; i < N; i++) { const x = clone(it); if (!ACT[d.a].run(x, d.t || 0, d.om || {}, d.e)) continue; if (Object.keys(TGT).some(k => hasT(x, k) && !before.has(k))) g++ }
   return g / N }
-function startGuide(r) { GUIDE = { rt: r.rt, p: r.p, cost: r.cost, st: {}, log: [], stack: [], tries: 1 }; resetBench(); renderGuide(); $('g-box').scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+function startGuide(r) { const fb = FROMBENCH() ? clone(ITEM) : null; GUIDE = { rt: r.rt, p: r.p, cost: r.cost, st: {}, log: [], stack: [], tries: 1, start: fb }; resetBench(); if (fb) { ITEM = clone(fb); renderBench() } renderGuide(); $('g-box').scrollIntoView({ behavior: 'smooth', block: 'start' }) }
 function guideCommit(newItem, d, s2, note) {
   GUIDE.stack.push({ item: clone(ITEM), spent: SPENT, st: { ...GUIDE.st }, log: GUIDE.log.length });
   const sp = ACT[d.a].run(clone(ITEM), d.t || 0, d.om || {}, d.e) || stepName(d).all; SPENT += sp.reduce((a, y) => a + cost(y), 0);
@@ -624,7 +644,7 @@ function renderGuide() {
 function bindGuide(d, s2) {
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
   on('g-stop', () => { GUIDE = null; renderGuide() });
-  on('g-restart', () => { GUIDE.tries++; GUIDE.st = {}; GUIDE.log = []; GUIDE.stack = []; resetBench(); renderGuide() });
+  on('g-restart', () => { GUIDE.tries++; GUIDE.st = {}; GUIDE.log = []; GUIDE.stack = []; resetBench(); if (GUIDE.start) { ITEM = clone(GUIDE.start); renderBench() } renderGuide() });
   on('g-undo', () => { const h = GUIDE.stack.pop(); if (!h) return; ITEM = h.item; SPENT = h.spent; GUIDE.st = h.st; GUIDE.log.length = h.log; renderBench(); renderGuide() });
   if (!d) return;
   on('g-sim', () => { const x = clone(ITEM), sp = ACT[d.a].run(x, d.t || 0, d.om || {}, d.e); if (!sp) return flash('That step can\'t be done on this item.'); if (d.a === 'bone') autoReveal(x);

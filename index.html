@@ -19,8 +19,8 @@
 .cs-btn{width:100%;min-height:48px;padding:10px 40px 10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;text-align:left;position:relative;color:var(--ink)}
 .cs-btn::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:translateY(-70%) rotate(45deg)}
 .cs-btn:disabled{opacity:.55}
-.cs-wrap{position:fixed;inset:0;z-index:60;background:#000a;display:flex;align-items:flex-end}
-.cs-sheet{width:100%;max-height:78vh;display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--gold);border-radius:16px 16px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.cs-wrap{position:fixed;left:0;right:0;top:0;height:100%;z-index:60;background:#000a;display:flex;align-items:flex-start}
+.cs-sheet{width:100%;max-height:85%;display:flex;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--gold);border-radius:0 0 16px 16px;padding:calc(10px + env(safe-area-inset-top)) 14px 12px}
 .cs-sheet h4{margin:0 0 8px;font-family:Cinzel,serif;color:var(--gold);font-size:17px;display:flex;justify-content:space-between;align-items:center}
 .cs-list{overflow-y:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
 .cs-list button{display:block;width:100%;text-align:left;min-height:46px;padding:10px 12px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink)}
@@ -89,7 +89,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 49 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 50 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -1368,7 +1368,11 @@ window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX},get LG(){return LG}
         list.innerHTML=html||'<p class="note" style="padding:8px 12px">Nothing matches.</p>'};
       const close=()=>wrap.remove();
       wrap.onclick=e=>{if(e.target===wrap||e.target.dataset.x!=null)close();const b=e.target.closest('.cs-list button');if(b){const o=items[+b.dataset.i].o;sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));close()}};
-      inp.oninput=draw;draw();list.querySelector('.on')?.scrollIntoView({block:'center'});setTimeout(()=>inp.focus(),50);
+      inp.oninput=draw;draw();inp.focus({preventScroll:true});
+      const vv=window.visualViewport,fit=()=>{if(!vv)return;wrap.style.top=vv.offsetTop+'px';wrap.style.height=vv.height+'px'};
+      fit();vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);
+      const done=wrap.remove.bind(wrap);wrap.remove=()=>{vv?.removeEventListener('resize',fit);vv?.removeEventListener('scroll',fit);done()};
+      list.querySelector('.on')?.scrollIntoView({block:'nearest'});
     };
   }
   window.enhanceSelect=enhance;

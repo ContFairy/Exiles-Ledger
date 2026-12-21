@@ -304,7 +304,11 @@ function smartPlan(cfg) {
   const sideOf = (it, wantOpen) => { const m = missing(it).filter(k => k[0] === 'N' || k[0] === 'D'); const ok = m.filter(k => !wantOpen || open(it, side(k)));
     if (!ok.length) return null; const p = ok.filter(k => side(k) === 'P').length, q = ok.length - p; return p > q || (p === q && cnt(it, 'P') <= cnt(it, 'S')) ? 'P' : 'S' };
   const useless = (it, x) => !(TGT[x.k] != null && hasT(it, x.k)) && !x.f;
-  const next = (it, st) => {
+  // what it would cost to rebuild the item to this point: repairs that cost more than that are worse than a fresh base
+  const actCost = d => stepName(d).all.reduce((a, n) => a + cost(n), 0) + (d.om?.echoes ? (d.om.echoes - 1) * cost(OMEN.echo) : 0);
+  const next = (it, st) => { const d = decide(it, st); if (d && !st.desStarted && d.a !== 'bone') st.build = (st.build || 0) + actCost(d); if (d?.a === 'bone') st.desStarted = 1; return d };
+  const worth = (st, c) => c <= Math.max(st.build || 0, 1);
+  const decide = (it, st) => {
     if (done(it) || it.corr) return null;
     if (it.r === 'n') { if (cfg.start === 'alch' && !e) { const s = sideOf(it, true) || 'P'; return { a: 'alch', om: { [s === 'P' ? 'sinAl' : 'dexAl']: 1 } } } return { a: 'trans', t: e ? 0 : t } }
     if (it.r === 'm') {
@@ -328,7 +332,8 @@ function smartPlan(cfg) {
     // 2. desecration fishing (with Omen of Light retries)
     if (cfg.des && tries < maxTries) {
       const d = it.mods.find(x => x.d);
-      if (d && useless(it, d) && missing(it).length) return { a: 'annul', t: 0, om: { light: 1 } };
+      if (d && useless(it, d) && missing(it).length) { const s2 = sideOf(it, false) || side(d.k), om = { [s2 === 'P' ? 'sinNe' : 'dexNe']: 1, ...(cfg.echo ? { echo: 1 } : {}) };
+        if (worth(st, actCost({ a: 'annul', om: { light: 1 } }) + actCost({ a: 'bone', t: bt, om }))) return { a: 'annul', t: 0, om: { light: 1 } } }
       if (!hasDes) { const s = sideOf(it, true) || sideOf(it, false); if (s) { st.des = tries + 1; const dk = missing(it).find(k => k[0] === 'D'), f = dk ? tiersOf(dk).find(m => m.fac)?.fac : '';
         const om = { [s === 'P' ? 'sinNe' : 'dexNe']: 1 }; if (cfg.echo) om.echo = 1; if (f) om[FACOMEN[f]] = 1; return { a: 'bone', t: bt, om } } }
     }
@@ -341,7 +346,7 @@ function smartPlan(cfg) {
     if (cfg.fin === 'chaos' || cfg.fin === 'repair') {
       const m = missing(it).filter(k => k[0] === 'N')[0]; if (m) { const s = side(m), junk = it.mods.some(x => side(x.k) === s && !x.f && !x.d && useless(it, x));
         if (open(it, s) && (st.fx || 0) < (cfg.n || 3) + 1) return { a: 'exalt', t: 2, om: { [s === 'P' ? 'sinEx' : 'dexEx']: 1 } };
-        if (junk && (st.fx || 0) < (cfg.n || 3)) { st.fx = (st.fx || 0) + 1; return cfg.fin === 'chaos' ? { a: 'chaos', t: 2, om: { [s === 'P' ? 'sinEr' : 'dexEr']: 1 } } : { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } } } }
+        if (junk && (st.fx || 0) < (cfg.n || 3) && worth(st, actCost(cfg.fin === 'chaos' ? { a: 'chaos', t: 2, om: { [s === 'P' ? 'sinEr' : 'dexEr']: 1 } } : { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } }) + actCost({ a: 'exalt', t: 2, om: { sinEx: 1 } }))) { st.fx = (st.fx || 0) + 1; return cfg.fin === 'chaos' ? { a: 'chaos', t: 2, om: { [s === 'P' ? 'sinEr' : 'dexEr']: 1 } } : { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } } } }
     }
     if (cfg.fin === 'frac') {
       if (!st.fr) { st.fr = 1; if (ACT.frac.need(it) === true && it.mods.some(x => !x.d && TGT[x.k] != null && hasT(it, x.k))) return { a: 'frac' } }
@@ -357,7 +362,7 @@ function smartPlan(cfg) {
     ...(cfg.buy ? [`Buy a ${B.name} (item level ${Math.min(ILVL(), 82)}+) that already has ${label(cfg.buy)} T${TGT[cfg.buy] + 1}+ (the trade link below finds the cheapest, usually a magic one). Costs here don't include it`, `${NAMES.regal[t]} to make it rare${cfg.fin === 'pess' && pe ? `, with ${side(pe.key) === 'P' ? OMEN.dexCor : OMEN.sinCor} so the new mod lands on the side the Perfect Essence will remove from` : ''}`] : [`${NAMES.trans[e ? 0 : t]} on the base`]),
     ...(cfg.buy ? [] : [cfg.start === 'alch' && !e ? `Orb of Alchemy with ${OMEN.sinAl}/${OMEN.dexAl} (3 mods on the side you need most, 1 on the other)` : e ? `${e.name} (${EL.exDiv(px(e.name))}) to make it rare with ${label(e.key)} guaranteed. If the transmute landed on the essence's side and missed, ${(px('Orb of Annulment') || 0) > 3 ? 'start over on a new white base (cheaper than an Annulment)' : 'annul it first'}.` : `${NAMES.aug[t]}, then ${NAMES.regal[t]} with ${OMEN.sinCor}/${OMEN.dexCor} toward the side you still need`]),
     `${NAMES.exalt[t]} with ${OMEN.sinEx} or ${OMEN.dexEx}, always toward the side where a mod is still missing${cfg.hom ? `, plus ${OMEN.homEx} when a missing mod shares a type with one you have` : ''}${cfg.gr ? `, plus ${OMEN.grEx} when that side needs 2` : ''}${cfg.des ? '. Leave one slot open for desecration' : ''}`,
-    ...(cfg.des ? [`${BN} with ${OMEN.sinNe}/${OMEN.dexNe} on the side you still need${cfg.echo ? ` and ${OMEN.echo}` : ''}. Reveal at the Well of Souls and take your mod if offered${cfg.retry ? `. Missed? ${OMEN.light} + Orb of Annulment removes only that mod: try again, up to ${cfg.retry} more time${cfg.retry > 1 ? 's' : ''}` : ''}`] : []),
+    ...(cfg.des ? [`${BN} with ${OMEN.sinNe}/${OMEN.dexNe} on the side you still need${cfg.echo ? ` and ${OMEN.echo}` : ''}. Reveal at the Well of Souls and take your mod if offered${cfg.retry ? `. Missed? ${OMEN.light} + Orb of Annulment removes only that mod so you can try again (up to ${cfg.retry} more time${cfg.retry > 1 ? 's' : ''}), but only when that's cheaper than rebuilding the item: the guide tells you which` : ''}`] : []),
     ...(cfg.fin === 'forge' ? [`Reforging Bench: ${FK.mark[2]} on every junk mod on the side you still need. Each becomes a random fractured mod (minimum level 50)`] : []),
     ...(cfg.fin === 'chaos' ? [`Up to ${cfg.n} ${NAMES.chaos[2]} with ${OMEN.sinEr}/${OMEN.dexEr}: each swaps a mod on the side that's still missing one (it can hit a good mod too)`] : []),
     ...(cfg.fin === 'repair' ? [`Up to ${cfg.n} times: ${OMEN.sinAn}/${OMEN.dexAn} + Orb of Annulment on that side, then ${NAMES.exalt[2]} with the side omen`] : []),

@@ -7,7 +7,7 @@
 (() => {
 const EL = window.EL, $ = EL.$, esc = EL.esc, store = EL.store;
 let WEST = 0, WTOT = 0, G, B = null, NG = {}, DG = {}, EG = {}, BG = {}, ESS = [], TGT = {}, ITEM = null, HIST = [], SPENT = 0;
-const MINL = { trans: [0, 55, 70], aug: [0, 55, 70], regal: [0, 35, 50], exalt: [0, 35, 50], chaos: [0, 35, 50] };
+const MINL = { trans: [0, 44, 70], aug: [0, 44, 70], regal: [0, 35, 50], exalt: [0, 35, 50], chaos: [0, 35, 50] };
 const NAMES = {
   trans: ['Orb of Transmutation', 'Greater Orb of Transmutation', 'Perfect Orb of Transmutation'],
   aug: ['Orb of Augmentation', 'Greater Orb of Augmentation', 'Perfect Orb of Augmentation'],

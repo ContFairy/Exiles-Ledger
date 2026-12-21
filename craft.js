@@ -28,7 +28,7 @@ const OMEN = {
 const FAC = { U: 'Ulaman', A: 'Amanamu', K: 'Kurgal' }, FACOMEN = { U: 'sov', A: 'liege', K: 'blood' };
 const BONE = { jaw: 'Jawbone', rib: 'Rib', col: 'Collarbone', cra: 'Cranium' };
 const px = n => EL.PX[n] ?? null;
-const cost = n => px(n) ?? 0;
+const cost = n => n === 'New white base' ? 1 : px(n) ?? 0;
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 
 // ---------- data per base
@@ -141,6 +141,7 @@ const ACT = {
       return [boneName(t), ...used(om)];
     } },
 };
+ACT.scrap = { name: 'New base', need: () => true, run(it) { it.r = 'n'; it.mods = []; it.hid = null; return ['New white base'] } };
 ACT.forge = { name: 'Reforging Bench', need: it => (it.r === 'r' && !it.mods.some(x => x.f)) || 'Needs a rare with nothing fractured (one reforge per item)', run(it, t, om) {
     const marks = om.marks || {}, idx = Object.keys(marks).map(Number).filter(i => marks[i]); if (!idx.length) return null;
     if (idx.filter(i => marks[i] === 'blood').length > 1) return null;
@@ -283,14 +284,92 @@ function routes() {
   function desSteps() { if (!dT.length) return []; const k = dT[0], f = tiersOf(k).find(m => m.fac)?.fac; return [`${ILVL() <= 64 ? 'Gnawed' : 'Preserved'} ${BONE[boneKind()]} with ${side(k) === 'P' ? OMEN.sinNe : OMEN.dexNe}${f ? ' and ' + OMEN[FACOMEN[f]] : ''}. Reveal at the Well of Souls, using ${OMEN.echo} if none of the 3 options is your mod.`] }
   return R;
 }
+
+// ---------- SMART PLANNER: one adaptive policy that chains every tool, tried in many combinations
+// Each step looks at the item as it is now and picks the next move: guarantee a mod with an essence, fill with Exalts
+// aimed by side omens, fish missing mods with desecration (Omen of Light to retry), then fix leftovers with Forgemarks,
+// a Fracturing Orb + repairs, or a Perfect Essence. plans() builds every sensible combination; the UI simulates them all.
+const hitsN = it => Object.keys(TGT).filter(k => hasT(it, k)).length;
+const NEEDN = () => { const n = Object.keys(TGT).length, v = document.getElementById('c-need')?.value; return v === '1' ? Math.max(1, n - 1) : n };
+const done = it => hitsN(it) >= NEEDN();
+function smartPlan(cfg) {
+  const T = Object.keys(TGT), bT = T.filter(k => k[0] === 'B'), t = cfg.t, e = cfg.e, pe = cfg.pe;
+  const bt = cfg.des === 2 ? 2 : ILVL() <= 64 ? 0 : 1;
+  const sideOf = (it, wantOpen) => { const m = missing(it).filter(k => k[0] === 'N' || k[0] === 'D'); const ok = m.filter(k => !wantOpen || open(it, side(k)));
+    if (!ok.length) return null; const p = ok.filter(k => side(k) === 'P').length, q = ok.length - p; return p > q || (p === q && cnt(it, 'P') <= cnt(it, 'S')) ? 'P' : 'S' };
+  const useless = (it, x) => !(TGT[x.k] != null && hasT(it, x.k)) && !x.f;
+  const next = (it, st) => {
+    if (done(it) || it.corr) return null;
+    if (it.r === 'n') return { a: 'trans', t: e ? 0 : t };
+    if (it.r === 'm') {
+      if (e && !st.noEss && !it.mods.some(x => x.e)) {
+        if (it.mods.some(x => groupOf(x.k) === groupOf(e.key))) st.noEss = 1;
+        else if (open(it, side(e.key))) return { a: 'ess', e };
+        else if (it.mods.every(x => useless(it, x))) return (px('Orb of Annulment') || 0) > 3 ? { a: 'scrap' } : { a: 'annul', t: 0, om: {} };
+        else st.noEss = 1;
+      }
+      if (!e && it.mods.length < 2 && !st.aug) { st.aug = 1; return { a: 'aug', t } }
+      const s = sideOf(it, true); return { a: 'regal', t, om: s ? { [s === 'P' ? 'sinCor' : 'dexCor']: 1 } : {} };
+    }
+    const hasDes = it.mods.some(x => x.d) || !!it.hid, tries = st.des || 0, maxTries = cfg.des ? 1 + (cfg.retry || 0) : 0;
+    const reserve = cfg.des && !hasDes && tries < maxTries ? 1 : 0;
+    // 1. fill open slots toward the sides that still need a mod
+    if (!st.filled) { if (it.mods.length + (it.hid ? 1 : 0) < 6 - reserve) { const s = sideOf(it, true); if (s && missing(it).some(k => k[0] === 'N' && side(k) === s)) return { a: 'exalt', t, om: { [s === 'P' ? 'sinEx' : 'dexEx']: 1 } } } st.filled = 1 }
+    // 2. desecration fishing (with Omen of Light retries)
+    if (cfg.des && tries < maxTries) {
+      const d = it.mods.find(x => x.d);
+      if (d && useless(it, d) && missing(it).length) return { a: 'annul', t: 0, om: { light: 1 } };
+      if (!hasDes) { const s = sideOf(it, true) || sideOf(it, false); if (s) { st.des = tries + 1; const dk = missing(it).find(k => k[0] === 'D'), f = dk ? tiersOf(dk).find(m => m.fac)?.fac : '';
+        const om = { [s === 'P' ? 'sinNe' : 'dexNe']: 1 }; if (cfg.echo) om.echo = 1; if (f) om[FACOMEN[f]] = 1; return { a: 'bone', t: bt, om } } }
+    }
+    // 3. finisher
+    if (cfg.fin === 'pess' && pe && !st.pe && !hasT(it, pe.key) && !it.mods.some(x => groupOf(x.k) === groupOf(pe.key)) && !it.mods.some(x => x.e)) { st.pe = 1; return { a: 'ess', e: pe, om: { [side(pe.key) === 'P' ? 'sinCr' : 'dexCr']: 1 } } }
+    if (cfg.fin === 'forge' && !st.forged && !it.mods.some(x => x.f)) { st.forged = 1;
+      const need = new Set(missing(it).filter(k => k[0] === 'N').map(side)); const marks = {}; let bl = !bT.length || hasT(it, bT[0]);
+      it.mods.forEach((x, i) => { if (x.d || !useless(it, x)) return; if (!bl && side(x.k) === 'S') { marks[i] = 'blood'; bl = true } else if (need.has(side(x.k))) marks[i] = 'forge' });
+      if (Object.keys(marks).length) return { a: 'forge', t: 2, om: { marks } } }
+    if (cfg.fin === 'frac') {
+      if (!st.fr) { st.fr = 1; if (ACT.frac.need(it) === true && it.mods.some(x => !x.d && TGT[x.k] != null && hasT(it, x.k))) return { a: 'frac' } }
+      if ((st.rep || 0) < 2) { const m = missing(it).filter(k => k[0] === 'N')[0]; if (m) { const s = side(m);
+        if (!open(it, s)) { if (it.mods.some(x => side(x.k) === s && !x.f && !x.d && useless(it, x))) { st.rep = (st.rep || 0) + 1; return { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } } } }
+        else return { a: 'exalt', t: 2, om: { [s === 'P' ? 'sinEx' : 'dexEx']: 1 } } } }
+    }
+    return null;
+  };
+  const run = (it, sp) => { const st = {}; let d, g = 0; while (g++ < 40 && (d = next(it, st))) { const r = ACT[d.a].run(it, d.t || 0, d.om || {}, d.e); if (!r) break; sp.push(...r); if (d.a === 'bone') autoReveal(it) } };
+  const tn = ['', 'Greater ', 'Perfect '][t], BN = boneName(bt), FK = FORGE[forgeKind()];
+  const steps = () => [
+    `${NAMES.trans[e ? 0 : t]} on the base`,
+    e ? `${e.name} (${EL.exDiv(px(e.name))}) to make it rare with ${label(e.key)} guaranteed. If the transmute landed on the essence's side and missed, ${(px('Orb of Annulment') || 0) > 3 ? 'start over on a new white base (cheaper than an Annulment)' : 'annul it first'}.` : `${NAMES.aug[t]}, then ${NAMES.regal[t]} with ${OMEN.sinCor}/${OMEN.dexCor} toward the side you still need`,
+    `${NAMES.exalt[t]} with ${OMEN.sinEx} or ${OMEN.dexEx}, always toward the side where a mod is still missing${cfg.des ? '. Leave one slot open for desecration' : ''}`,
+    ...(cfg.des ? [`${BN} with ${OMEN.sinNe}/${OMEN.dexNe} on the side you still need${cfg.echo ? ` and ${OMEN.echo}` : ''}. Reveal at the Well of Souls and take your mod if offered${cfg.retry ? `. Missed? ${OMEN.light} + Orb of Annulment removes only that mod: try again, up to ${cfg.retry} more time${cfg.retry > 1 ? 's' : ''}` : ''}`] : []),
+    ...(cfg.fin === 'forge' ? [`Reforging Bench: ${FK.mark[2]} on every junk mod on the side you still need. Each becomes a random fractured mod (minimum level 50)`] : []),
+    ...(cfg.fin === 'frac' ? [`Fracturing Orb once a target has landed (it locks a random mod), then up to twice: ${OMEN.sinAn}/${OMEN.dexAn} + Orb of Annulment on junk, ${NAMES.exalt[2]} with the side omen`] : []),
+    ...(cfg.fin === 'pess' && pe ? [`${pe.name} with ${side(pe.key) === 'P' ? OMEN.sinCr : OMEN.dexCr} if ${label(pe.key)} still hasn't landed`] : []),
+    'Stop the moment the guide says done or call it'];
+  const parts = [tn.trim() || 'Basic', e ? e.name.replace(/^(Lesser|Greater|Perfect|Corrupted) /, '') : null, cfg.des ? (cfg.des === 2 ? 'Ancient' : 'Desecrate') + (cfg.echo ? '+Echo' : '') + (cfg.retry ? ` ×${1 + cfg.retry}` : '') : null, { forge: 'Forgemarks', frac: 'Fracture', pess: 'Perfect ess.' }[cfg.fin] || null].filter(Boolean);
+  return { smart: 1, cfg, repairs: !!(cfg.des || cfg.fin !== 'none'), name: parts.join(' → '), short: parts.join('+'), desc: e ? `Guarantees ${label(e.key)}, then adapts each step` : 'Adapts each step to the item', next, run, steps };
+}
+function plans() {
+  const T = Object.keys(TGT), nT = T.filter(k => k[0] === 'N');
+  const essT = nT.map(k => ESS.filter(e => e.key && groupOf(e.key) === groupOf(k) && e.key[1] === k[1] && e.mlvl >= need(k) && e.mlvl <= ILVL() && !e.perfect && !e.corrupted).sort((a, b) => a.lvl - b.lvl)[0]).filter(Boolean).slice(0, 2);
+  const perT = nT.map(k => ESS.filter(e => e.key && (e.perfect || e.corrupted) && groupOf(e.key) === groupOf(k) && e.key[1] === k[1] && e.mlvl >= need(k) && e.mlvl <= ILVL())[0]).filter(Boolean);
+  const out = [];
+  for (const t of [1, 2]) for (const e of [null, ...essT]) for (const d of [{}, { des: 1 }, { des: 1, echo: 1, retry: 2 }, { des: 2, echo: 1 }, { des: 2, echo: 1, retry: 2 }])
+    for (const fin of ['none', 'forge', 'frac', ...(perT.length ? ['pess'] : [])]) {
+      const pe = fin === 'pess' ? perT.find(x => !e || groupOf(x.key) !== groupOf(e.key)) : null; if (fin === 'pess' && !pe) continue;
+      out.push(smartPlan({ t, e, pe, fin, ...d }));
+    }
+  return out;
+}
 function simulate(rt, N) {
   let ok = 0, spend = 0; const per = Object.fromEntries(Object.keys(TGT).map(k => [k, 0]));
   for (let n = 0; n < N; n++) {
     const it = newItem(), sp = [];
     rt.run(it, sp);
     spend += sp.reduce((s, x) => s + cost(x), 0);
-    let all = true; for (const k in TGT) { if (hasT(it, k)) per[k]++; else all = false }
-    if (all) ok++;
+    for (const k in TGT) if (hasT(it, k)) per[k]++;
+    if (done(it)) ok++;
   }
   return { p: ok / N, cost: spend / N, per: Object.fromEntries(Object.entries(per).map(([k, v]) => [k, v / N])) };
 }
@@ -412,9 +491,19 @@ $('d-go').onclick = () => {
 
 // ---------- UI: planner
 const pc = p => p <= 0 ? '<0.01%' : p < .001 ? (p * 100).toFixed(3) + '%' : p < .1 ? (p * 100).toFixed(2) + '%' : (p * 100).toFixed(1) + '%';
-$('go-craft').onclick = () => {
-  const el = $('r-craft'); el.innerHTML = '<div class="prog" role="status">Simulating 10,000 crafts per route…</div>';
-  setTimeout(() => {
+$('go-craft').onclick = async () => {
+  const el = $('r-craft'), wait = () => new Promise(r => setTimeout(r, 0));
+  // 1. try every combination of tools quickly, then re-run the most promising ones with many more crafts
+  const P = plans(), first = [];
+  for (let i = 0; i < P.length; i++) { if (i % 6 === 0) { el.innerHTML = `<div class="prog" role="status">Trying ${P.length} ways to craft it… ${Math.round(i / P.length * 100)}%</div>`; await wait() } first.push({ rt: P[i], ...simulate(P[i], 200) }) }
+  const xp = r => r.p > 0 ? r.cost / r.p : Infinity;
+  const cand = [...new Set([...first.slice().sort((a, b) => b.p - a.p).slice(0, 5), ...first.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, 5)])];
+  const fin = [];
+  for (let i = 0; i < cand.length; i++) { el.innerHTML = `<div class="prog" role="status">Checking the best ${cand.length} closely… ${i + 1}/${cand.length}</div>`; await wait(); fin.push({ rt: cand[i].rt, ...simulate(cand[i].rt, 2000) }) }
+  const bOdds = fin.slice().sort((a, b) => b.p - a.p)[0], bVal = fin.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b))[0];
+  const FEAT = [...(bOdds && bOdds.p > 0 ? [{ ...bOdds, tag: 'Best odds' }] : []), ...(bVal && bVal.rt !== bOdds?.rt ? [{ ...bVal, tag: 'Best value' }] : [])];
+  el.innerHTML = '<div class="prog" role="status">Comparing single-tool routes…</div>'; await wait();
+  {
     let R = routes().map(rt => ({ rt, ...simulate(rt, rt.ess ? 6000 : 10000) }));
     const hidden = R.filter(r => r.p === 0).length; if (hidden < R.length) R = R.filter(r => r.p > 0);
     const er = R.filter(r => r.rt.ess); if (er.length > 1) { const keep = er.sort((a, b) => (b.p / (b.cost || 1)) - (a.p / (a.cost || 1)))[0]; R = R.filter(r => !r.rt.ess || r === keep) }
@@ -423,14 +512,21 @@ $('go-craft').onclick = () => {
     const T = Object.keys(TGT), col = ['var(--magic)', 'var(--rare)', 'var(--gold)', 'var(--good)', 'var(--uniq)'];
     el.innerHTML = `<div class="res"><div class="top">
       <div class="name" style="color:var(--rare)">${esc(B.name)} · ilvl ${ILVL()}</div>
-      <h3 style="margin-top:8px;font-size:20px">${best ? `Cheapest on average: ${esc(best.rt.name)}${hasPx ? `, about ${esc(EL.exDiv(exp(best)))} per finished item` : ''}` : 'Almost no chance to hit all of these'}</h3>
+      <h3 style="margin-top:8px;font-size:20px">${FEAT.length ? `Best odds: ${pc(FEAT[0].p)} per try${FEAT[1] && hasPx ? ` · Best value: about ${esc(EL.exDiv(exp(FEAT[1])))} per finished item` : ''}` : best ? `Cheapest on average: ${esc(best.rt.name)}${hasPx ? `, about ${esc(EL.exDiv(exp(best)))} per finished item` : ''}` : 'Almost no chance to hit all of these'}</h3>
+      <p class="note" style="margin:4px 0 0">Tried ${P.length} combinations of essences, Exalts with side omens, desecration with retries, Forgemarks, fracturing and Perfect Essences.${NEEDN() < Object.keys(TGT).length ? ` Counting it as done when ${NEEDN()} of ${Object.keys(TGT).length} mods land.` : ''}</p>
       ${best ? '' : (() => { const hard = T.map(k => [k, Math.max(...R.map(r => r.per[k]))]).sort((a, b) => a[1] - b[1]).slice(0, 2);
         return `<p class="note" style="color:var(--ink)">The bottleneck: ${hard.map(([k, p]) => `${esc(label(k))} T${TGT[k] + 1}+ lands at most ${pc(p)} of the time`).join(', and ')}. Needing all of them at once multiplies those odds. Drop a mod or lower a tier, buy a base that already has the hardest one (ideally fractured), or work it step by step on the bench below.</p>` })()}
     </div><div class="body">
+      ${FEAT.map(r => `<div class="plan" style="border:1px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:12px"><div class="ph"><strong style="font-family:Cinzel,serif;color:var(--gold)">${r.tag}: ${esc(r.rt.name)}</strong><span style="color:var(--dim)">${esc(r.rt.desc)}</span></div>
+        <div class="kv"><div>Success per try<b>${pc(r.p)}</b></div><div>Cost per try<b>${hasPx ? esc(EL.exDiv(r.cost)) : '?'}</b></div><div>Avg to success<b>${hasPx && r.p > 0 ? esc(EL.exDiv(exp(r))) : '—'}</b></div></div>
+        <ol>${r.rt.steps().map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+        <button class="btn" data-guide="${R.length + FEAT.indexOf(r)}" style="width:100%;margin-top:10px">Craft this way, step by step</button></div>`).join('')}
+      ${FEAT.length ? '<details><summary class="note" style="margin:6px 0">Single-tool routes, for comparison</summary>' : ''}
       ${R.map(r => `<div class="plan"><div class="ph"><strong style="font-family:Cinzel,serif;color:var(--gold)">${esc(r.rt.name)}</strong><span style="color:var(--dim)">${esc(r.rt.desc)}</span></div>
         <div class="kv"><div>Hit all<b>${pc(r.p)}</b></div><div>Cost per try<b>${hasPx ? esc(EL.exDiv(r.cost)) : '?'}</b></div><div>Avg to success<b>${hasPx && r.p > 0 ? esc(EL.exDiv(exp(r))) : '—'}</b></div></div>
         <ol>${r.rt.steps().map(s => `<li>${esc(s)}</li>`).join('')}</ol>
         ${r.rt.next ? `<button class="btn" data-guide="${R.indexOf(r)}" style="width:100%;margin-top:10px">Craft this way, step by step</button>` : ''}</div>`).join('')}
+      ${FEAT.length ? '</details>' : ''}
       ${hidden && R.every(r => r.p > 0) ? `<p class="note">${hidden} route${hidden > 1 ? 's' : ''} that can't make this item ${hidden > 1 ? 'are' : 'is'} hidden.</p>` : ''}
       <h3>Chance of each mod at your tier or better</h3>
       <div class="bars">${T.map(k => `<div><div style="font-weight:700;color:var(--magic)">${k[0] === 'D' ? 'Desecrated: ' : ''}${esc(label(k))} <span style="color:var(--dim);font-weight:500">T${TGT[k] + 1}+</span></div>
@@ -443,16 +539,16 @@ $('go-craft').onclick = () => {
         <li>Catalysts with Omen of Catalysing Exaltation (rings and amulets) aren't modelled, because GGG hasn't published how much they boost the odds. Corruption (Vaal, Architect's, Orb of Sacrifice) happens after the craft and isn't covered either.</li>
         ${hasPx ? '<li>Costs use live prices and don\'t include the base.</li>' : '<li>Prices didn\'t load, so costs are hidden.</li>'}
       </ul>
-      <div class="row">${best && best.rt.next ? `<button class="btn" data-guide="${R.indexOf(best)}">Craft the cheapest way, step by step</button>` : ''}<button class="btn alt" onclick="document.getElementById('bench').scrollIntoView({behavior:'smooth'})">Free bench</button></div>
+      <div class="row">${FEAT.length ? '' : best && best.rt.next ? `<button class="btn" data-guide="${R.indexOf(best)}">Craft the cheapest way, step by step</button>` : ''}<button class="btn alt" onclick="document.getElementById('bench').scrollIntoView({behavior:'smooth'})">Free bench</button></div>
     </div></div>`;
-    LASTR = R; el.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => startGuide(LASTR[+b.dataset.guide]));
+    LASTR = [...R, ...FEAT]; el.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => startGuide(LASTR[+b.dataset.guide]));
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 30);
+  }
 };
 
 // ---------- GUIDED CRAFT: one step at a time on the bench, with keep-going / call-it advice
 let LASTR = [], GUIDE = null;
-const allHit = it => Object.keys(TGT).every(k => hasT(it, k));
+const allHit = it => done(it);
 function playOut(rt, it0, st0, N) { let ok = 0, spent = 0;
   for (let n = 0; n < N; n++) { const it = clone(it0), st = { ...st0 }; let d, g = 0;
     while (g++ < 25 && (d = rt.next(it, st))) { const sp = ACT[d.a].run(it, d.t || 0, d.om || {}, d.e); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0); if (d.a === 'bone') autoReveal(it) }
@@ -465,12 +561,14 @@ function deadEnd(rt, it) { if (rt.repairs) return ''; const miss = missing(it).f
   return '' }
 function stepName(d) {
   const om = Object.keys(d.om || {}).filter(k => k !== 'marks' && k !== 'echoes' && d.om[k]).map(k => OMEN[k]).concat(d.om?.echoes ? [`${d.om.echoes} ${OMEN.echo} (one per reveal)`] : []);
-  const main = d.a === 'putre' ? boneName(d.t) : d.a === 'ess' ? d.e.name : d.a === 'annul' ? 'Orb of Annulment' : d.a === 'frac' ? 'Fracturing Orb' : d.a === 'bone' ? boneName(d.t) : d.a === 'forge' ? 'Reforging Bench' : NAMES[d.a][d.t || 0];
+  const main = d.a === 'scrap' ? 'a new white base' : d.a === 'putre' ? boneName(d.t) : d.a === 'ess' ? d.e.name : d.a === 'annul' ? 'Orb of Annulment' : d.a === 'frac' ? 'Fracturing Orb' : d.a === 'bone' ? boneName(d.t) : d.a === 'forge' ? 'Reforging Bench' : NAMES[d.a][d.t || 0];
   return { main, om, all: [main, ...om] } }
 function lookFor(d, it) {
   const miss = missing(it), want = s => miss.filter(k => k[0] === 'N' && (!s || side(k) === s));
   const s = d.om?.sinEx || d.om?.sinCor ? 'P' : d.om?.dexEx || d.om?.dexCor ? 'S' : null;
   if (d.a === 'ess') return `It adds ${label(d.e.key)}${d.e.perfect || d.e.corrupted ? ` and removes a random ${side(d.e.key) === 'P' ? 'prefix' : 'suffix'}` : ''}.`;
+  if (d.a === 'scrap') return `The transmute took the essence's side without a target. A new white base (about 1 ex) is cheaper than an Orb of Annulment (${EL.exDiv(px('Orb of Annulment'))}). Practise or “I did it” resets the bench to a white base.`;
+  if (d.a === 'annul' && d.om?.light) return 'It removes only the desecrated mod, so you can desecrate again.';
   if (d.a === 'annul') return `It removes a random ${d.om?.sinAn ? 'prefix' : d.om?.dexAn ? 'suffix' : 'mod'} that isn't fractured. You want it to take a mod you don't need.`;
   if (d.a === 'frac') return `It locks one random mod in for good. You want it to land on ${it.mods.filter(x => TGT[x.k] != null && hasT(it, x.k)).map(x => label(x.k)).join(' or ')}.`;
   if (d.a === 'forge') return 'Every marked mod becomes a random fractured mod on the same side.';
@@ -502,7 +600,7 @@ function renderGuide() {
   if (!d) { stop = true; verdict = `${CALL}This route has nothing left to do and you're still missing ${missing(it).map(k => esc(label(k))).join(', ')}. Sell it or keep it as a base for something else.` }
   else if (dead) { stop = true; verdict = `${CALL}It can't finish any more: ${esc(dead)}.` }
   else if (cont && cont.p === 0) { if (GUIDE.p > 2 / N) { stop = true; verdict = `${CALL}From here it finishes less than 1 in ${N} times, worse than the ${pc(GUIDE.p)} a fresh base gives.` } else verdict = `${KEEP}It's a long shot from here (under 1 in ${N}), but a fresh base is no better.` }
-  else if (cont && isFinite(fresh) && cont.cost > cont.p * fresh) { stop = true; verdict = `${CALL}From here it finishes ${pc(cont.p)} of the time, and starting over is cheaper on average.` }
+  else if (cont && isFinite(fresh) && cont.cost > 1.15 * cont.p * fresh) { stop = true; verdict = `${CALL}From here it finishes ${pc(cont.p)} of the time, and starting over is cheaper on average.` }
   else if (cont) verdict = `${KEEP}From here it finishes ${pc(cont.p)} of the time${GUIDE.p > 0 ? ` (${pc(GUIDE.p)} from a fresh base)` : ''}.`;
   if (!d) { box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}<p>${verdict}</p>${restartBtn}</div></div>`; bindGuide(); return }
   const nm = stepName(d), price = nm.all.reduce((a, n) => a + (px(n) || 0), 0), od = stepOdds(d, it);
@@ -512,7 +610,7 @@ function renderGuide() {
     ${stop ? `<button class="btn" id="g-restart" style="width:100%">Start again with a new base</button><details style="margin-top:10px"><summary class="note">Keep going anyway</summary>` : ''}
     <div style="border:1px solid var(--gold);border-radius:12px;padding:12px;background:#d4af6a12">
       <div class="note" style="margin:0">Step ${GUIDE.log.length + 1}</div>
-      <div style="font-family:Cinzel,serif;font-size:19px;color:var(--gold);margin-top:2px">Use ${esc(nm.main)}${nm.om.length ? ` with ${nm.om.map(esc).join(' and ')}` : ''}</div>
+      <div style="font-family:Cinzel,serif;font-size:19px;color:var(--gold);margin-top:2px">${d.a === 'scrap' ? 'Start over on' : 'Use'} ${esc(nm.main)}${nm.om.length ? ` with ${nm.om.map(esc).join(' and ')}` : ''}</div>
       ${marks}
       <p style="margin:6px 0 0">${esc(lookFor(d, it))}</p>
       <p class="note" style="margin:4px 0 0">${price ? `About ${esc(EL.exDiv(price))}` : ''}${od != null ? `${price ? ' · ' : ''}${pc(od)} chance this step lands a target` : ''}</p>
@@ -533,6 +631,8 @@ function bindGuide(d, s2) {
     const added = x.mods.filter(m => !ITEM.mods.some(o => o.k === m.k && o.lvl === m.lvl && !!o.f === !!m.f)), gone = ITEM.mods.filter(o => !x.mods.some(m => m.k === o.k && m.lvl === o.lvl));
     guideCommit(x, d, s2, `${added.map(m => `+ ${label(m.k)} T${tierNo(m.k, m.lvl)}`).concat(gone.map(m => `− ${label(m.k)}`)).join(', ') || 'no change'} (practice)`) });
   on('g-did', () => { const box = $('g-entry'), it = ITEM;
+    if (d.a === 'scrap') { const x = clone(it); ACT.scrap.run(x); guideCommit(x, d, s2, 'new white base'); return }
+    if (d.a === 'annul' && d.om?.light) { const x = clone(it), m = x.mods.find(y => y.d); if (m) x.mods.splice(x.mods.indexOf(m), 1); guideCommit(x, d, s2, m ? `− ${label(m.k)}` : 'nothing removed'); return }
     if (d.a === 'ess' && !(d.e.perfect || d.e.corrupted)) { const x = clone(it); ACT.ess.run(x, 0, {}, d.e); guideCommit(x, d, s2, `+ ${label(d.e.key)}`); return }
     if (['trans', 'aug', 'regal', 'exalt'].includes(d.a)) {
       const x0 = clone(it); if (d.a === 'trans') x0.r = 'm'; if (d.a === 'regal') x0.r = 'r';

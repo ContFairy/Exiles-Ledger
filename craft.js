@@ -532,14 +532,21 @@ $('go-craft').onclick = async () => {
   const P = plans(), first = [];
   for (let i = 0; i < P.length; i++) { if (i % 10 === 0) { el.innerHTML = `<div class="prog" role="status">Trying ${P.length} ways to craft it… ${Math.round(i / P.length * 100)}%</div>`; await wait() } first.push({ rt: P[i], ...simulate(P[i], 120) }) }
   const xp = r => r.p > 0 ? r.cost / r.p : Infinity;
-  const top = [...new Set([...first.slice().sort((a, b) => b.p - a.p).slice(0, 6), ...first.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, 6)])], mid = [];
-  for (let i = 0; i < top.length; i++) { el.innerHTML = `<div class="prog" role="status">Fine-tuning the best ones with extra omens… ${i + 1}/${top.length}</div>`; await wait();
-    for (const v of [{}, { hom: 1 }, { gr: 1 }, { hom: 1, gr: 1 }]) { const rt = Object.keys(v).length ? smartPlan({ ...top[i].rt.cfg, ...v }) : top[i].rt; mid.push({ rt, ...simulate(rt, 400) }) } }
-  const cand = [...new Set([...mid.slice().sort((a, b) => b.p - a.p).slice(0, 5), ...mid.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, 5)])];
-  const fin = [];
-  for (let i = 0; i < cand.length; i++) { el.innerHTML = `<div class="prog" role="status">Checking the best ${cand.length} closely… ${i + 1}/${cand.length}</div>`; await wait(); fin.push({ rt: cand[i].rt, ...simulate(cand[i].rt, 2000) }) }
-  const bOdds = fin.slice().sort((a, b) => (b.p - a.p) || (a.cost - b.cost))[0], bVal = fin.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b))[0];
-  const FEAT = [...(bOdds && bOdds.p > 0 ? [{ ...bOdds, tag: 'Best odds' }] : []), ...(bVal && bVal.rt !== bOdds?.rt && xp(bVal) < xp(bOdds) * .95 ? [{ ...bVal, tag: 'Best value' }] : [])];
+  // keep "from scratch" and each "buy a base with X" apart, so you can pick either
+  const grpOf = r => r.rt.cfg?.buy || '', GROUPS = [...new Set(first.map(grpOf))].sort((a, b) => (a === '' ? -1 : b === '' ? 1 : 0)), FEAT = [];
+  const gName = g => g ? `Buy a base with ${label(g)}` : 'From scratch';
+  for (const g of GROUPS) {
+    const F = first.filter(r => grpOf(r) === g), n = g ? 3 : 6;
+    const top = [...new Set([...F.slice().sort((a, b) => b.p - a.p).slice(0, n), ...F.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, n)])], mid = [];
+    for (let i = 0; i < top.length; i++) { el.innerHTML = `<div class="prog" role="status">${esc(gName(g))}: fine-tuning with extra omens… ${i + 1}/${top.length}</div>`; await wait();
+      for (const v of [{}, { hom: 1 }, { gr: 1 }, { hom: 1, gr: 1 }]) { const rt = Object.keys(v).length ? Object.assign(smartPlan({ ...top[i].rt.cfg, ...v }), top[i].rt.start ? { start: top[i].rt.start } : {}) : top[i].rt; mid.push({ rt, ...simulate(rt, 400) }) } }
+    const cand = [...new Set([...mid.slice().sort((a, b) => b.p - a.p).slice(0, g ? 3 : 5), ...mid.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, g ? 3 : 5)])], fin = [];
+    for (let i = 0; i < cand.length; i++) { el.innerHTML = `<div class="prog" role="status">${esc(gName(g))}: checking the best ${cand.length} closely… ${i + 1}/${cand.length}</div>`; await wait(); fin.push({ rt: cand[i].rt, ...simulate(cand[i].rt, 2000) }) }
+    const bOdds = fin.slice().sort((a, b) => (b.p - a.p) || (a.cost - b.cost))[0], bVal = fin.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b))[0];
+    if (bOdds && bOdds.p > 0) FEAT.push({ ...bOdds, tag: 'Best odds', grp: g });
+    if (bVal && bVal.rt !== bOdds?.rt && xp(bVal) < xp(bOdds) * .95) FEAT.push({ ...bVal, tag: 'Best value', grp: g });
+  }
+  const SHOWN = [...new Set(FEAT.map(r => r.grp))];
   el.innerHTML = '<div class="prog" role="status">Comparing single-tool routes…</div>'; await wait();
   {
     let R = FROMBENCH() ? [] : routes().map(rt => ({ rt, ...simulate(rt, 2500) }));
@@ -550,12 +557,13 @@ $('go-craft').onclick = async () => {
     const T = Object.keys(TGT), col = ['var(--magic)', 'var(--rare)', 'var(--gold)', 'var(--good)', 'var(--uniq)'];
     el.innerHTML = `<div class="res"><div class="top">
       <div class="name" style="color:var(--rare)">${esc(B.name)} · ilvl ${ILVL()}</div>
-      <h3 style="margin-top:8px;font-size:20px">${FEAT.length ? `Best odds: ${pc(FEAT[0].p)} per try${FEAT[1] && hasPx ? ` · Best value: about ${esc(EL.exDiv(exp(FEAT[1])))} per finished item` : ''}` : best ? `Cheapest on average: ${esc(best.rt.name)}${hasPx ? `, about ${esc(EL.exDiv(exp(best)))} per finished item` : ''}` : 'Almost no chance to hit all of these'}</h3>
+      <h3 style="margin-top:8px;font-size:20px">${FEAT.length ? SHOWN.map(g => { const o = FEAT.find(r => r.grp === g); return `${esc(gName(g))}: ${pc(o.p)} best odds${g ? ' (+ base)' : ''}` }).join(' · ') : best ? `Cheapest on average: ${esc(best.rt.name)}${hasPx ? `, about ${esc(EL.exDiv(exp(best)))} per finished item` : ''}` : 'Almost no chance to hit all of these'}</h3>
       <p class="note" style="margin:4px 0 0">Tried ${P.length} combinations of essences, Alchemy, Exalts with side, Homogenising and Greater omens, desecration with retries, Forgemarks, fracturing, Chaos and Annulment repairs, and Perfect Essences${FROMBENCH() ? ', starting from the item on the bench' : ''}.${NEEDN() < Object.keys(TGT).length ? ` Counting it as done when ${NEEDN()} of ${Object.keys(TGT).length} mods land.` : ''}</p>
       ${best ? '' : (() => { const hard = T.map(k => [k, Math.max(...R.map(r => r.per[k]))]).sort((a, b) => a[1] - b[1]).slice(0, 2);
         return `<p class="note" style="color:var(--ink)">The bottleneck: ${hard.map(([k, p]) => `${esc(label(k))} T${TGT[k] + 1}+ lands at most ${pc(p)} of the time`).join(', and ')}. Needing all of them at once multiplies those odds. Drop a mod or lower a tier, buy a base that already has the hardest one (ideally fractured), or work it step by step on the bench below.</p>` })()}
     </div><div class="body">
-      ${FEAT.map(r => `<div class="plan" style="border:1px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:12px"><div class="ph"><strong style="font-family:Cinzel,serif;color:var(--gold)">${r.tag}: ${esc(r.rt.name)}</strong><span style="color:var(--dim)">${esc(r.rt.desc)}</span></div>
+      ${SHOWN.length > 1 ? `<p class="note" style="margin:0 0 6px">Pick how you want to start:</p><div class="row" id="c-grp" style="flex-wrap:wrap;margin:0 0 12px">${SHOWN.map((g, i) => `<button class="btn${i ? ' alt' : ''}" data-grp="${esc(g)}" style="flex:1 1 140px">${esc(gName(g))}</button>`).join('')}</div>` : ''}
+      ${FEAT.map(r => `<div class="plan" data-g="${esc(r.grp)}" ${r.grp !== SHOWN[0] ? 'hidden' : ''} style="border:1px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:12px"><div class="ph"><strong style="font-family:Cinzel,serif;color:var(--gold)">${r.tag}: ${esc(r.rt.name)}</strong><span style="color:var(--dim)">${esc(r.rt.desc)}</span></div>
         <div class="kv"><div>Success per try<b>${pc(r.p)}</b></div><div>Cost per try<b>${hasPx ? esc(EL.exDiv(r.cost)) : '?'}${r.rt.buyUrl ? ' + base' : ''}</b></div><div>Avg to success<b>${hasPx && r.p > 0 ? esc(EL.exDiv(exp(r))) : '—'}${r.rt.buyUrl ? ' + base' : ''}</b></div></div>
         <ol>${r.rt.steps().map(s => `<li>${esc(s)}</li>`).join('')}</ol>
         ${r.rt.buyUrl ? `<a class="btn alt" href="${esc(r.rt.buyUrl())}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Find the base on trade</a>` : ''}
@@ -580,6 +588,7 @@ $('go-craft').onclick = async () => {
       </ul>
       <div class="row">${FEAT.length ? '' : best && best.rt.next ? `<button class="btn" data-guide="${R.indexOf(best)}">Craft the cheapest way, step by step</button>` : ''}<button class="btn alt" onclick="document.getElementById('bench').scrollIntoView({behavior:'smooth'})">Free bench</button></div>
     </div></div>`;
+    el.querySelectorAll('#c-grp [data-grp]').forEach(b => b.onclick = () => { el.querySelectorAll('#c-grp [data-grp]').forEach(x => x.classList.toggle('alt', x !== b)); el.querySelectorAll('.plan[data-g]').forEach(c => c.hidden = c.dataset.g !== b.dataset.grp) });
     LASTR = [...R, ...FEAT]; el.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => startGuide(LASTR[+b.dataset.guide]));
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

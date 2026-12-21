@@ -342,7 +342,7 @@ function smartPlan(cfg) {
     if (cfg.fin === 'forge' && !st.forged && !it.mods.some(x => x.f)) { st.forged = 1;
       const need = new Set(missing(it).filter(k => k[0] === 'N').map(side)); const marks = {}; let bl = !bT.length || hasT(it, bT[0]);
       it.mods.forEach((x, i) => { if (x.d || !useless(it, x)) return; if (!bl && side(x.k) === 'S') { marks[i] = 'blood'; bl = true } else if (need.has(side(x.k))) marks[i] = 'forge' });
-      if (Object.keys(marks).length) return { a: 'forge', t: 2, om: { marks } } }
+      if (Object.keys(marks).length && worth(st, Object.values(marks).reduce((a, m) => a + cost(m === 'blood' ? vial() : FK.mark[2]), 0))) return { a: 'forge', t: 2, om: { marks } } }
     if (cfg.fin === 'chaos' || cfg.fin === 'repair') {
       const m = missing(it).filter(k => k[0] === 'N')[0]; if (m) { const s = side(m), junk = it.mods.some(x => side(x.k) === s && !x.f && !x.d && useless(it, x));
         if (open(it, s) && (st.fx || 0) < (cfg.n || 3) + 1) return { a: 'exalt', t: 2, om: { [s === 'P' ? 'sinEx' : 'dexEx']: 1 } };
@@ -351,7 +351,7 @@ function smartPlan(cfg) {
     if (cfg.fin === 'frac') {
       if (!st.fr) { st.fr = 1; if (ACT.frac.need(it) === true && it.mods.some(x => !x.d && TGT[x.k] != null && hasT(it, x.k))) return { a: 'frac' } }
       if ((st.rep || 0) < 2) { const m = missing(it).filter(k => k[0] === 'N')[0]; if (m) { const s = side(m);
-        if (!open(it, s)) { if (it.mods.some(x => side(x.k) === s && !x.f && !x.d && useless(it, x))) { st.rep = (st.rep || 0) + 1; return { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } } } }
+        if (!open(it, s)) { if (it.mods.some(x => side(x.k) === s && !x.f && !x.d && useless(it, x)) && worth(st, actCost({ a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } }) + actCost({ a: 'exalt', t: 2, om: { sinEx: 1 } }))) { st.rep = (st.rep || 0) + 1; return { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } } } }
         else return { a: 'exalt', t: 2, om: { [s === 'P' ? 'sinEx' : 'dexEx']: 1 } } } }
     }
     return null;

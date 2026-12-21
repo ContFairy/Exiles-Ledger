@@ -15,19 +15,24 @@ concurrency:
 jobs:
   rates:
     runs-on: ubuntu-latest
-    timeout-minutes: 345
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch every 30 minutes
+      - name: Fetch every 30 minutes, live on the hour and half hour
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for i in $(seq 1 11); do
+          end=$(( $(date +%s) + 5*3600 + 1200 ))
+          while :; do
+            # next :00 or :30, starting 2 minutes early so the commit and the Pages deploy are live by then
+            slot=$(( ( $(date +%s) + 120 + 1799 ) / 1800 * 1800 ))
+            [ $slot -gt $end ] && break
+            sleep $(( slot - 120 - $(date +%s) ))
             git pull --rebase -q || true
-            python3 tools/fetch_rates.py || echo "fetch failed, trying again next round"
+            SLOT=$slot python3 tools/fetch_rates.py || echo "fetch failed, trying again next round"
             git add data/pairs.json
-            git diff --cached --quiet || (git commit -q -m "Exchange rates $(date -u +'%Y-%m-%d %H:%M UTC')" && (git push -q || (git pull --rebase -q && git push -q)))
-            [ "$i" -lt 11 ] && sleep 1800
+            git diff --cached --quiet || (git commit -q -m "Exchange rates $(date -u -d @$slot +'%Y-%m-%d %H:%M UTC')" && (git push -q || (git pull --rebase -q && git push -q))) || true
+            sleep 150
           done
       - name: Start the next run
         if: always()

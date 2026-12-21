@@ -68,7 +68,8 @@ def main():
             if h >= newest - 3600:
                 row[5] += va; row[6] += vb
     names = json.load(open(os.path.join(ROOT, 'tools', 'cx_names.json'), encoding='utf-8'))
-    out = {'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'hourFrom': hours[0][0], 'hourTo': newest + 3600,
+    slot = int(os.environ.get('SLOT') or 0)
+    out = {'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'slot': slot or None, 'hourFrom': hours[0][0], 'hourTo': newest + 3600,
            'hours': len(hours), 'source': 'Path of Exile 2 Currency Exchange, official hourly digest', 'leagues': {}, 'names': {}}
     used = set()
     for lg, pairs in agg.items():

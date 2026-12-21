@@ -16,6 +16,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+.cs-btn{width:100%;min-height:48px;padding:10px 40px 10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;text-align:left;position:relative;color:var(--ink)}
+.cs-btn::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:translateY(-70%) rotate(45deg)}
+.cs-btn:disabled{opacity:.55}
+.cs-wrap{position:fixed;inset:0;z-index:60;background:#000a;display:flex;align-items:flex-end}
+.cs-sheet{width:100%;max-height:78vh;display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--gold);border-radius:16px 16px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.cs-sheet h4{margin:0 0 8px;font-family:Cinzel,serif;color:var(--gold);font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.cs-list{overflow-y:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+.cs-list button{display:block;width:100%;text-align:left;min-height:46px;padding:10px 12px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink)}
+.cs-list button.on{color:var(--gold);font-weight:700}
+.cs-list .cs-g{padding:10px 12px 4px;color:var(--dim);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+
 [hidden]{display:none!important}
 :root{color-scheme:dark;--bg:#0f0c09;--panel:#1a1510;--p2:#221b13;--line:#3a2e20;--ink:#e8dcc4;--dim:#a8977a;--gold:#d4af6a;--uniq:#d07a35;--rare:#f2e46a;--magic:#8f97ff;--good:#7fc46a;--bad:#e0604f}
 *{box-sizing:border-box;min-width:0}
@@ -78,7 +89,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 48 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 49 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -256,9 +267,6 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 <section class="view" id="v-craft">
   <h2 style="font-size:26px">Plan a craft</h2>
   <div id="favs"></div>
-  <label for="c-find">Find a base</label>
-  <input id="c-find" type="search" autocomplete="off" placeholder="e.g. kris, greatsword, evasion helmet, ring">
-  <div class="sugg" id="c-findsugg"></div>
   <label for="c-slot">Item slot</label>
   <select id="c-slot"></select>
   <label for="c-sub">Defence or weapon type</label>
@@ -315,8 +323,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
       <div class="row"><button class="btn alt" id="b-manual">Match my item</button></div>
       <div id="b-man" hidden>
         <label for="m-rar">Rarity</label><select id="m-rar"><option value="n">Normal</option><option value="m">Magic</option><option value="r">Rare</option></select>
-        <label for="m-modfind">Add a mod</label><input id="m-modfind" type="search" autocomplete="off" placeholder="Type to filter, e.g. attack speed">
-        <select id="m-mod" style="margin-top:6px"></select>
+        <label for="m-mod">Add a mod</label><select id="m-mod"></select>
         <label for="m-tier">Tier</label><select id="m-tier"></select>
         <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="m-frac" style="width:20px;height:20px">Fractured</label>
         <div class="row"><button class="btn alt" id="m-add">Add mod</button></div>
@@ -1338,6 +1345,38 @@ window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX},get LG(){return LG}
 }
 </script>
 <script src="craft.js"></script>
+<script>
+// Searchable dropdowns: tap the field, type to whittle the list down, or just scroll. The real <select> stays underneath
+// (hidden) so everything else keeps working; the button follows its value and options.
+(function(){
+  const desc=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  function enhance(sel,title){ if(!sel||sel.dataset.cs)return; sel.dataset.cs=1;
+    const btn=document.createElement('button');btn.type='button';btn.className='cs-btn';btn.id=sel.id+'-cs';sel.style.display='none';sel.after(btn);
+    const lab=document.querySelector(`label[for="${sel.id}"]`);if(lab)lab.htmlFor=btn.id;
+    const sync=()=>{const o=sel.options[sel.selectedIndex];btn.textContent=o?o.textContent:'—';btn.disabled=sel.disabled||!sel.options.length};
+    Object.defineProperty(sel,'value',{get(){return desc.get.call(this)},set(v){desc.set.call(this,v);sync()},configurable:true});
+    new MutationObserver(sync).observe(sel,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+    sel.addEventListener('change',sync);sync();
+    btn.onclick=()=>{
+      const wrap=document.createElement('div');wrap.className='cs-wrap';
+      wrap.innerHTML=`<div class="cs-sheet" role="dialog" aria-label="${title}"><h4><span>${title}</span><button type="button" class="copy" data-x>Close</button></h4><input type="search" placeholder="Type to search" autocomplete="off"><div class="cs-list"></div></div>`;
+      document.body.appendChild(wrap);const inp=wrap.querySelector('input'),list=wrap.querySelector('.cs-list');
+      const items=[];[...sel.children].forEach(c=>{if(c.tagName==='OPTGROUP'){items.push({g:c.label});[...c.children].forEach(o=>items.push({o}))}else items.push({o:c})});
+      const draw=()=>{const q=inp.value.toLowerCase().trim().split(/\s+/).filter(Boolean);let html='',pend=null,n=0;
+        items.forEach((it,i)=>{if(it.g!=null){pend=it.g;return}const t=it.o.textContent;if(q.length&&!q.every(w=>t.toLowerCase().includes(w)))return;
+          if(pend!=null){html+=`<div class="cs-g">${pend}</div>`;pend=null}n++;html+=`<button type="button" data-i="${i}" class="${it.o.selected?'on':''}" ${it.o.disabled?'disabled':''}>${t.replace(/</g,'&lt;')}</button>`});
+        list.innerHTML=html||'<p class="note" style="padding:8px 12px">Nothing matches.</p>'};
+      const close=()=>wrap.remove();
+      wrap.onclick=e=>{if(e.target===wrap||e.target.dataset.x!=null)close();const b=e.target.closest('.cs-list button');if(b){const o=items[+b.dataset.i].o;sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));close()}};
+      inp.oninput=draw;draw();list.querySelector('.on')?.scrollIntoView({block:'center'});setTimeout(()=>inp.focus(),50);
+    };
+  }
+  window.enhanceSelect=enhance;
+  const go=()=>[['c-slot','Item slot'],['c-sub','Defence or weapon type'],['c-base','Base type'],['b-act','Action'],['b-tier','Version'],['m-mod','Add a mod'],['m-tier','Tier'],['m-rem','Remove a mod']].forEach(([id,t])=>enhance(document.getElementById(id),t));
+  if(document.readyState==='loading')addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
+
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>

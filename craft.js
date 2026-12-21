@@ -432,18 +432,7 @@ const curBase = () => G.byName[$('c-base').value.toLowerCase()];
 const save = () => store.set('craft', { slot: $('c-slot').value, sub: $('c-sub').value, base: $('c-base').value, ilvl: $('c-ilvl').value });
 function onBase() { const b = curBase(); if (!b) return; setup(b); TGT = {}; AUTO = new Set(); defUI(); $('c-fav').textContent = store.get('favs', []).some(f => f.base === b.name) ? '★' : '☆'; save(); renderMods(); resetBench() }
 $('c-slot').onchange = () => { fillSub(); fillBase() };
-// type part of a base name, a slot (dagger, helmet, ring) or a defence type (armour, evasion, energy shield) and tap one
-const DEFW = { str: 'armour', dex: 'evasion', int: 'energy shield es' };
-const TALIAS = { 'two hand sword': 'greatsword 2h two-handed twohand', 'one hand sword': 'sword 1h one-handed', 'two hand mace': 'maul warhammer 2h two-handed', 'one hand mace': 'mace 1h', 'two hand axe': '2h two-handed greataxe', 'one hand axe': 'axe 1h', 'body armour': 'chest body armor', 'helmet': 'helm hat head', 'gloves': 'hands gauntlets', 'boots': 'feet shoes', 'quarterstaff': 'staff', 'focus': 'off-hand offhand', 'shield': 'off-hand offhand', 'buckler': 'off-hand offhand shield', 'quiver': 'off-hand offhand', 'amulet': 'necklace jewellery jewelry', 'ring': 'jewellery jewelry', 'belt': 'jewellery jewelry' };
-$('c-find').oninput = () => {
-  const q = $('c-find').value.toLowerCase().trim().split(/\s+/).filter(Boolean), box = $('c-findsugg');
-  if (!q.length) { box.innerHTML = ''; return }
-  const txt = b => `${b.name} ${b.type} ${TALIAS[b.type.toLowerCase()] || ''} ${b.sub || ''} ${(b.sub || '').split(/[_/ ]+/).map(x => DEFW[x.toLowerCase()] || '').join(' ')} ${b.imp || ''}`.toLowerCase();
-  const sc = b => { const n = b.name.toLowerCase(), j = q.join(' '); return (n.startsWith(j) ? 3 : n.includes(j) ? 2 : 0) + (b.type.toLowerCase().includes(j) ? 1 : 0) };
-  const hits = G.bases.filter(b => !b.tags.has('runeforged') && q.every(w => txt(b).includes(w))).sort((a, b) => sc(b) - sc(a) || b.req - a.req).slice(0, 10);
-  box.innerHTML = hits.length ? hits.map((b, i) => `<button type="button" data-i="${i}"><span>${esc(b.name)}<br><small>${esc(b.type)}${b.sub && b.sub !== '—' ? ' · ' + esc(b.sub) : ''}${b.imp ? ' · ' + esc(b.imp) : ''}</small></span><b>${b.req ? 'lvl ' + b.req : ''}</b></button>`).join('') : '<p class="note" style="margin:6px 0">No base matches.</p>';
-  box.querySelectorAll('button').forEach(el => el.onclick = () => { const b = hits[+el.dataset.i]; $('c-slot').value = b.type; fillSub(b.sub || '—'); fillBase(b.name); $('c-find').value = ''; box.innerHTML = '' });
-}; $('c-sub').onchange = () => fillBase(); $('c-base').onchange = onBase;
+$('c-sub').onchange = () => fillBase(); $('c-base').onchange = onBase;
 $('c-ilvl').oninput = () => { save(); renderMods(); renderBench(); $('d-res').innerHTML = '' };
 $('c-q').oninput = renderMods;
 $('c-fav').onclick = () => { const b = curBase(); if (!b) return; let f = store.get('favs', []); if (f.some(x => x.base === b.name)) f = f.filter(x => x.base !== b.name); else f.push({ slot: $('c-slot').value, sub: $('c-sub').value, base: b.name, ilvl: $('c-ilvl').value }); store.set('favs', f); $('c-fav').textContent = f.some(x => x.base === b.name) ? '★' : '☆'; renderFavs() };
@@ -799,9 +788,7 @@ $('b-find').oninput = () => {
   box.innerHTML = hits.length ? hits.map((x, i) => `<button type="button" data-i="${i}"><span>${esc(x.n)}${x.sub ? `<br><small>${esc(x.sub)}</small>` : ''}</span><b>${px(x.n) != null ? esc(EL.exDiv(px(x.n))) : ''}</b></button>`).join('') : '<p class="note" style="margin:6px 0">Nothing matches.</p>';
   box.querySelectorAll('button').forEach(b => b.onclick = () => { const x = hits[+b.dataset.i]; $('b-act').value = x.a; $('b-omens').innerHTML = ''; renderBench(); if (x.v != null) { $('b-tier').value = x.v; odds() } $('b-find').value = ''; box.innerHTML = ''; $('b-act').scrollIntoView({ behavior: 'smooth', block: 'center' }) });
 };
-$('m-modfind').oninput = () => { const q = $('m-modfind').value.toLowerCase().trim().split(/\s+/).filter(Boolean), sel = $('m-mod'); if (!sel.dataset.all) return;
-  const all = JSON.parse(sel.dataset.all), keep = all.filter(([, t]) => q.every(w => t.toLowerCase().includes(w)));
-  sel.innerHTML = (keep.length ? keep : all).map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(''); sel.onchange?.() };
+
 $('b-roll').onclick = () => { const args = benchArgs(); if (check(ITEM, args) !== true) return; const it = clone(ITEM); const sp = ACT[args.a].run(it, args.t, args.om, args.e); if (!sp) return flash('That didn\'t do anything here. Check the item and omens.'); HIST.push([clone(ITEM), SPENT]); ITEM = it; SPENT += sp.reduce((s, x) => s + cost(x), 0); document.querySelectorAll('#b-omens input').forEach(x => x.checked = false); renderBench() };
 $('b-undo').onclick = () => { const h = HIST.pop(); if (h) { ITEM = h[0]; SPENT = h[1]; renderBench() } };
 $('b-reset').onclick = resetBench;
@@ -816,7 +803,7 @@ $('b-manual').onclick = () => { const box = $('b-man'); box.hidden = !box.hidden
 function fillManual() {
   const il = ILVL(), all = [...Object.keys(NG), ...Object.keys(DG), ...Object.keys(BG)].filter(k => tiersOf(k).some(m => m.lvl <= il));
   const mm = all.sort((a, b) => label(a).localeCompare(label(b))).map(k => [k, `${k[0] === 'D' ? '[Desecrated] ' : k[0] === 'B' ? '[Bloodforged] ' : ''}${side(k)}: ${label(k)}`]);
-  $('m-mod').dataset.all = JSON.stringify(mm); $('m-mod').innerHTML = mm.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(''); if ($('m-modfind')) $('m-modfind').value = '';
+  $('m-mod').dataset.all = JSON.stringify(mm); $('m-mod').innerHTML = mm.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
   fillManTier();
   $('m-rem').innerHTML = ITEM.mods.map((x, i) => `<option value="${i}">${esc(label(x.k))} T${tierNo(x.k, x.lvl)}</option>`).join('') || '<option value="">Nothing to remove</option>';
 }

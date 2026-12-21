@@ -78,7 +78,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 47 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 48 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -256,6 +256,9 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 <section class="view" id="v-craft">
   <h2 style="font-size:26px">Plan a craft</h2>
   <div id="favs"></div>
+  <label for="c-find">Find a base</label>
+  <input id="c-find" type="search" autocomplete="off" placeholder="e.g. kris, greatsword, evasion helmet, ring">
+  <div class="sugg" id="c-findsugg"></div>
   <label for="c-slot">Item slot</label>
   <select id="c-slot"></select>
   <label for="c-sub">Defence or weapon type</label>

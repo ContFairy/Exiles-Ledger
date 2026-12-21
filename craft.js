@@ -431,7 +431,19 @@ function fillBase(want) { const l = [...(BY[$('c-slot').value]?.[$('c-sub').valu
 const curBase = () => G.byName[$('c-base').value.toLowerCase()];
 const save = () => store.set('craft', { slot: $('c-slot').value, sub: $('c-sub').value, base: $('c-base').value, ilvl: $('c-ilvl').value });
 function onBase() { const b = curBase(); if (!b) return; setup(b); TGT = {}; AUTO = new Set(); defUI(); $('c-fav').textContent = store.get('favs', []).some(f => f.base === b.name) ? '★' : '☆'; save(); renderMods(); resetBench() }
-$('c-slot').onchange = () => { fillSub(); fillBase() }; $('c-sub').onchange = () => fillBase(); $('c-base').onchange = onBase;
+$('c-slot').onchange = () => { fillSub(); fillBase() };
+// type part of a base name, a slot (dagger, helmet, ring) or a defence type (armour, evasion, energy shield) and tap one
+const DEFW = { str: 'armour', dex: 'evasion', int: 'energy shield es' };
+const TALIAS = { 'two hand sword': 'greatsword 2h two-handed twohand', 'one hand sword': 'sword 1h one-handed', 'two hand mace': 'maul warhammer 2h two-handed', 'one hand mace': 'mace 1h', 'two hand axe': '2h two-handed greataxe', 'one hand axe': 'axe 1h', 'body armour': 'chest body armor', 'helmet': 'helm hat head', 'gloves': 'hands gauntlets', 'boots': 'feet shoes', 'quarterstaff': 'staff', 'focus': 'off-hand offhand', 'shield': 'off-hand offhand', 'buckler': 'off-hand offhand shield', 'quiver': 'off-hand offhand', 'amulet': 'necklace jewellery jewelry', 'ring': 'jewellery jewelry', 'belt': 'jewellery jewelry' };
+$('c-find').oninput = () => {
+  const q = $('c-find').value.toLowerCase().trim().split(/\s+/).filter(Boolean), box = $('c-findsugg');
+  if (!q.length) { box.innerHTML = ''; return }
+  const txt = b => `${b.name} ${b.type} ${TALIAS[b.type.toLowerCase()] || ''} ${b.sub || ''} ${(b.sub || '').split(/[_/ ]+/).map(x => DEFW[x.toLowerCase()] || '').join(' ')} ${b.imp || ''}`.toLowerCase();
+  const sc = b => { const n = b.name.toLowerCase(), j = q.join(' '); return (n.startsWith(j) ? 3 : n.includes(j) ? 2 : 0) + (b.type.toLowerCase().includes(j) ? 1 : 0) };
+  const hits = G.bases.filter(b => !b.tags.has('runeforged') && q.every(w => txt(b).includes(w))).sort((a, b) => sc(b) - sc(a) || b.req - a.req).slice(0, 10);
+  box.innerHTML = hits.length ? hits.map((b, i) => `<button type="button" data-i="${i}"><span>${esc(b.name)}<br><small>${esc(b.type)}${b.sub && b.sub !== '—' ? ' · ' + esc(b.sub) : ''}${b.imp ? ' · ' + esc(b.imp) : ''}</small></span><b>${b.req ? 'lvl ' + b.req : ''}</b></button>`).join('') : '<p class="note" style="margin:6px 0">No base matches.</p>';
+  box.querySelectorAll('button').forEach(el => el.onclick = () => { const b = hits[+el.dataset.i]; $('c-slot').value = b.type; fillSub(b.sub || '—'); fillBase(b.name); $('c-find').value = ''; box.innerHTML = '' });
+}; $('c-sub').onchange = () => fillBase(); $('c-base').onchange = onBase;
 $('c-ilvl').oninput = () => { save(); renderMods(); renderBench(); $('d-res').innerHTML = '' };
 $('c-q').oninput = renderMods;
 $('c-fav').onclick = () => { const b = curBase(); if (!b) return; let f = store.get('favs', []); if (f.some(x => x.base === b.name)) f = f.filter(x => x.base !== b.name); else f.push({ slot: $('c-slot').value, sub: $('c-sub').value, base: b.name, ilvl: $('c-ilvl').value }); store.set('favs', f); $('c-fav').textContent = f.some(x => x.base === b.name) ? '★' : '☆'; renderFavs() };

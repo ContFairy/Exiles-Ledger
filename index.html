@@ -78,7 +78,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 44 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 45 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -214,6 +214,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
     <p style="margin:8px 0 0">The rates are what each market <b>averaged</b> over recent hours. Every market has buyers paying a bit more and sellers asking a bit less, and the average sits in between. So a loop usually isn't instant: you place each order at about the rate shown and wait for someone to fill it. That's flipping across three markets.</p>
     <p style="margin:8px 0 0">It's only instant money if, holding Alt in game, you can fill all three steps right now at the rates shown or better. That's rare, and gone within minutes when it happens.</p>
   </details>
+  <p style="margin:10px 0 0;padding:10px 12px;border:1px solid var(--gold);border-radius:10px;font-size:14px"><b>These are average fill prices, not the instant price.</b> Taking the best offer right now usually costs more (on Dec 21, Chaos → Gemcutter's averaged 4.5 per Chaos but the instant offer was 3.4). Either place each order at the rate shown and wait for it to fill, or open “Check it with the ratios you see in game” on a loop before you trade.</p>
   <p class="note" id="lp-age"></p>
   <div id="lp-core"></div>
   <h3 id="lp-head" style="margin-top:18px">Loops across the market</h3>
@@ -1065,7 +1066,9 @@ function lpTick(){if(!PAIRS)return;const due=(PAIRS.slot?PAIRS.slot*1000+LP_EVER
   document.querySelectorAll('.lp-cd').forEach(e=>e.textContent=txt);
   if(left<=0&&Date.now()>lpNextTry){lpNextTry=Date.now()+20e3;loadPairs()}}
 setInterval(lpTick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){lpNextTry=0;lpTick()}});
-let LPTIME='';
+let LPTIME='',LPLIVE=null;const LPC=[];
+document.addEventListener('input',e=>{const d=e.target.closest?.('.lp-live');if(d&&LPLIVE)LPLIVE(d)});
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('lp-live')&&e.target.open&&LPLIVE)LPLIVE(e.target)},true);
 const LP_HELP={sort:{pct:['Biggest margin','Highest % return. Good when you only have a little currency to work with.'],
   ex:['Most profit per loop','Most total currency made per loop. Usually better if you can afford the starting amount.'],
   busy:['Busiest markets','Every step trades in big volume. Smaller gaps, but the prices are the most reliable and orders fill.']},
@@ -1127,7 +1130,7 @@ function renderLoops(){
       if(!first&&p.ratio-1>=(L.p-1)*.75)first=p}
     return first||best};
   const card=(L,i)=>{
-    const P=L.P||bestPlan(L);if(!P||P.profit<=0)return '';
+    const P=L.P||bestPlan(L);if(!P||P.profit<=0)return '';const id=LPC.push(L)-1;
     const nm=(c,n)=>`${n.toLocaleString()}× ${esc(N[c])}`;
     const steps=P.steps.map(x=>`<li><b>Give ${nm(x.from,x.give)}</b> for <b>${nm(x.to,x.get)}</b><br><small style="color:var(--dim)">${x.r>=1?`Average: 1 ${esc(N[x.from])} = ${amt(x.r)} ${esc(N[x.to])}. Break-even: ${amt(x.r/L.p)} each.`:`Average: 1 ${esc(N[x.to])} costs ${amt(1/x.r)} ${esc(N[x.from])}. Break-even: ${amt(1/x.r*L.p)} each.`}${(()=>{const l=x.leg;if(!l)return '';const fewTo=l.ub1<=l.u1,n=fewTo?l.ub1:l.u1,c=fewTo?x.to:x.from;return n<25?`<br><span style="color:var(--bad)">Thin market: only ${n.toLocaleString()} ${esc(N[c])} traded here in the last hour, so this price can be off. Check it in game.</span>`:`<br>${n.toLocaleString()} ${esc(N[c])} traded here in the last hour.`})()}</small></li>`).join('');
     const pct=Math.round((P.ratio-1)*1000)/10,wild=pct>25;
@@ -1137,9 +1140,19 @@ function renderLoops(){
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="color:var(--gold);font-size:17px">${L.cyc.map(x=>esc(N[x])).join(' → ')} → ${esc(N[L.cyc[0]])}</b><b class="${pct>=10?'t1':pct>=5?'t2':'t3'}" style="flex:none;white-space:nowrap;padding:3px 10px;border-radius:8px;font-size:15px">+${pct}%</b></div>
       <ol class="pl" style="margin-top:8px">${steps}</ol>
       <p style="margin:6px 0 0"><b>You started with ${nm(L.cyc[0],P.S)} and end with ${endTxt}: profit ≈ ${esc(exDiv(P.profit))} per loop.</b></p>
+      <details class="lp-live" data-id="${id}" style="margin-top:8px"><summary style="color:var(--gold);font-weight:700">Check it with the ratios you see in game</summary>
+        <p class="note" style="margin:6px 0">Type what the exchange offers right now for each step. The app works out the real result before you commit.</p>
+        ${L.legs.map((l,j)=>{const a=L.cyc[j],b=L.cyc[(j+1)%3];return l.r>=1?`<label style="font-weight:500">1 ${esc(N[a])} gets how many ${esc(N[b])}?</label><input type="number" inputmode="decimal" step="any" data-j="${j}" value="${amt(l.r)}">`:`<label style="font-weight:500">1 ${esc(N[b])} costs how many ${esc(N[a])}?</label><input type="number" inputmode="decimal" step="any" data-j="${j}" data-inv="1" value="${amt(1/l.r)}">`}).join('')}
+        <p class="lp-out" style="margin:8px 0 0;font-weight:700"></p></details>
       <p style="margin:8px 0 0;font-size:13px;color:var(--gold)">Rates as of ${LPTIME} · <span class="lp-cd"></span></p>
       <p class="note" style="margin:4px 0 0">Smallest start that keeps most of the gap in whole orbs. Thinnest step: ≈ ${esc(exDiv(L.thin))} traded in the last 2h · latest hour ${L.p1>=1?'+':''}${Math.round((L.p1-1)*1000)/10}%</p>
     </div></div>`};
+  LPC.length=0;
+  const live=d=>{const L=LPC[+d.dataset.id];if(!L)return;const legs=L.legs.map((l,j)=>{const inp=d.querySelector(`[data-j="${j}"]`),v=parseFloat(inp.value);return {...l,r:v>0?(inp.dataset.inv?1/v:v):l.r}});
+    const L2={...L,legs,p:legs.reduce((m,l)=>m*l.r,1)},P=bestPlan({...L2,p:Math.max(L2.p,1.0001)})||plan(L2,1),o=d.querySelector('.lp-out');
+    const pct=Math.round((P.ratio-1)*1000)/10;o.style.color=P.profit>0?'var(--good)':'var(--bad)';
+    o.textContent=P.profit>0?`At these ratios: +${pct}%, about ${exDiv(P.profit)} per loop starting with ${P.S}× ${N[L.cyc[0]]}.`:`At these ratios you lose ${Math.abs(pct)}% (${exDiv(-P.profit)} per loop). Don't do it.`};
+  LPLIVE=live;
   // rank by what you'd actually make in whole orbs
   const sortBy=$('lp-sort').value;
   const ranked=loops.filter(L=>!(L.cyc.includes(IDV)&&L.cyc.includes(ICH)&&L.cyc.includes(IEX))).map(L=>({...L,P:bestPlan(L)})).filter(L=>L.P&&L.P.profit>0)

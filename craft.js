@@ -314,7 +314,7 @@ function smartPlan(cfg) {
         else if (it.mods.every(x => useless(it, x))) return (px('Orb of Annulment') || 0) > 3 ? { a: 'scrap' } : { a: 'annul', t: 0, om: {} };
         else st.noEss = 1;
       }
-      if (!e && it.mods.length < 2 && !st.aug) { st.aug = 1; return { a: 'aug', t } }
+      if (!e && !cfg.buy && it.mods.length < 2 && !st.aug) { st.aug = 1; return { a: 'aug', t } }
       const s = cfg.fin === 'pess' && pe && !hasT(it, pe.key) && !missing(it).some(k => k[0] === 'N') ? (side(pe.key) === 'P' ? 'S' : 'P') : sideOf(it, true); return { a: 'regal', t, om: s ? { [s === 'P' ? 'sinCor' : 'dexCor']: 1 } : {} };
     }
     const hasDes = it.mods.some(x => x.d) || !!it.hid, tries = st.des || 0, maxTries = cfg.des ? 1 + (cfg.retry || 0) : 0;
@@ -538,8 +538,8 @@ $('go-craft').onclick = async () => {
   const cand = [...new Set([...mid.slice().sort((a, b) => b.p - a.p).slice(0, 5), ...mid.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, 5)])];
   const fin = [];
   for (let i = 0; i < cand.length; i++) { el.innerHTML = `<div class="prog" role="status">Checking the best ${cand.length} closely… ${i + 1}/${cand.length}</div>`; await wait(); fin.push({ rt: cand[i].rt, ...simulate(cand[i].rt, 2000) }) }
-  const bOdds = fin.slice().sort((a, b) => b.p - a.p)[0], bVal = fin.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b))[0];
-  const FEAT = [...(bOdds && bOdds.p > 0 ? [{ ...bOdds, tag: 'Best odds' }] : []), ...(bVal && bVal.rt !== bOdds?.rt ? [{ ...bVal, tag: 'Best value' }] : [])];
+  const bOdds = fin.slice().sort((a, b) => (b.p - a.p) || (a.cost - b.cost))[0], bVal = fin.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b))[0];
+  const FEAT = [...(bOdds && bOdds.p > 0 ? [{ ...bOdds, tag: 'Best odds' }] : []), ...(bVal && bVal.rt !== bOdds?.rt && xp(bVal) < xp(bOdds) * .95 ? [{ ...bVal, tag: 'Best value' }] : [])];
   el.innerHTML = '<div class="prog" role="status">Comparing single-tool routes…</div>'; await wait();
   {
     let R = FROMBENCH() ? [] : routes().map(rt => ({ rt, ...simulate(rt, 2500) }));
@@ -556,7 +556,7 @@ $('go-craft').onclick = async () => {
         return `<p class="note" style="color:var(--ink)">The bottleneck: ${hard.map(([k, p]) => `${esc(label(k))} T${TGT[k] + 1}+ lands at most ${pc(p)} of the time`).join(', and ')}. Needing all of them at once multiplies those odds. Drop a mod or lower a tier, buy a base that already has the hardest one (ideally fractured), or work it step by step on the bench below.</p>` })()}
     </div><div class="body">
       ${FEAT.map(r => `<div class="plan" style="border:1px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:12px"><div class="ph"><strong style="font-family:Cinzel,serif;color:var(--gold)">${r.tag}: ${esc(r.rt.name)}</strong><span style="color:var(--dim)">${esc(r.rt.desc)}</span></div>
-        <div class="kv"><div>Success per try<b>${pc(r.p)}</b></div><div>Cost per try<b>${hasPx ? esc(EL.exDiv(r.cost)) : '?'}</b></div><div>Avg to success<b>${hasPx && r.p > 0 ? esc(EL.exDiv(exp(r))) : '—'}</b></div></div>
+        <div class="kv"><div>Success per try<b>${pc(r.p)}</b></div><div>Cost per try<b>${hasPx ? esc(EL.exDiv(r.cost)) : '?'}${r.rt.buyUrl ? ' + base' : ''}</b></div><div>Avg to success<b>${hasPx && r.p > 0 ? esc(EL.exDiv(exp(r))) : '—'}${r.rt.buyUrl ? ' + base' : ''}</b></div></div>
         <ol>${r.rt.steps().map(s => `<li>${esc(s)}</li>`).join('')}</ol>
         ${r.rt.buyUrl ? `<a class="btn alt" href="${esc(r.rt.buyUrl())}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Find the base on trade</a>` : ''}
         <button class="btn" data-guide="${R.length + FEAT.indexOf(r)}" style="width:100%;margin-top:10px">Craft this way, step by step</button></div>`).join('')}
@@ -605,7 +605,8 @@ function stepName(d) {
 function lookFor(d, it) {
   const miss = missing(it), want = s => miss.filter(k => k[0] === 'N' && (!s || side(k) === s));
   const s = d.om?.sinEx || d.om?.sinCor ? 'P' : d.om?.dexEx || d.om?.dexCor ? 'S' : null;
-  if (d.a === 'ess') return `It adds ${label(d.e.key)}${d.e.perfect || d.e.corrupted ? ` and removes a random ${side(d.e.key) === 'P' ? 'prefix' : 'suffix'}` : ''}.`;
+  if (d.a === 'ess') return `It adds ${label(d.e.key)}${d.e.perfect || d.e.corrupted ? ` and removes a random ${d.om?.sinCr ? 'prefix' : d.om?.dexCr ? 'suffix' : 'mod'}` : ''}.`;
+  if (d.a === 'regal' && GUIDE?.rt?.cfg?.fin === 'pess' && (d.om?.sinCor || d.om?.dexCor)) return `It makes the item rare. The new ${d.om.sinCor ? 'prefix' : 'suffix'} doesn't matter: it's what the Perfect Essence will remove later.`;
   if (d.a === 'alch') return `It makes the item rare with 4 mods: 3 ${d.om?.sinAl ? 'prefixes' : 'suffixes'} and 1 ${d.om?.sinAl ? 'suffix' : 'prefix'}. Hoping for: ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}. Then copy the result with “Match my item”.`;
   if (d.a === 'chaos') return `It removes a random ${d.om?.sinEr ? 'prefix' : d.om?.dexEr ? 'suffix' : 'mod'} (it can take a good one) and adds a random mod, level 50+. Hoping for: ${missing(it).filter(k => k[0] === 'N').map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}. Copy the result with “Match my item”.`;
   if (d.a === 'scrap') return `The transmute took the essence's side without a target. A new white base (about 1 ex) is cheaper than an Orb of Annulment (${EL.exDiv(px('Orb of Annulment'))}). Practise or “I did it” resets the bench to a white base.`;

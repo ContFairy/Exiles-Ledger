@@ -548,8 +548,9 @@ $('go-craft').onclick = async () => {
     const cand = [...new Set([...mid.slice().sort((a, b) => b.p - a.p).slice(0, g ? 3 : 5), ...mid.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, g ? 3 : 5)])], fin = [];
     for (let i = 0; i < cand.length; i++) { el.innerHTML = `<div class="prog" role="status">${esc(gName(g))}: checking the best ${cand.length} closely… ${i + 1}/${cand.length}</div>`; await wait(); fin.push({ rt: cand[i].rt, ...simulate(cand[i].rt, 2000) }) }
     const bOdds = fin.slice().sort((a, b) => (b.p - a.p) || (a.cost - b.cost))[0], bVal = fin.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b))[0];
-    if (bOdds && bOdds.p > 0) FEAT.push({ ...bOdds, tag: 'Best odds', grp: g });
-    if (bVal && bVal.rt !== bOdds?.rt && xp(bVal) < xp(bOdds) * .95) FEAT.push({ ...bVal, tag: 'Best value', grp: g });
+    // cheapest to finish comes first; the highest-odds plan is kept, folded away, only if it's a different plan
+    if (bVal) FEAT.push({ ...bVal, tag: 'Cheapest to finish', grp: g });
+    if (bOdds && bOdds.p > 0 && bOdds.rt !== bVal?.rt && bOdds.p > (bVal?.p || 0) * 1.1) FEAT.push({ ...bOdds, tag: 'Highest odds per try', grp: g, alt: 1 });
   }
   const SHOWN = [...new Set(FEAT.map(r => r.grp))];
   el.innerHTML = '<div class="prog" role="status">Comparing single-tool routes…</div>'; await wait();
@@ -562,17 +563,17 @@ $('go-craft').onclick = async () => {
     const T = Object.keys(TGT), col = ['var(--magic)', 'var(--rare)', 'var(--gold)', 'var(--good)', 'var(--uniq)'];
     el.innerHTML = `<div class="res"><div class="top">
       <div class="name" style="color:var(--rare)">${esc(B.name)} · ilvl ${ILVL()}</div>
-      <h3 style="margin-top:8px;font-size:20px">${FEAT.length ? SHOWN.map(g => { const o = FEAT.find(r => r.grp === g); return `${esc(gName(g))}: ${pc(o.p)} best odds${g ? ' (+ base)' : ''}` }).join(' · ') : best ? `Cheapest on average: ${esc(best.rt.name)}${hasPx ? `, about ${esc(EL.exDiv(exp(best)))} per finished item` : ''}` : 'Almost no chance to hit all of these'}</h3>
+      <h3 style="margin-top:8px;font-size:20px">${FEAT.length ? SHOWN.map(g => { const o = FEAT.find(r => r.grp === g); return `${esc(gName(g))}: about ${hasPx && o.p > 0 ? esc(EL.exDiv(exp(o))) : '?'} per finished item${g ? ' + the base' : ''}` }).join(' · ') : best ? `Cheapest on average: ${esc(best.rt.name)}${hasPx ? `, about ${esc(EL.exDiv(exp(best)))} per finished item` : ''}` : 'Almost no chance to hit all of these'}</h3>
       <p class="note" style="margin:4px 0 0">Tried ${P.length} combinations of essences, Alchemy, Exalts with side, Homogenising and Greater omens, desecration with retries, Forgemarks, fracturing, Chaos and Annulment repairs, and Perfect Essences${FROMBENCH() ? ', starting from the item on the bench' : ''}.${NEEDN() < Object.keys(TGT).length ? ` Counting it as done when ${NEEDN()} of ${Object.keys(TGT).length} mods land.` : ''}</p>
       ${best ? '' : (() => { const hard = T.map(k => [k, Math.max(...R.map(r => r.per[k]))]).sort((a, b) => a[1] - b[1]).slice(0, 2);
         return `<p class="note" style="color:var(--ink)">The bottleneck: ${hard.map(([k, p]) => `${esc(label(k))} T${TGT[k] + 1}+ lands at most ${pc(p)} of the time`).join(', and ')}. Needing all of them at once multiplies those odds. Drop a mod or lower a tier, buy a base that already has the hardest one (ideally fractured), or work it step by step on the bench below.</p>` })()}
     </div><div class="body">
       ${SHOWN.length > 1 ? `<p class="note" style="margin:0 0 6px">Pick how you want to start:</p><div class="row" id="c-grp" style="flex-wrap:wrap;margin:0 0 12px">${SHOWN.map((g, i) => `<button class="btn${i ? ' alt' : ''}" data-grp="${esc(g)}" style="flex:1 1 140px">${esc(gName(g))}</button>`).join('')}</div>` : ''}
-      ${FEAT.map(r => `<div class="plan" data-g="${esc(r.grp)}" ${r.grp !== SHOWN[0] ? 'hidden' : ''} style="border:1px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:12px"><div class="ph"><strong style="font-family:Cinzel,serif;color:var(--gold)">${r.tag}: ${esc(r.rt.name)}</strong><span style="color:var(--dim)">${esc(r.rt.desc)}</span></div>
+      ${FEAT.map(r => `${r.alt ? `<details class="plan" data-g="${esc(r.grp)}" ${r.grp !== SHOWN[0] ? 'hidden' : ''} style="margin:0 0 12px"><summary class="note" style="margin:0 0 8px">Highest odds per try instead: ${pc(r.p)} a try, but about ${hasPx && r.p > 0 ? esc(EL.exDiv(exp(r))) : '?'} per finished item (spends expensive currency to push each attempt)</summary>` : ''}<div class="plan" data-g="${esc(r.grp)}" ${r.grp !== SHOWN[0] ? 'hidden' : ''} style="border:1px solid ${r.alt ? 'var(--line)' : 'var(--gold)'};border-radius:12px;padding:12px;margin-bottom:12px"><div class="ph"><strong style="font-family:Cinzel,serif;color:var(--gold)">${r.tag}: ${esc(r.rt.name)}</strong><span style="color:var(--dim)">${esc(r.rt.desc)}</span></div>
         <div class="kv"><div>Success per try<b>${pc(r.p)}</b></div><div>Cost per try<b>${hasPx ? esc(EL.exDiv(r.cost)) : '?'}${r.rt.buyUrl ? ' + base' : ''}</b></div><div>Avg to success<b>${hasPx && r.p > 0 ? esc(EL.exDiv(exp(r))) : '—'}${r.rt.buyUrl ? ' + base' : ''}</b></div></div>
         <ol>${r.rt.steps().map(s => `<li>${esc(s)}</li>`).join('')}</ol>
         ${r.rt.buyUrl ? `<a class="btn alt" href="${esc(r.rt.buyUrl())}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Find the base on trade</a>` : ''}
-        <button class="btn" data-guide="${R.length + FEAT.indexOf(r)}" style="width:100%;margin-top:10px">Craft this way, step by step</button></div>`).join('')}
+        <button class="btn" data-guide="${R.length + FEAT.indexOf(r)}" style="width:100%;margin-top:10px">Craft this way, step by step</button></div>${r.alt ? '</details>' : ''}`).join('')}
       ${FEAT.length ? '<details><summary class="note" style="margin:6px 0">Single-tool routes, for comparison</summary>' : ''}
       ${R.map(r => `<div class="plan"><div class="ph"><strong style="font-family:Cinzel,serif;color:var(--gold)">${esc(r.rt.name)}</strong><span style="color:var(--dim)">${esc(r.rt.desc)}</span></div>
         <div class="kv"><div>Hit all<b>${pc(r.p)}</b></div><div>Cost per try<b>${hasPx ? esc(EL.exDiv(r.cost)) : '?'}</b></div><div>Avg to success<b>${hasPx && r.p > 0 ? esc(EL.exDiv(exp(r))) : '—'}</b></div></div>

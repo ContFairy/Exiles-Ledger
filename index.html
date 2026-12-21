@@ -77,7 +77,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 32 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 33 · Dec 20 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -684,10 +684,22 @@ function analyse(){
   const grade2=magic?null:val>=3.2?['Excellent','var(--uniq)','Strong mods that buyers want, at high tiers. Check trade carefully: items like this can sell for divines.']:val>=2.3?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:open&&vMax>=2.3&&!/corrupted/i.test(raw)?['Slam base','var(--rare)',`${nDes} of ${mods.length} mods are ones buyers want, with ${open} open ${open===1?'affix':'affixes'}. The value is in slamming it: see “If you slam it”.`]:val>=1.4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value: too few wanted mods at good tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or item level alone is in demand.'];
   const mr=val/1.6; // magic: the best realistic pair is a premium T1 + a wanted T1
   const rar0=normal?1:magic?(mr>=.85?4:mr>=.6?3:mr>=.35?2:1):val>=3.8?5:val>=3?4:val>=2?3:val>=1.2?2:1;
-  const rar=normal&&rankTop(base)?2:grade2&&grade2[0]==='Slam base'?Math.max(rar0,2):rar0;
-  const grade=magic&&mr>=.6?['Regal base','var(--magic)',`Two strong mods on a magic item: a Regal Orb makes it rare and adds a third, then Exalt the rest. Items like this are what crafters buy. See “If you slam it”.`]:normal?['White base','var(--ink)','No mods, so it\'s only worth its base and item level. See “Base and item level” below, and “Best outcome” for what a craft on it could aim for.']:grade2||(magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.']);
+  let rar=normal&&rankTop(base)?2:grade2&&grade2[0]==='Slam base'?Math.max(rar0,2):rar0;
+  let grade=magic&&mr>=.6?['Regal base','var(--magic)',`Two strong mods on a magic item: a Regal Orb makes it rare and adds a third, then Exalt the rest. Items like this are what crafters buy. See “If you slam it”.`]:normal?['White base','var(--ink)','No mods, so it\'s only worth its base and item level. See “Base and item level” below, and “Best outcome” for what a craft on it could aim for.']:grade2||(magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.']);
+  // Levelling gear: judge each mod against the best tier an item this low could have. Buyers filter by required level
+  // (what their character can wear); a mod raises the requirement to 80% of its level, and item level caps the tiers.
+  let req=+(raw.match(/requires[^0-9\n]{0,14}level\W{0,3}(\d{1,3})/i)||[])[1]||null;if(req>100)req=+String(req).slice(0,2);
+  const lvAt=req||ilRead,levelling=!normal&&!!lvAt&&lvAt<65;
+  for(const r of mods){r.bi=0;if(levelling&&r.tiers?.length){const k=r.tiers.findIndex(t=>(!ilRead||t.lvl<=ilRead)&&(!req||Math.floor(t.lvl*.8)<=req));r.bi=k<0?r.tiers.length-1:k}}
+  const lvVal=levelling?mods.reduce((a,r)=>a+tq(r.tier?Math.max(1,r.tier-r.bi):0)*DW[r.des],0):0;
+  const lvBest=levelling?mods.filter(r=>r.tier&&r.tier-r.bi<=1).length:0,lvWho=req?`level ${req}`:`item level ${ilRead}`;
+  if(levelling&&lvVal>val){
+    const lr=magic?(lvVal/1.6>=.85?4:lvVal/1.6>=.6?3:lvVal/1.6>=.35?2:1):lvVal>=3.8?5:lvVal>=3?4:lvVal>=2?3:lvVal>=1.2?2:1;
+    if(lr>rar)rar=lr;
+    if(lr>=3)grade=[lr>=4?'Great levelling gear':'Good levelling gear',lr>=4?'var(--uniq)':'var(--rare)',`Weak by endgame standards, but strong for a ${lvWho} character: ${lvBest} of ${mods.length} mods are the best tier possible at that level. Levelling gear sells, especially early in a league. The trade search below only shows items a character can wear by level ${req||'this level'}.`];
+  }
   const stats=statRolls.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:Math.floor(Math.abs(r.val)*0.9)}}));
-  const q={query:{status:{option:'any'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{})},sort:{price:'asc'}};
+  const q={query:{status:{option:'any'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{}),...(levelling&&req?{filters:{req_filters:{filters:{lvl:{max:req}}}}}:{})},sort:{price:'asc'}};
   const url=`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
   const filt=statRolls.map(r=>`${r.line}  (min ${isNaN(r.val)?'?':Math.floor(Math.abs(r.val)*0.9)})`).join('\n');
   el.innerHTML=`<div class="res"><div class="top">
@@ -698,10 +710,10 @@ function analyse(){
     ${lootHTML(rar,grade[0])}
     ${normal?'':`<div class="note" style="color:var(--ink)">${top} mod${top===1?'':'s'} at T1–T2 · ${P} prefix / ${S} suffix · ${open} open</div>`}
     <p style="margin:8px 0 0;font-weight:700">${esc(grade[2])}</p>
-    ${normal?'':(()=>{const why=[...mods.filter(r=>r.des<=1).map(r=>esc(r.line)+' is filler'),...mods.filter(r=>r.des>=2&&(!r.tier||r.tier>3)).map(r=>esc(r.line)+' is only '+(r.tier?'T'+r.tier:'an unknown tier')),...(open?[open+' empty '+(open===1?'affix':'affixes')]:[])];return why.length&&grade[0]!=='Excellent'?`<p class="note" style="margin:6px 0 0">Holding it back: ${why.join('; ')}.</p>`:''})()}
+    ${normal?'':(()=>{const why=[...mods.filter(r=>r.des<=1).map(r=>esc(r.line)+' is filler'),...mods.filter(r=>r.des>=2&&(!r.tier||r.tier>3)).map(r=>esc(r.line)+' is only '+(r.tier?'T'+r.tier:'an unknown tier')),...(open?[open+' empty '+(open===1?'affix':'affixes')]:[])];return why.length&&grade[0]!=='Excellent'&&!/levelling/.test(grade[0])?`<p class="note" style="margin:6px 0 0">Holding it back: ${why.join('; ')}.</p>`:''})()}
     ${hyb.note?`<p class="note" style="margin:6px 0 0">${esc(hyb.note)}</p>`:''}
   </div><div class="body">
-    ${normal?'':`<h3 style="margin-top:0">Mods</h3>`}<ul class="mods">${mods.map(r=>`<li><span style="color:var(--magic)">${esc(r.line)}<br><small style="color:var(--dim)"><b style="color:${DCOL[r.des]}">${DNAME[r.des]}</b> · ${r.mod.t==='P'?'Prefix':'Suffix'}${r.hybrid?' (one hybrid mod)':''}${r.tiers[0]?' · best roll '+esc(r.tiers[0].text):''}</small></span><b class="${tierCls(r.tier)}">${r.tier?'T'+r.tier:'T?'} / ${r.of}</b></li>`).join('')}</ul>
+    ${normal?'':`<h3 style="margin-top:0">Mods</h3>`}<ul class="mods">${mods.map(r=>`<li><span style="color:var(--magic)">${esc(r.line)}<br><small style="color:var(--dim)"><b style="color:${DCOL[r.des]}">${DNAME[r.des]}</b> · ${r.mod.t==='P'?'Prefix':'Suffix'}${r.hybrid?' (one hybrid mod)':''}${r.tiers[0]?' · best roll '+esc(r.tiers[0].text):''}</small>${levelling&&r.tier?(o=>`<br><small style="color:${o<=0?'var(--good)':'var(--dim)'}">${o<=0?`Best possible at ${esc(lvWho)}`:`${o} tier${o===1?'':'s'} below the best at ${esc(lvWho)}`}</small>`)(r.tier-r.bi-1):''}</span><b class="${tierCls(r.tier)}">${r.tier?'T'+r.tier:'T?'} / ${r.of}</b></li>`).join('')}</ul>
     ${augs.size?`<h3>Runes, soul cores and enchants</h3><ul class="pl">${[...augs.values()].map(a=>`<li>${esc(a.line)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Not counted as prefixes or suffixes.</p>`:''}
     ${miss.length?`<h3>Lines it couldn't match</h3><ul class="pl">${miss.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Either the photo misread them or they can't roll on ${esc(base?base.name:'this base')} (implicits and runes also land here).</p>`:''}
     ${normal?'':`<h3>Check the real price</h3>

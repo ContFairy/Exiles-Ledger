@@ -23,7 +23,7 @@ const OMEN = {
   sinAn: 'Omen of Sinistral Annulment', dexAn: 'Omen of Dextral Annulment', grAn: 'Omen of Greater Annulment', light: 'Omen of Light',
   sinCr: 'Omen of Sinistral Crystallisation', dexCr: 'Omen of Dextral Crystallisation',
   sinNe: 'Omen of Sinistral Necromancy', dexNe: 'Omen of Dextral Necromancy', echo: 'Omen of Abyssal Echoes',
-  sov: 'Omen of the Sovereign', liege: 'Omen of the Liege', blood: 'Omen of the Blackblooded',
+  putre: 'Omen of Putrefaction', sov: 'Omen of the Sovereign', liege: 'Omen of the Liege', blood: 'Omen of the Blackblooded',
 };
 const FAC = { U: 'Ulaman', A: 'Amanamu', K: 'Kurgal' }, FACOMEN = { U: 'sov', A: 'liege', K: 'blood' };
 const BONE = { jaw: 'Jawbone', rib: 'Rib', col: 'Collarbone', cra: 'Cranium' };
@@ -75,7 +75,7 @@ const side = k => k[1];
 
 // ---------- item model
 const newItem = () => ({ r: 'n', mods: [] }); // r: n normal, m magic, r rare
-const clone = it => ({ r: it.r, mods: it.mods.map(x => ({ ...x })), hid: it.hid ? { ...it.hid } : null });
+const clone = it => ({ r: it.r, mods: it.mods.map(x => ({ ...x })), hid: it.hid ? { ...it.hid } : null, corr: it.corr });
 const cnt = (it, s) => it.mods.filter(x => side(x.k) === s).length + (it.hid && it.hid.s === s ? 1 : 0);
 const cap = it => it.r === 'r' ? 3 : it.r === 'm' ? 1 : 0;
 const open = (it, s) => cnt(it, s) < cap(it);
@@ -125,6 +125,13 @@ const ACT = {
       it.mods.push({ k: e.key, lvl: e.mlvl, e: 1 }); return [e.name, ...(e.perfect || e.corrupted ? used(om) : [])];
     } },
   frac: { name: 'Fracturing', need: it => (it.r === 'r' && it.mods.filter(x => !x.d && !x.f).length >= 4 && !it.mods.some(x => x.f)) || 'Needs a rare with 4+ fracturable mods (desecrated ones don\'t count) and nothing fractured', run(it) { const c = it.mods.filter(x => !x.d); if (!c.length) return null; rnd(c).f = 1; return ['Fracturing Orb'] } },
+  putre: { name: 'Putrefaction', omens: [], need: it => (it.r === 'r' && !it.corr && !it.mods.some(x => x.d) && !it.hid) || 'Needs an uncorrupted rare with no desecrated mod', run(it, t, om) {
+      // Omen of Putrefaction: every mod is replaced by unrevealed desecrated mods (all 6 slots on gear) and the item is corrupted.
+      // Reveal each at the Well of Souls: pick 1 of 3 (Omen of Abyssal Echoes: one reroll of that reveal).
+      it.mods = []; it.corr = 1; const echoes = om.echoes || 0; let e = 0;
+      for (const s of ['P', 'P', 'P', 'S', 'S', 'S']) { it.hid = { s, t, fac: '', echo: e < echoes }; if (it.hid.echo) e++; autoReveal(it) }
+      return [boneName(t), OMEN.putre, ...Array(e).fill(OMEN.echo)];
+    } },
   bone: { name: 'Desecrate (bone)', omens: ['sinNe', 'dexNe', 'sov', 'liege', 'blood', 'echo'], need: it => (it.r === 'r' && !it.hid && !it.mods.some(x => x.d)) || 'Needs a rare with no desecrated mod yet', run(it, t, om) {
       const s = sideOmen(om, 'sinNe', 'dexNe');
       if (s ? !open(it, s) : (!open(it, 'P') && !open(it, 'S'))) remove(it, { side: s });
@@ -163,20 +170,23 @@ function boneName(t) { const k = boneKind(); if (k === 'cra') return 'Preserved 
 function used(om) { return Object.keys(om).filter(k => om[k]).map(k => OMEN[k]) }
 function revealOptions(it) {
   const h = it.hid; const t = h.t, o = { des: 1, side: h.s, fac: h.fac, ignoreCap: true, minL: t === 2 ? 40 : 0, maxIl: t === 0 ? 64 : 0 };
-  const save = it.hid; it.hid = null; const p = pool(it, o); it.hid = save;
-  // Community-tested model (GGG hasn't confirmed): at ilvl 65+ at least one option is an Abyssal lord mod; each other slot is ~50% lord pool, ~50% the rest.
-  const lord = p.filter(x => tiersOf(x[0]).some(m => m.fac)), rest = p.filter(x => !tiersOf(x[0]).some(m => m.fac)), opts = [], used = new Set();
-  const take = l => { const c = l.filter(x => !used.has(x[0])); if (!c.length) return false; const k = rnd(c)[0]; used.add(k); opts.push(rnd(c.filter(x => x[0] === k))); return true };
+  const save = it.hid; it.hid = null; const p = pool(it, o), pn = h.fac ? [] : pool(it, { ...o, des: 0 }); it.hid = save;
+  // Community-tested model (GGG hasn't confirmed): at ilvl 65+ at least one option is an Abyssal lord mod; each other slot is ~50% lord pool, ~50% the
+  // item's normal mod pool (same weights, Ancient bones only mod level 40+).
+  const lord = p.filter(x => tiersOf(x[0]).some(m => m.fac)), rest = p.filter(x => !tiersOf(x[0]).some(m => m.fac)).concat(pn), opts = [], used = new Set();
+  const take = l => { const c = l.filter(x => !used.has(groupOf(x[0]))); if (!c.length) return false; const k = wpick(c)[0]; used.add(groupOf(k)); opts.push(wpick(c.filter(x => x[0] === k))); return true };
   for (let i = 0; i < 3; i++) { const wantLord = h.fac || (i === 0 && ILVL() >= 65) || Math.random() < .5; if (!take(wantLord ? lord : rest)) take(wantLord ? rest : lord) }
   return opts;
 }
+const wpick = l => { let t = 0; for (const x of l) t += x[2] || 1; let r = Math.random() * t; for (const x of l) if ((r -= x[2] || 1) <= 0) return x; return l[l.length - 1] };
 function applyReveal(it, opt) { it.hid = null; it.mods.push({ k: opt[0], lvl: opt[1], d: 1 }) }
 // in simulations, pick a target if offered (with one Abyssal Echoes reroll), else the highest-level option
 function autoReveal(it) {
   const want = o => TGT[o[0]] != null && o[1] >= need(o[0]);
   let opts = revealOptions(it); let hit = opts.find(want);
   if (!hit && it.hid.echo) { opts = revealOptions(it); hit = opts.find(want) }
-  applyReveal(it, hit || opts.sort((a, b) => b[1] - a[1])[0]);
+  const tg = new Set(Object.keys(TGT).map(groupOf)), safe = opts.filter(o => !tg.has(groupOf(o[0])));
+  applyReveal(it, hit || (safe.length ? safe : opts).sort((a, b) => b[1] - a[1])[0]);
 }
 const need = k => tiersOf(k)[TGT[k]]?.lvl ?? 0;
 const hasT = (it, k) => it.mods.some(x => x.k === k && x.lvl >= need(k)) || it.mods.some(x => groupOf(x.k) === groupOf(k) && x.k[0] === k[0] && x.lvl >= need(k));
@@ -207,6 +217,12 @@ function routes() {
   R.push({ short: 'Budget', name: 'Budget', desc: 'Basic orbs, no omens', next: (it, st) => baseNext(it, 0, false, stop) || desNext(it, st), run: (it, sp) => { base(0, false, stop)(it, sp); finishDes(it, sp) }, steps: () => [`${NAMES.trans[0]} → ${NAMES.aug[0]} → ${NAMES.regal[0]}`, `${NAMES.exalt[0]} until ${stop} mods`, ...desSteps()] });
   R.push({ short: 'Mid', name: 'Mid', desc: 'Greater orbs and side omens', next: (it, st) => baseNext(it, 1, true, stop) || desNext(it, st), run: (it, sp) => { base(1, true, stop)(it, sp); finishDes(it, sp) }, steps: () => [`${NAMES.trans[1]} → ${NAMES.aug[1]} → ${NAMES.regal[1]}`, `${NAMES.exalt[1]} until ${stop} mods, with ${OMEN.sinEx} or ${OMEN.dexEx} toward the side you still need`, ...desSteps()] });
   R.push({ short: 'High', name: 'High budget', desc: 'Perfect orbs and side omens', next: (it, st) => baseNext(it, 2, true, stop) || desNext(it, st), run: (it, sp) => { base(2, true, stop)(it, sp); finishDes(it, sp) }, steps: () => [`${NAMES.trans[2]} → ${NAMES.aug[2]} → ${NAMES.regal[2]}`, `${NAMES.exalt[2]} until ${stop} mods, with side omens`, ...desSteps()] });
+  // Omen of Putrefaction: any cheap rare → Ancient bone + Putrefaction → reveal 6 slots, best of 3 each
+  for (const [bt, ech] of [[1, 0], [2, 0], [2, 6]]) R.push({ short: ech ? 'Putrefy+Echo' : bt === 2 ? 'Putrefy (Ancient)' : 'Putrefy', name: `Putrefaction: ${boneName(bt)}${ech ? ' + Echoes' : ''}`, putre: 1,
+    desc: ech ? 'Ancient bone, with a reroll on every reveal' : bt === 2 ? 'Ancient bone: only mod level 40+ is offered' : 'Corrupts it: 6 hidden mods, pick 1 of 3 for each',
+    next: (it, st) => it.corr ? null : it.r === 'n' ? { a: 'trans', t: 0 } : it.r === 'm' ? { a: 'regal', t: 0, om: {} } : { a: 'putre', t: bt, om: { putre: 1, echoes: ech } },
+    run: (it, sp) => { sp.push(...ACT.trans.run(it, 0)); sp.push(...ACT.regal.run(it, 0, {})); sp.push(...ACT.putre.run(it, bt, { putre: 1, echoes: ech })) },
+    steps: () => [`Any rare ${B.name} (a cheap one from trade, or ${NAMES.trans[0]} → ${NAMES.regal[0]})`, `${boneName(bt)} with ${OMEN.putre}${ech ? ` (and ${ech} ${OMEN.echo})` : ''}: every mod becomes hidden and the item is corrupted, so nothing can be changed after this`, `At the Well of Souls, reveal all 6 one at a time${ech ? ', with an Echoes omen active for each one' : ''}: take your target if it's offered at a high enough tier, otherwise take something that doesn't use up a target's slot`] });
   for (const e of essT.slice(0, 3)) {
     R.push({ name: 'Essence: ' + label(e.key), short: 'Essence', ess: 1, desc: `Guarantees ${label(e.key)}`,
       next: (it, st) => { if (it.r === 'n') return { a: 'trans', t: 2 }; if (it.r === 'm') { if (it.mods.some(x => groupOf(x.k) === groupOf(e.key))) return { a: 'regal', t: 2, om: {} }; if (!open(it, side(e.key))) return it.mods.some(x => TGT[x.k] != null && hasT(it, x.k)) ? { a: 'regal', t: 2, om: {} } : { a: 'annul', t: 0, om: {} }; return { a: 'ess', e } } return slamNext(it, 2, true, stop) || desNext(it, st) },
@@ -448,8 +464,8 @@ function deadEnd(rt, it) { if (rt.repairs) return ''; const miss = missing(it).f
   for (const s of ['P', 'S']) { const n = miss.filter(k => side(k) === s).length, free = 3 - cnt(it, s); if (n > free) return `there's no ${s === 'P' ? 'prefix' : 'suffix'} room left for ${miss.filter(k => side(k) === s).map(label).join(' and ')}` }
   return '' }
 function stepName(d) {
-  const om = Object.keys(d.om || {}).filter(k => k !== 'marks' && d.om[k]).map(k => OMEN[k]);
-  const main = d.a === 'ess' ? d.e.name : d.a === 'annul' ? 'Orb of Annulment' : d.a === 'frac' ? 'Fracturing Orb' : d.a === 'bone' ? boneName(d.t) : d.a === 'forge' ? 'Reforging Bench' : NAMES[d.a][d.t || 0];
+  const om = Object.keys(d.om || {}).filter(k => k !== 'marks' && k !== 'echoes' && d.om[k]).map(k => OMEN[k]).concat(d.om?.echoes ? [`${d.om.echoes} ${OMEN.echo} (one per reveal)`] : []);
+  const main = d.a === 'putre' ? boneName(d.t) : d.a === 'ess' ? d.e.name : d.a === 'annul' ? 'Orb of Annulment' : d.a === 'frac' ? 'Fracturing Orb' : d.a === 'bone' ? boneName(d.t) : d.a === 'forge' ? 'Reforging Bench' : NAMES[d.a][d.t || 0];
   return { main, om, all: [main, ...om] } }
 function lookFor(d, it) {
   const miss = missing(it), want = s => miss.filter(k => k[0] === 'N' && (!s || side(k) === s));
@@ -459,9 +475,11 @@ function lookFor(d, it) {
   if (d.a === 'frac') return `It locks one random mod in for good. You want it to land on ${it.mods.filter(x => TGT[x.k] != null && hasT(it, x.k)).map(x => label(x.k)).join(' or ')}.`;
   if (d.a === 'forge') return 'Every marked mod becomes a random fractured mod on the same side.';
   if (d.a === 'bone') return `Then reveal it at the Well of Souls and pick ${dTlabel()}.`;
+  if (GUIDE?.rt?.putre && d.a !== 'putre') return 'Only to make it rare (or buy any cheap rare instead): every mod gets replaced in the next step.';
+  if (d.a === 'putre') return `Every mod becomes hidden and the item is corrupted. At the Well of Souls reveal all 6: take ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ') || 'your targets'} when offered, otherwise anything that doesn't take a target's slot. Then copy the result with “Match my item” below.`;
   const w = want(s); return w.length ? `Hoping for: ${w.map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}.` : 'Filling a slot. None of your targets fit on this side.' }
 function dTlabel() { const k = Object.keys(TGT).find(k => k[0] === 'D'); return k ? label(k) : 'your desecrated mod' }
-function stepOdds(d, it) { if (!['trans', 'aug', 'regal', 'exalt', 'ess', 'frac'].includes(d.a)) return null; const N = 1500, before = new Set(Object.keys(TGT).filter(k => hasT(it, k))); let g = 0;
+function stepOdds(d, it) { if (GUIDE?.rt?.putre && d.a !== 'putre') return null; if (!['trans', 'aug', 'regal', 'exalt', 'ess', 'frac'].includes(d.a)) return null; const N = 1500, before = new Set(Object.keys(TGT).filter(k => hasT(it, k))); let g = 0;
   for (let i = 0; i < N; i++) { const x = clone(it); if (!ACT[d.a].run(x, d.t || 0, d.om || {}, d.e)) continue; if (Object.keys(TGT).some(k => hasT(x, k) && !before.has(k))) g++ }
   return g / N }
 function startGuide(r) { GUIDE = { rt: r.rt, p: r.p, cost: r.cost, st: {}, log: [], stack: [], tries: 1 }; resetBench(); renderGuide(); $('g-box').scrollIntoView({ behavior: 'smooth', block: 'start' }) }
@@ -571,7 +589,7 @@ function renderBench() {
   const rv = $('b-reveal'); if (rv) rv.onclick = reveal;
 }
 function benchArgs() { const a = $('b-act').value, om = {}; document.querySelectorAll('#b-omens input:checked').forEach(x => om[x.value] = 1); if (a === 'forge') { om.marks = {}; document.querySelectorAll('#b-omens select').forEach(x => { if (x.value) om.marks[x.dataset.i] = x.value }) } const tv = $('b-tier').value; const e = a === 'ess' ? ESS.find(x => x.name === tv && x.key) : null; return { a, t: a === 'ess' ? 0 : +tv || 0, om, e } }
-function check(it, { a, e }) { const A = ACT[a]; const n = A.need(it); if (n !== true) return n; if (a === 'ess' && e) { if (it.mods.some(x => x.e)) return 'This item already has an essence mod (one per item).'; if (!(e.perfect || e.corrupted) && it.r !== 'm') return 'This essence needs a magic item.'; if ((e.perfect || e.corrupted) && it.r !== 'r') return 'Perfect and corrupted essences need a rare item.' } if (a === 'bone' && $('b-tier').value === '0' && ILVL() > 64 && boneKind() !== 'cra') return 'Gnawed bones only work on item level 64 or lower.';
+function check(it, { a, e }) { const A = ACT[a]; if (it.corr) return 'Corrupted: this item can\'t be changed any more'; const n = A.need(it); if (n !== true) return n; if (a === 'ess' && e) { if (it.mods.some(x => x.e)) return 'This item already has an essence mod (one per item).'; if (!(e.perfect || e.corrupted) && it.r !== 'm') return 'This essence needs a magic item.'; if ((e.perfect || e.corrupted) && it.r !== 'r') return 'Perfect and corrupted essences need a rare item.' } if (a === 'bone' && $('b-tier').value === '0' && ILVL() > 64 && boneKind() !== 'cra') return 'Gnawed bones only work on item level 64 or lower.';
   if (a === 'forge') { const m = Object.values(benchArgs().om.marks || {}); if (!m.length) return 'Choose at least one mod to mark.'; if (m.filter(x => x === 'blood').length > 1) return 'Only one Bloodvial per item.'; if (m.includes('forge') && $('b-tier').value === '0' && ILVL() > 64 && forgeKind() !== 'jewel') return 'The basic Forgemark only works on item level 64 or lower.' }
   return true }
 function odds() {

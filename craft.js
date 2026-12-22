@@ -402,6 +402,16 @@ function buyUrl(k) {
   const q = { query: { status: { option: 'any' }, type: B.name, stats: [{ type: 'and', filters: m?.hash ? [{ id: 'explicit.stat_' + m.hash, value: isNaN(min) ? {} : { min } }] : [] }], filters: { type_filters: { filters: { rarity: { option: 'nonunique' } } }, misc_filters: { filters: { ilvl: { min: Math.min(ILVL(), 82) } } } } }, sort: { price: 'asc' } };
   return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(EL.LG?.league || 'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
 }
+// trade search for the finished item: this base with every target mod at its minimum tier or better
+function sellUrl() {
+  const f = Object.keys(TGT).map(k => { const m = tiersOf(k)[TGT[k]], t = m?.text || '', min = +((t.match(/\((-?[\d.]+)-/) || t.match(/(-?[\d.]+)/) || [])[1]);
+    return m?.hash ? { id: 'explicit.stat_' + m.hash, value: isNaN(min) ? {} : { min } } : null }).filter(Boolean);
+  const q = { query: { status: { option: 'any' }, type: B.name, stats: [{ type: 'and', filters: f }], filters: { type_filters: { filters: { rarity: { option: 'nonunique' } } } } }, sort: { price: 'asc' } };
+  return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(EL.LG?.league || 'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
+}
+// open a saved craft in the planner
+window.CRAFT_LOAD = e => { $('c-slot').value = e.slot; fillSub(e.sub); $('c-ilvl').value = e.ilvl; fillBase(e.base); if (B?.name !== e.base) return false;
+  TGT = {}; for (const [k, t] of Object.entries(e.tgt)) if (tiersOf(k).length) TGT[k] = Math.min(t, tiersOf(k).length - 1); AUTO = new Set(); save(); renderMods(); return true };
 function simulate(rt, N) {
   let ok = 0, spend = 0; const per = Object.fromEntries(Object.keys(TGT).map(k => [k, 0]));
   for (let n = 0; n < N; n++) {
@@ -583,6 +593,17 @@ $('go-craft').onclick = async () => {
         <ol>${r.rt.steps().map(s => `<li>${esc(s)}</li>`).join('')}</ol>
         ${r.rt.buyUrl ? `<a class="btn alt" href="${esc(r.rt.buyUrl())}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Find the base on trade</a>` : ''}
         <button class="btn" data-guide="${R.length + FEAT.indexOf(r)}" style="width:100%;margin-top:10px">Craft this way, step by step</button></div>${r.alt ? '</details>' : ''}`).join('')}
+      ${FEAT.length && hasPx ? `<div class="plan" id="c-pf"><div class="ph"><strong style="font-family:Cinzel,serif;color:var(--gold)">Craft to sell?</strong><span style="color:var(--dim)">Cost vs what it sells for.</span></div><div style="padding:0 14px 14px">
+        <a class="btn alt" href="${esc(sellUrl())}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">See what it sells for</a>
+        <p class="note" style="margin:6px 0 0">Matches your target mods only. Listings ask more than items sell for, so go by the cheapest few.</p>
+        <div class="row" style="margin-top:8px;align-items:flex-end">
+          <div style="flex:1;min-width:90px"><label for="c-pf-cost" style="margin-top:0">Cost to make</label><input id="c-pf-cost" type="number" inputmode="decimal" min="0" step="any"></div>
+          <div style="flex:1;min-width:90px"><label for="c-pf-sell" style="margin-top:0">Sells for</label><input id="c-pf-sell" type="number" inputmode="decimal" min="0" step="any" placeholder="Price"></div>
+          <div style="flex:0 0 76px"><label for="c-pf-u" style="margin-top:0">In</label><select id="c-pf-u"><option value="div">div</option><option value="ex">ex</option></select></div>
+        </div>
+        <p class="note" id="c-pf-note" style="margin:6px 0 0"></p>
+        <div id="c-pf-out" style="margin-top:6px"></div>
+        <button class="btn" id="c-pf-save" style="width:100%;margin-top:10px">Save to Craft for profit</button></div></div>` : ''}
       ${FEAT.length ? '<details><summary class="note" style="margin:6px 0">Single-tool routes, for comparison</summary>' : ''}
       ${R.map(r => `<div class="plan"><div class="ph"><strong style="font-family:Cinzel,serif;color:var(--gold)">${esc(r.rt.name)}</strong><span style="color:var(--dim)">${esc(r.rt.desc)}</span></div>
         <div class="kv"><div>Hit all<b>${pc(r.p)}</b></div><div>Cost per try<b>${hasPx ? esc(EL.exDiv(r.cost)) : '?'}</b></div><div>Avg to success<b>${hasPx && r.p > 0 ? esc(EL.exDiv(exp(r))) : '—'}</b></div></div>
@@ -603,7 +624,30 @@ $('go-craft').onclick = async () => {
       </ul>
       <div class="row">${FEAT.length ? '' : best && best.rt.next ? `<button class="btn" data-guide="${R.indexOf(best)}">Craft the cheapest way, step by step</button>` : ''}<button class="btn alt" onclick="document.getElementById('bench').scrollIntoView({behavior:'smooth'})">Free bench</button></div>
     </div></div>`;
-    el.querySelectorAll('#c-grp [data-grp]').forEach(b => b.onclick = () => { el.querySelectorAll('#c-grp [data-grp]').forEach(x => x.classList.toggle('alt', x !== b)); el.querySelectorAll('.plan[data-g]').forEach(c => c.hidden = c.dataset.g !== b.dataset.grp) });
+    el.querySelectorAll('#c-grp [data-grp]').forEach(b => b.onclick = () => { el.querySelectorAll('#c-grp [data-grp]').forEach(x => x.classList.toggle('alt', x !== b)); el.querySelectorAll('.plan[data-g]').forEach(c => c.hidden = c.dataset.g !== b.dataset.grp); pfGrp(b.dataset.grp) });
+    // craft to sell: cost of the cheapest plan in the chosen group vs the price the user enters
+    let pfG = SHOWN[0] || '';
+    const D = () => EL.LG?.divine || 0, toEx = (v, u) => u === 'div' ? v * D() : v, fromEx = (x, u) => u === 'div' && D() ? x / D() : x;
+    const r2 = v => +(v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
+    const pfCost = g => { const o = FEAT.find(r => r.grp === g && !r.alt); return o && o.p > 0 ? exp(o) : null };
+    const pfOut = () => { const u = $('c-pf-u').value, c = toEx(+$('c-pf-cost').value || 0, u), sv = $('c-pf-sell').value, s2 = toEx(+sv || 0, u);
+      $('c-pf-out').innerHTML = sv === '' || !c ? '' : `<div class="big" style="font-size:20px;color:${s2 >= c ? 'var(--good)' : 'var(--bad)'}">${s2 >= c ? '+' : '−'}${esc(EL.exDiv(Math.abs(s2 - c)))} ${s2 >= c ? 'profit' : 'loss'} per item</div><div class="note">${Math.round((s2 / c - 1) * 100)}% on what you spend</div>` };
+    const pfGrp = g => { if (!$('c-pf')) return; pfG = g; const c = pfCost(g), u = $('c-pf-u').value;
+      if (!$('c-pf-cost').dataset.ed) $('c-pf-cost').value = c == null ? '' : r2(fromEx(c, u));
+      $('c-pf-note').textContent = c == null ? 'No plan finished it. Enter your own cost.' : g ? 'Cheapest plan if you buy the base. Add what the base costs.' : 'Cheapest plan, from scratch.'; pfOut() };
+    if ($('c-pf')) {
+      const c0 = pfCost(pfG); $('c-pf-u').value = store.get('pfU', c0 != null && D() && c0 < D() * .5 ? 'ex' : 'div');
+      $('c-pf-u').onchange = () => { const u = $('c-pf-u').value, o = u === 'div' ? 'ex' : 'div'; store.set('pfU', u);
+        for (const id of ['c-pf-cost', 'c-pf-sell']) if ($(id).value !== '') $(id).value = r2(fromEx(toEx(+$(id).value, o), u)); pfOut() };
+      $('c-pf-cost').oninput = () => { $('c-pf-cost').dataset.ed = 1; pfOut() }; $('c-pf-sell').oninput = pfOut;
+      pfGrp(pfG);
+      $('c-pf-save').onclick = () => { const u = $('c-pf-u').value, c = toEx(+$('c-pf-cost').value || 0, u), sv = $('c-pf-sell').value;
+        if (!c) { $('c-pf-note').textContent = 'Enter what it costs to make first.'; return }
+        const tgt = { ...TGT }, sig = B.name + '|' + JSON.stringify(Object.entries(tgt).sort()), L = store.get('profit', []), old = L.find(x => x.sig === sig);
+        const e = { sig, base: B.name, slot: $('c-slot').value, sub: $('c-sub').value, ilvl: $('c-ilvl').value, tgt, mods: Object.keys(tgt).map(k => `${k[0] === 'D' ? 'Desecrated ' : ''}${label(k)} T${tgt[k] + 1}+`),
+          cost: c, buy: pfG ? label(pfG) : '', sell: sv === '' ? (old?.sell ?? null) : toEx(+sv, u), u, url: sellUrl(), t: Date.now() };
+        store.set('profit', [e, ...L.filter(x => x.sig !== sig)].slice(0, 40)); window.pfRender?.(); $('c-pf-save').textContent = old ? 'Updated ✓' : 'Saved ✓' };
+    }
     LASTR = [...R, ...FEAT]; el.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => startGuide(LASTR[+b.dataset.guide]));
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

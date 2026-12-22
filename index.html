@@ -53,7 +53,6 @@ button{cursor:pointer}
 .tabbar .scan{flex:0 0 auto;width:64px;height:64px;max-width:none;margin-top:-22px;border-radius:50%;justify-content:center;color:#1a1206;background:radial-gradient(circle at 35% 30%,#f3d595,var(--gold) 55%,#a5803d);border:3px solid var(--bg);box-shadow:0 6px 18px #0009,0 0 18px #d4af6a55}
 .tabbar .scan[aria-selected=true]{color:#1a1206;background:radial-gradient(circle at 35% 30%,#fff0c8,#e9c47c 55%,#b8904a)}
 .tabbar .scan span{display:none}
-#lp-head{scroll-margin-top:calc(env(safe-area-inset-top) + 76px)}
 .seg{display:none;gap:4px;padding:4px;margin:0 0 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .seg.on{display:flex}
 .seg button{flex:1;min-height:42px;border:0;border-radius:10px;background:none;color:var(--dim);font-family:Cinzel,serif;font-weight:600;font-size:14px}
@@ -90,7 +89,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 55 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 56 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -157,7 +156,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
     <button class="tile" data-go="rem" style="--tc:#b25cff"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 8v8l-7 5-7-5V8z"/><path d="M12 8v8M9 10.5l3 2 3-2"/></svg></span><b>Remnant</b><small>Best Runeshape reward</small></button>
     <button class="tile" data-go="ritual" style="--tc:#e0604f"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21h6M10 21V11h4v10"/><path d="M12 11V8"/><path d="M12 3.5c1.6 1.6 1.6 3.2 0 4.5-1.6-1.3-1.6-2.9 0-4.5z"/><path d="M6 21h12"/></svg></span><b>Ritual</b><small>Rank the favours on offer</small></button>
     <button class="tile" data-go="craft" style="--tc:#4fd16a"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5 4 4L9 19l-4.5.5L5 15z"/><path d="m12.5 7.5 4 4"/><path d="M17 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></span><b>Crafting</b><small>Plans, odds and a practice bench</small></button>
-    <button class="tile" data-go="flip" style="--tc:#ff9a1f;grid-column:1/-1;min-height:96px"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span><b>Currency loops</b><small>Trade around a circle of currencies and end with more</small></button>
+    <button class="tile" data-go="flip" style="--tc:#ff9a1f;grid-column:1/-1;min-height:96px"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><b>Craft for profit</b><small>What a craft costs vs what it sells for</small></button>
   </div>
   <div class="movers" id="movers"></div>
 </section>
@@ -220,39 +219,14 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 </section>
 
 <section class="view" id="v-flip">
-  <h2 style="font-size:26px">Currency loops</h2>
-  <p style="margin:6px 0 0">Trade around a circle of currencies and end with more than you started. Found where one market's price is out of line with the others, using real trades on the official Currency Exchange.</p>
-  <details class="raw" style="margin-top:8px"><summary>Read this first: how these make money</summary>
-    <p style="margin:8px 0 0">The rates are what each market <b>averaged</b> over recent hours. Every market has buyers paying a bit more and sellers asking a bit less, and the average sits in between. So a loop usually isn't instant: you place each order at about the rate shown and wait for someone to fill it. That's flipping across three markets.</p>
-    <p style="margin:8px 0 0">It's only instant money if, holding Alt in game, you can fill all three steps right now at the rates shown or better. That's rare, and gone within minutes when it happens.</p>
-  </details>
-  <p style="margin:10px 0 0;padding:10px 12px;border:1px solid var(--gold);border-radius:10px;font-size:14px"><b>These are average fill prices, not the instant price.</b> Taking the best offer right now usually costs more (on Dec 21, Chaos → Gemcutter's averaged 4.5 per Chaos but the instant offer was 3.4). Either place each order at the rate shown and wait for it to fill, or open “Check it with the ratios you see in game” on a loop before you trade.</p>
-  <p class="note" id="lp-age"></p>
-  <div id="lp-core"></div>
-  <h3 id="lp-head" style="margin-top:18px">Loops across the market</h3>
-  <div class="row" style="margin-top:6px;align-items:flex-end">
-    <div style="flex:1;min-width:150px"><label for="lp-start" style="margin-top:0">Start and end with</label><select id="lp-start"><option value="any">Any currency</option><option value="CurrencyModValues">Divine Orbs</option><option value="CurrencyAddModToRare">Exalted Orbs</option><option value="CurrencyRerollRare">Chaos Orbs</option></select></div>
-    <div style="flex:1;min-width:150px"><label for="lp-sort" style="margin-top:0">Sort by</label><select id="lp-sort"><option value="pct">Biggest margin</option><option value="ex">Most profit per loop</option><option value="busy">Busiest markets</option></select></div>
-    <div style="flex:1;min-width:150px"><label for="lp-busy" style="margin-top:0">Markets</label><select id="lp-busy"><option value="20">Busy only (20+ div a step)</option><option value="5">Include quieter ones</option></select></div>
-  </div>
-  <div id="lp-help" class="note" style="margin:8px 0 0;line-height:1.45"></div>
-  <div id="lp-list"></div>
-  <details class="raw" style="margin-top:18px"><summary>Single-item flips and calculator</summary>
-  <p class="note" id="f-age"></p>
-  <div id="f-core"></div>
-  <div id="f-list"></div>
-  </details>
-  <details class="raw"><summary>How to use this</summary>
-    <ol class="pl">
-      <li>Pick an item from the lists. Busy, steady markets are safest.</li>
-      <li>In game, put it in the exchange and <b>hold Alt on the market ratio</b> to see the live buy and sell orders. That's what counts, not this list.</li>
-      <li>Place a buy order just above the biggest buy order, and a sell order just below the biggest sell order. Ignore lone 1-stock orders.</li>
-      <li>Fills within minutes: you're too generous. Nothing for hours: too greedy.</li>
-      <li>Sell stacks for Divines when you can. Bulk buyers pay a premium in Divines, and gold fees are much lower (about 800 gold per Divine vs about 13,400 in Exalted).</li>
-      <li>Every order costs gold up front, and cancelling doesn't refund it. Skip anything where the margin is only a few percent.</li>
-    </ol>
-    <p class="note">Gaps and fees from ConquestCapped's and Dving's 1.0 flipping guides; prices from the feed shown above.</p>
-  </details>
+  <h2 style="font-size:26px">Craft for profit</h2>
+  <p style="margin:6px 0 0">What a craft costs to make vs what it sells for.</p>
+  <ol class="pl" style="margin-top:8px">
+    <li>Plan an item in Crafting.</li>
+    <li>Under the plan, tap <b>See what it sells for</b> and enter the cheapest price you'd match.</li>
+    <li>Tap <b>Save</b> to keep it here and recheck it later.</li>
+  </ol>
+  <div id="pf-list"></div>
 </section>
 
 <section class="view" id="v-ritual">
@@ -343,7 +317,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <button role="tab" data-v="loot"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v10.5a.5.5 0 0 1-.5.5h-15a.5.5 0 0 1-.5-.5z"/><path d="M3 6.5h18V9H3z"/><path d="M12 6.5V20M12 6.5C10 3 7 3.5 7.5 5.2 8 6.5 12 6.5 12 6.5zm0 0c2-3.5 5-3 4.5-1.3C16 6.5 12 6.5 12 6.5z"/></svg><span>Loot</span></button>
   <button role="tab" data-v="price" class="scan" aria-label="Appraise"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><circle cx="12" cy="12" r="3.2"/></svg><span>Appraise</span></button>
   <button role="tab" data-v="craft"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5 4 4L9 19l-4.5.5L5 15z"/><path d="m12.5 7.5 4 4"/><path d="M17 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><span>Craft</span></button>
-  <button role="tab" data-v="flip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>Trade</span></button>
+  <button role="tab" data-v="flip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span>Profit</span></button>
 </nav>
 <datalist id="allbases"></datalist>
 
@@ -432,7 +406,7 @@ const store={get(k,d){try{const v=localStorage.getItem('el_'+k);return v==null?d
 const fmtEx=x=>x==null?'?':x>=100?Math.round(x).toLocaleString():x>=10?x.toFixed(1):x>=1?x.toFixed(2):x.toFixed(3);
 
 // ---------- tabs
-const LOOT=['waters','rem','ritual'],TITLE={home:"Exile's Ledger",price:'Appraise',waters:'Uncharted Waters',rem:'Remnant',ritual:'Ritual',craft:'Crafting',flip:'Currency loops'};
+const LOOT=['waters','rem','ritual'],TITLE={home:"Exile's Ledger",price:'Appraise',waters:'Uncharted Waters',rem:'Remnant',ritual:'Ritual',craft:'Crafting',flip:'Craft for profit'};
 const show=v=>{
   if(v==='loot')v=store.get('lootTab','rem');
   if(!TITLE[v])v='home';
@@ -463,7 +437,7 @@ function setLeague(slug){
   try{const rows=Object.values(LG.items||{}).filter(r=>r[2]>=1&&r[5]>=1000&&r[6]!=null),up=rows.slice().sort((a,b)=>b[6]-a[6]).slice(0,3),dn=rows.slice().sort((a,b)=>a[6]-b[6]).slice(0,3);
     const li=r=>`<li><span>${esc(r[0])}</span><b style="white-space:nowrap;color:${r[6]>=0?'var(--good)':'var(--bad)'}">${r[6]>=0?'▲':'▼'} ${Math.abs(r[6]).toFixed(0)}% <small style="color:var(--dim);font-weight:400">${esc(exDiv(r[2]))}</small></b></li>`;
     $('movers').innerHTML=`<h3 style="font-size:17px">Market movers (7 days)</h3><ul>${up.map(li).join('')}${dn.map(li).join('')}</ul><p class="note" style="margin:6px 0 0">Busy items only (1,000+ traded). Tap Trade for flips.</p>`}catch{}
-  renderWaters();try{remList();remRender()}catch{};try{ritList();ritRender()}catch{};try{renderLoops()}catch{};try{renderFlips()}catch(e){$('f-list').innerHTML='<div class="err">'+esc(e.message)+'</div>'}
+  renderWaters();try{remList();remRender()}catch{};try{ritList();ritRender()}catch{};try{pfRender()}catch{}
 }
 const exDiv=x=>x==null?'?':LG?.divine&&x>=LG.divine*0.5?`${(x/LG.divine).toFixed(x/LG.divine>=10?0:1)} div`:`${fmtEx(x)} ex`;
 function initFeed(){
@@ -987,79 +961,6 @@ function slamUI(base,mods,stats,cls,magic){
   $('p-il').addEventListener('input',draw);draw();
 }
 
-// ---------- FLIPS
-// The public feed has 24h prices and volumes, not the live order book, and its 24h highs/lows include 1:1-ratio fills
-// (e.g. an item "selling" for exactly 1 Chaos). So the tab ranks nothing on raw ranges: it gives the guide-tested 1.0 flips
-// with current data, clean swings only, and a calculator for the live prices you read in game.
-const GOLD={'Scroll of Wisdom':1,'Orb of Transmutation':50,'Exalted Orb':120,'Regal Orb':120,'Chaos Orb':160,'Vaal Orb':160,'Orb of Augmentation':200,'Orb of Alchemy':200,"Armourer's Scrap":250,"Blacksmith's Whetstone":500,"Arcanist's Etcher":500,"Greater Jeweller's Orb":600,"Glassblower's Bauble":750,'Divine Orb':800,'Orb of Chance':1000,'Orb of Annulment':1000,"Artificer's Orb":1000,"Gemcutter's Prism":1000,"Perfect Jeweller's Orb":1000,'Mirror of Kalandra':25000};
-const CORE=new Set(['Divine Orb','Chaos Orb','Exalted Orb']);
-// [name, gap the guides saw, note] — ConquestCapped and Dving 1.0 flipping guides, Dec 2026
-const PICKS=[["Perfect Jeweller's Orb",'~15%','Highest-volume non-core flip. Best pair: buy with Chaos, sell for Divines.'],
- ['Omen of Whittling','~15%','Sell stacks for Divines.'],['Omen of Light','~9%','Called a safe hold.'],['Omen of Abyssal Echoes','~8%','Fills fast.'],
- ['Fracturing Orb','~25%','Price has been sliding: turn it over fast, don\'t hold.'],
- ['Greater Chaos Orb','9–26%','Good starter flip on a small budget.'],['Greater Exalted Orb','9–26%','Good starter flip on a small budget.'],["Greater Jeweller's Orb",'9–26%','Good starter flip on a small budget.'],
- ['Orb of Annulment','~18%','The 1,000 gold fee per unit eats into it.'],['Expedition Logbook','~11%','Pays more in Exalted than in Divines.'],['Preserved Rib','~11%',''],
- ['Liquid Envy','~20%','vs Liquid Disgust, before gold. Also via 3-to-1 upgrades at the Forgemaster\'s Bench.'],['Liquid Despair','~17%','vs Concentrated Liquid Fear.'],
- ['Perfect Essence of Battle','40%+','Thin on the Divine side: orders may sit.']];
-function renderFlips(){
-  const slug=$('league').value,O=FEED?.leagues?.['official-'+slug],N=LG;
-  if(!O){$('f-age').textContent='';$('f-core').innerHTML='';$('f-list').innerHTML='<p class="note">The official exchange data only covers the main trade leagues. Pick one above.</p>';return}
-  const div=+O.divine||LG.divine,hrs=(Date.now()-new Date(O.updatedAt))/36e5;
-  $('f-age').innerHTML=`Official exchange data for the last 24 hours, updated ${hrs<1?'under an hour':Math.round(hrs)+' hours'} ago.${hrs>8?' <b style="color:var(--bad)">Old for flipping: check prices in game.</b>':''}`;
-  const nin={};for(const r of Object.values(N.items||{}))nin[r[0]]=r;
-  const R={};for(const [name,cat,ex,lo,hi,vol,chg] of Object.values(O.items))R[name]={name,cat,ex:+ex,lo:+lo,hi:+hi,vol:+vol,chg:+chg,nx:nin[name]?.[2]};
-  const U=x=>x==null||isNaN(x)?'?':Math.abs(x)>=div*.5?`${(x/div).toFixed(Math.abs(x/div)>=10?1:2)} div`:`${fmtEx(x)} ex`;
-  const ch=R['Chaos Orb']?.ex,cur={ex:1,chaos:ch||LG.chaos,div:div};
-  $('f-core').innerHTML=`<div class="res" style="margin-top:14px"><div class="body" style="padding-top:12px">
-    <h3 style="margin-top:0">Flip calculator</h3>
-    <p class="note" style="margin:0">Read the live prices in game (hold Alt on the market ratio), then enter them here.</p>
-    <label for="fc-item">Item</label><input type="search" id="fc-item" list="fc-items" placeholder="e.g. Perfect Jeweller's Orb"><datalist id="fc-items">${Object.keys(R).sort().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
-    <div class="row" style="margin-top:6px">
-      <div style="flex:1;min-width:150px"><label for="fc-buy" style="margin-top:6px">Buy price each</label><div style="display:flex;gap:6px"><input type="number" id="fc-buy" inputmode="decimal" step="any"><select id="fc-bc" style="max-width:112px;padding:10px 6px"><option value="ex">ex</option><option value="chaos">chaos</option><option value="div">div</option></select></div></div>
-      <div style="flex:1;min-width:150px"><label for="fc-sell" style="margin-top:6px">Sell price each</label><div style="display:flex;gap:6px"><input type="number" id="fc-sell" inputmode="decimal" step="any"><select id="fc-sc" style="max-width:112px;padding:10px 6px"><option value="ex">ex</option><option value="chaos">chaos</option><option value="div" selected>div</option></select></div></div>
-    </div>
-    <div class="row" style="margin-top:6px">
-      <div style="flex:1;min-width:120px"><label for="fc-qty" style="margin-top:6px">How many</label><input type="number" id="fc-qty" inputmode="numeric" value="10"></div>
-      <div style="flex:1;min-width:120px"><label for="fc-gold" style="margin-top:6px">Gold per item bought</label><input type="number" id="fc-gold" inputmode="numeric" placeholder="shown in game"></div>
-    </div>
-    <div id="fc-out"></div>
-    <p class="note">Rates used: 1 div = ${fmtEx(div)} ex${ch?`, 1 chaos = ${fmtEx(ch)} ex`:''} (official exchange, last 24h).</p>
-  </div></div>`;
-  const calc=()=>{
-    const it=$('fc-item').value.trim(),r=R[it],q=Math.max(1,parseInt($('fc-qty').value)||1);
-    if(r&&!$('fc-buy').value){$('fc-buy').placeholder=(r.ex/cur[$('fc-bc').value]).toPrecision(3)}
-    if(r&&!$('fc-sell').value){$('fc-sell').placeholder=(r.ex/cur[$('fc-sc').value]).toPrecision(3)}
-    if(GOLD[it]&&!$('fc-gold').value)$('fc-gold').placeholder=GOLD[it];
-    const b=parseFloat($('fc-buy').value),sl=parseFloat($('fc-sell').value);
-    if(!(b>0&&sl>0)){$('fc-out').innerHTML='';return}
-    const bc=$('fc-bc').value,sc=$('fc-sc').value,cost=b*cur[bc]*q,rev=sl*cur[sc]*q,prof=rev-cost,m=prof/cost;
-    // gold is paid per unit you REQUEST: the items when buying, the payment currency when selling
-    const gItem=(parseFloat($('fc-gold').value)||GOLD[it]||0)*q,payName={ex:'Exalted Orb',chaos:'Chaos Orb',div:'Divine Orb'}[sc],gSell=GOLD[payName]*sl*q,gold=Math.round(gItem+gSell);
-    const per10k=gold?prof/gold*1e4:null;
-    $('fc-out').innerHTML=`<div style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px">
-      <div class="big" style="font-size:30px;color:${prof>0?'var(--good,#8fd18f)':'var(--bad)'}">${prof>=0?'+':''}${U(prof)}</div>
-      <div class="note" style="margin-top:2px">${Math.round(m*100)}% margin · cost ${U(cost)} · back ${U(rev)}</div>
-      <div class="note">Gold: about ${gold.toLocaleString()}${gItem?'':' plus the item\'s own fee'} (${Math.round(gSell).toLocaleString()} to request the ${payName}s)${per10k!=null&&prof>0?` · ${U(per10k)} profit per 10,000 gold`:''}</div>
-      ${m<.05&&prof>0?'<p class="note" style="color:var(--bad)">Under 5%: one undercut or a cancelled order wipes this out.</p>':''}
-      ${sc==='ex'&&sl*cur.ex>=div*.3?'<p class="note">Asking Divines instead usually pays more for bulk and costs far less gold.</p>':''}
-    </div>`;
-  };
-  ['fc-item','fc-buy','fc-sell','fc-qty','fc-gold','fc-bc','fc-sc'].forEach(id=>$(id).oninput=$(id).onchange=()=>{if(id==='fc-item'){$('fc-buy').value='';$('fc-sell').value='';$('fc-gold').value=''}calc()});
-  const card=(r,note,gap)=>{
-    const clean=r.lo>=r.ex*.75&&r.hi<=r.ex*1.35,sw=clean?(r.hi-r.lo)/r.lo:null,diff=r.nx?Math.abs(r.nx-r.ex)/Math.min(r.nx,r.ex):0;
-    const warn=[r.chg<=-8?`Down ${Math.abs(r.chg)}% today: buys can fill on the way down`:'',r.chg>=20?`Up ${r.chg}% today: may be a spike`:'',r.vol<50?`Only ${r.vol} traded today`:'',diff>.25?`poe.ninja says ${U(r.nx)}: check both pairs in game`:''].filter(Boolean);
-    return `<li data-n="${esc(r.name)}" style="cursor:pointer"><span><b style="color:var(--gold)">${esc(r.name)}</b><br><small style="color:var(--dim)">${gap?`Guides saw ${esc(gap)} gaps · `:''}${r.vol.toLocaleString()} traded today · ${r.chg>0?'+':''}${r.chg}%${sw!=null?` · 24h swing ${Math.round(sw*100)}%`:''}${GOLD[r.name]?` · ${GOLD[r.name].toLocaleString()} gold each`:''}${note?'<br>'+esc(note):''}${warn.length?`<br><span style="color:var(--bad)">${warn.map(esc).join(' · ')}</span>`:''}</small></span><b class="tl" style="white-space:nowrap">${U(r.ex)}</b></li>`};
-  const picks=PICKS.filter(([n])=>R[n]);
-  // other markets: busy, priced high enough that gold doesn't eat it, steady, and a 24h swing that isn't a 1:1-ratio artifact
-  const others=Object.values(R).filter(r=>!CORE.has(r.name)&&!PICKS.some(([n])=>n===r.name)&&/ /.test(r.name)&&r.ex>=1&&r.vol*r.ex>=3000&&r.chg>-8&&r.chg<20&&r.lo>=r.ex*.75&&r.hi<=r.ex*1.35&&(r.hi-r.lo)/r.lo>=.12)
-    .sort((a,b)=>(b.hi-b.lo)/b.lo*Math.log10(b.vol*b.ex)-(a.hi-a.lo)/a.lo*Math.log10(a.vol*a.ex)).slice(0,15);
-  $('f-list').innerHTML=`<h3>Flips the 1.0 guides recommend</h3><p class="note" style="margin:0 0 6px">Current price and today's trading. Tap one to put it in the calculator.</p>
-    <ul class="mods">${picks.map(([n,g,t])=>card(R[n],t,g)).join('')}</ul>
-    <h3>Other busy markets that swing</h3><p class="note" style="margin:0 0 6px">At least 1 ex each, 3,000+ ex traded a day, steady price, and a 24h swing of 12%+ that isn't from 1:1 trades. Not checked by any guide: confirm the live gap in game.</p>
-    <ul class="mods">${others.map(r=>card(r,'',null)).join('')||'<li>None right now.</li>'}</ul>
-    <h3>Avoid</h3><p class="note" style="margin:0">Very expensive singles (Hinekora's Lock, Mirror), thin lineage gem books, anything falling every day, and the Divine/Chaos/Exalted trio itself (2–3% gap, eaten by gold when you ask for Exalted).</p>`;
-  $('f-list').querySelectorAll('li[data-n]').forEach(li=>li.onclick=()=>{$('fc-item').value=li.dataset.n;$('fc-buy').value='';$('fc-sell').value='';$('fc-gold').value='';calc();$('fc-item').scrollIntoView({behavior:'smooth',block:'center'})});
-}
 // ---------- Type-ahead: every word typed must appear in the name (small typos allowed), best matches first
 function suggest(inp,box,items,pick){
   const draw=()=>{const q=inp.value.toLowerCase().trim();if(q.length<2){box.innerHTML='';return}
@@ -1105,126 +1006,40 @@ function ritRender(){
 suggest($('ri-name'),$('ri-sugg'),ritItems,o=>{RIT.push({n:o.n,label:o.label,sub:o.sub});ritRender()});
 // Remnant search uses the same type-ahead
 suggest($('m-find'),$('m-sugg'),()=>{const rs=new Set([...RSHAPES.map(x=>x[0]),...SPECIAL]);return [...new Set([...rs,...Object.keys(PX)])].map(n=>({n,label:n,sub:rs.has(n)?'Runeshape reward':PC[n]||'',key:n.toLowerCase(),v:PX[n]??null,pri:rs.has(n)?1:0}))},o=>{if(!RSEL.some(x=>x.n===o.n)){RSEL.push({n:o.n,q:1});remRender()}});
-// ---------- CURRENCY LOOPS: A -> B -> C -> A using each pair's own traded rate (official hourly digest, last 6 hours)
-const IDV='CurrencyModValues',IEX='CurrencyAddModToRare',ICH='CurrencyRerollRare';
-let PAIRS=null;
-function loadPairs(){return fetch('data/pairs.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const changed=!PAIRS||PAIRS.updated!==j.updated;PAIRS=j;if(changed){try{renderLoops()}catch(e){$('lp-list').innerHTML='<div class="err">'+esc(e.message)+'</div>'}}}).catch(()=>{$('lp-age').textContent='Exchange rates unavailable right now.'})}
-loadPairs();
-// countdown to the next 30-minute refresh, on the header and every loop card; reloads the rates when it's due
-const LP_EVERY=30*60e3,LP_SLACK=90e3;let lpNextTry=0;
-function lpTick(){if(!PAIRS)return;const due=(PAIRS.slot?PAIRS.slot*1000+LP_EVERY:Date.parse(PAIRS.updated)+LP_EVERY+LP_SLACK),left=due-Date.now();
-  const txt=left>0?`next update in ${Math.floor(left/60e3)}:${String(Math.floor(left/1e3)%60).padStart(2,'0')}`:'update due, checking…';
-  document.querySelectorAll('.lp-cd').forEach(e=>e.textContent=txt);
-  if(left<=0&&Date.now()>lpNextTry){lpNextTry=Date.now()+20e3;loadPairs()}}
-setInterval(lpTick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){lpNextTry=0;lpTick()}});
-let LPTIME='',LPLIVE=null;const LPC=[];
-document.addEventListener('input',e=>{const d=e.target.closest?.('.lp-live');if(d&&LPLIVE)LPLIVE(d)});
-document.addEventListener('toggle',e=>{if(e.target.classList?.contains('lp-live')&&e.target.open&&LPLIVE)LPLIVE(e.target)},true);
-const LP_HELP={sort:{pct:['Biggest margin','Highest % return. Good when you only have a little currency to work with.'],
-  ex:['Most profit per loop','Most total currency made per loop. Usually better if you can afford the starting amount.'],
-  busy:['Busiest markets','Every step trades in big volume. Smaller gaps, but the prices are the most reliable and orders fill.']},
-  busy:{b20:['Busy only','Every step trades at least 20 div worth in 2 hours, so the prices hold up.'],b5:['Include quieter ones','Down to 5 div a step. More loops, but prices move more and orders can sit.']}};
-function lpHelp(){const row=(o,v)=>Object.entries(o).map(([k,[n,d]])=>`<div style="${k===v?'color:var(--ink)':'opacity:.65'}">${k===v?'▸ ':''}<b>${n}:</b> ${d}</div>`).join('');
-  $('lp-help').innerHTML=row(LP_HELP.sort,$('lp-sort').value)+'<div style="height:6px"></div>'+row(LP_HELP.busy,'b'+$('lp-busy').value)}
-function renderLoops(){
-  try{lpHelp()}catch{}
-  if(!PAIRS||!LG)return;
-  const lg=PAIRS.leagues[LG.league],N=PAIRS.names;
-  const hrs=(Date.now()-PAIRS.hourTo*1000)/36e5,old=hrs>3;
-  const tm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),day=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?'':` ${d.toLocaleDateString([],{weekday:'short'})}`};
-  const up=PAIRS.slot?PAIRS.slot*1000:Date.parse(PAIRS.updated);
-  LPTIME=`${tm(up)}${day(up)}`;
-  $('lp-age').innerHTML=`<b>Last updated ${tm(up)}${day(up)}</b> · trades up to ${tm(PAIRS.hourTo*1000)}${day(PAIRS.hourTo*1000)} · <span class="lp-cd"></span><br>${old?'<b style="color:var(--bad)">These rates are old.</b> ':''}Rates are the average of trades in the last 2 hours, ending ${hrs<1.5?'about an hour':Math.round(hrs)+' hours'} ago (GGG publishes each hour's trades after it ends). The live order book can differ: check the ratio in game before each step.`;
-  if(!lg){$('lp-list').innerHTML='<p class="note">No exchange data for this league.</p>';return}
-  const R=new Map(),adj=new Map(),add=(a,b,o)=>{R.set(a+'|'+b,o);(adj.get(a)||adj.set(a,new Set()).get(a)).add(b)};
-  // newest 2 hours drive the rate (a 6-hour average lags when prices move); fall back to 6 hours only for the value of thin items
-  for(const [a,b,va,vb,n,la,lb,a2,b2] of lg){const ok2=a2>0&&b2>0;
-    add(a,b,{r:ok2?b2/a2:vb/va,r6:vb/va,r1:la&&lb?lb/la:null,ua:ok2?a2:0,u1:la||0,ub1:lb||0,n,ok2});
-    add(b,a,{r:ok2?a2/b2:va/vb,r6:va/vb,r1:la&&lb?la/lb:null,ua:ok2?b2:0,u1:lb||0,ub1:la||0,n,ok2})}
-  const g=(a,b)=>R.get(a+'|'+b);
-  const exv=x=>x===IEX?1:g(x,IEX)?.r??(g(x,IDV)&&g(IDV,IEX)?g(x,IDV).r*g(IDV,IEX).r:null);
-  const div=g(IDV,IEX)?.r||LG.divine,minEx=+$('lp-busy').value*div,start=$('lp-start').value;
-  const named=x=>N[x]&&N[x]!==x;
-  const pref=[IDV,IEX,ICH];
-  const loops=[],seen=new Set();let wild=0;
-  for(const a of adj.keys()){if(!named(a)||exv(a)==null)continue;
-    for(const b of adj.get(a)){if(!named(b))continue;
-      for(const c of adj.get(b)){if(c===a||!named(c)||!adj.get(c)?.has(a))continue;
-        // start the loop at a core currency when it has one, so every loop is read the same way
-        let cyc=[a,b,c];const k=pref.find(x=>cyc.includes(x));if(k){const i=cyc.indexOf(k);cyc=[...cyc.slice(i),...cyc.slice(0,i)]}else{const i=cyc.indexOf([...cyc].sort()[0]);cyc=[...cyc.slice(i),...cyc.slice(0,i)]}
-        const key=cyc.join('>');if(seen.has(key))continue;seen.add(key);
-        if(start!=='any'&&cyc[0]!==start)continue;
-        const legs=[g(cyc[0],cyc[1]),g(cyc[1],cyc[2]),g(cyc[2],cyc[0])];
-        // every step must have real trading in each of the last 2 hours, at a steady price: a big gap built on a handful of fills isn't there when you go to trade
-        if(legs.some(l=>!l.ok2||!l.r1||Math.min(l.u1,l.ub1)<10||Math.abs(l.r1/l.r-1)>.08))continue;
-        const p=legs.reduce((m,l)=>m*l.r,1);if(p<1.03)continue;
-        const p1=legs.every(l=>l.r1)?legs.reduce((m,l)=>m*l.r1,1):null;
-        if(legs.some(l=>l.n<4)||(p1!=null&&p1<1.02)||(p1==null))continue;
-        const thin=Math.min(...legs.map((l,i)=>{const x=exv(cyc[i]);return x==null?0:l.ua*x}));
-        if(thin<minEx)continue;
-        // gaps this big come from a few lazy round-number orders in thin markets: they fill once and are gone
-        if(p>1.35||p1>1.35){wild++;continue}
-        loops.push({cyc,legs,p,p1,thin})}}}
-  loops.sort((x,y)=>Math.min(y.p,y.p1)*Math.log10(y.thin)-Math.min(x.p,x.p1)*Math.log10(x.thin));
-  const amt=x=>x>=100?Math.round(x).toLocaleString():x>=10?x.toFixed(1):x>=1?x.toFixed(2):x.toPrecision(2);
-  const startAmt=x=>{const v=exv(x)||1;return x===IDV?1:x===IEX?100:x===ICH?10:Math.max(1,Math.round(100/v))};
-  // Trades happen in whole orbs. Each step: if one unit buys several of the next, sell them all; if the next one
-  // costs several, buy as many whole ones as you can and keep the change. The change is part of the profit.
-  const plan=(L,S)=>{let have=S;const steps=[],left=[];
-    for(let j=0;j<3;j++){const from=L.cyc[j],to=L.cyc[(j+1)%3],r=L.legs[j].r;
-      if(r>=1){const get=Math.floor(have*r);steps.push({from,to,give:have,get,r,leg:L.legs[j]});have=get}
-      else{const get=Math.floor(have*r+1e-9),pay=Math.ceil(get/r-1e-9);steps.push({from,to,give:pay,get,r,leg:L.legs[j]});if(have-pay>0)left.push([from,have-pay]);have=get}}
-    const cost=S*(exv(L.cyc[0])||0),back=have*(exv(L.cyc[0])||0)+left.reduce((m,[c,n])=>m+n*(exv(c)||0),0);
-    return {S,steps,end:have,left,profit:back-cost,ratio:cost?back/cost:0}};
-  const bestPlan=L=>{const v=exv(L.cyc[0])||1,maxS=Math.max(1,Math.min(200,Math.round(div*10/v)));let best=null,first=null;
-    for(let S=1;S<=maxS;S=S<10?S+1:S<50?S+5:S+25){const p=plan(L,S);if(p.steps.some(x=>x.get<1))continue;if(!best||p.ratio>best.ratio)best=p;
-      if(!first&&p.ratio-1>=(L.p-1)*.75)first=p}
-    return first||best};
-  const card=(L,i)=>{
-    const P=L.P||bestPlan(L);if(!P||P.profit<=0)return '';const id=LPC.push(L)-1;
-    const nm=(c,n)=>`${n.toLocaleString()}× ${esc(N[c])}`;
-    const steps=P.steps.map(x=>`<li><b>Give ${nm(x.from,x.give)}</b> for <b>${nm(x.to,x.get)}</b><br><small style="color:var(--dim)">${x.r>=1?`Average: 1 ${esc(N[x.from])} = ${amt(x.r)} ${esc(N[x.to])}. Break-even: ${amt(x.r/L.p)} each.`:`Average: 1 ${esc(N[x.to])} costs ${amt(1/x.r)} ${esc(N[x.from])}. Break-even: ${amt(1/x.r*L.p)} each.`}${(()=>{const l=x.leg;if(!l)return '';const fewTo=l.ub1<=l.u1,n=fewTo?l.ub1:l.u1,c=fewTo?x.to:x.from;return n<25?`<br><span style="color:var(--bad)">Thin market: only ${n.toLocaleString()} ${esc(N[c])} traded here in the last hour, so this price can be off. Check it in game.</span>`:`<br>${n.toLocaleString()} ${esc(N[c])} traded here in the last hour.`})()}</small></li>`).join('');
-    const pct=Math.round((P.ratio-1)*1000)/10,wild=pct>25;
-    const same=P.left.filter(([c])=>c===L.cyc[0]).reduce((m,[,n])=>m+n,0),other=P.left.filter(([c])=>c!==L.cyc[0]);
-    const endTxt=`${nm(L.cyc[0],P.end+same)}${other.length?` plus ${other.map(([c,n])=>nm(c,n)).join(' and ')} left over`:''}`;
+// ---------- CRAFT FOR PROFIT: saved crafts, cost to make vs sell price
+function pfRender(){
+  const L=store.get('profit',[]),D=LG?.divine||0,toEx=(v,u)=>u==='div'?v*D:v,fromEx=(x,u)=>u==='div'&&D?x/D:x;
+  const r2=v=>+(v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2)),pr=e=>e.sell==null?-Infinity:e.sell-e.cost;
+  const day=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric'});
+  if(!L.length){$('pf-list').innerHTML='<p class="note" style="margin-top:14px">Nothing saved yet.</p>';return}
+  const S=L.map((e,i)=>({e,i})).sort((a,b)=>pr(b.e)-pr(a.e));
+  $('pf-list').innerHTML=S.map(({e,i})=>{const p=pr(e),has=e.sell!=null,u=e.u||'div';
     return `<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="color:var(--gold);font-size:17px">${L.cyc.map(x=>esc(N[x])).join(' → ')} → ${esc(N[L.cyc[0]])}</b><b class="${pct>=10?'t1':pct>=5?'t2':'t3'}" style="flex:none;white-space:nowrap;padding:3px 10px;border-radius:8px;font-size:15px">+${pct}%</b></div>
-      <ol class="pl" style="margin-top:8px">${steps}</ol>
-      <p style="margin:6px 0 0"><b>You started with ${nm(L.cyc[0],P.S)} and end with ${endTxt}: profit ≈ ${esc(exDiv(P.profit))} per loop.</b></p>
-      <details class="lp-live" data-id="${id}" style="margin-top:8px"><summary style="color:var(--gold);font-weight:700">Check it with the ratios you see in game</summary>
-        <p class="note" style="margin:6px 0">Type what the exchange offers right now for each step. The app works out the real result before you commit.</p>
-        ${L.legs.map((l,j)=>{const a=L.cyc[j],b=L.cyc[(j+1)%3];return l.r>=1?`<label style="font-weight:500">1 ${esc(N[a])} gets how many ${esc(N[b])}?</label><input type="number" inputmode="decimal" step="any" data-j="${j}" value="${amt(l.r)}">`:`<label style="font-weight:500">1 ${esc(N[b])} costs how many ${esc(N[a])}?</label><input type="number" inputmode="decimal" step="any" data-j="${j}" data-inv="1" value="${amt(1/l.r)}">`}).join('')}
-        <p class="lp-out" style="margin:8px 0 0;font-weight:700"></p></details>
-      <p style="margin:8px 0 0;font-size:13px;color:var(--gold)">Rates as of ${LPTIME} · <span class="lp-cd"></span></p>
-      <p class="note" style="margin:4px 0 0">Smallest start that keeps most of the gap in whole orbs. Thinnest step: ≈ ${esc(exDiv(L.thin))} traded in the last 2h · latest hour ${L.p1>=1?'+':''}${Math.round((L.p1-1)*1000)/10}%</p>
-    </div></div>`};
-  LPC.length=0;
-  const live=d=>{const L=LPC[+d.dataset.id];if(!L)return;const legs=L.legs.map((l,j)=>{const inp=d.querySelector(`[data-j="${j}"]`),v=parseFloat(inp.value);return {...l,r:v>0?(inp.dataset.inv?1/v:v):l.r}});
-    const L2={...L,legs,p:legs.reduce((m,l)=>m*l.r,1)},P=bestPlan({...L2,p:Math.max(L2.p,1.0001)})||plan(L2,1),o=d.querySelector('.lp-out');
-    const pct=Math.round((P.ratio-1)*1000)/10;o.style.color=P.profit>0?'var(--good)':'var(--bad)';
-    o.textContent=P.profit>0?`At these ratios: +${pct}%, about ${exDiv(P.profit)} per loop starting with ${P.S}× ${N[L.cyc[0]]}.`:`At these ratios you lose ${Math.abs(pct)}% (${exDiv(-P.profit)} per loop). Don't do it.`};
-  LPLIVE=live;
-  // rank by what you'd actually make in whole orbs
-  const sortBy=$('lp-sort').value;
-  const ranked=loops.filter(L=>!(L.cyc.includes(IDV)&&L.cyc.includes(ICH)&&L.cyc.includes(IEX))).map(L=>({...L,P:bestPlan(L)})).filter(L=>L.P&&L.P.profit>0)
-    .sort((a,b)=>sortBy==='ex'?b.P.profit-a.P.profit:sortBy==='busy'?b.thin-a.thin:b.P.ratio-a.P.ratio);
-  // the big three always shown, both directions
-  const core=[[IDV,ICH,IEX],[IDV,IEX,ICH]].map(cyc=>{const legs=[g(cyc[0],cyc[1]),g(cyc[1],cyc[2]),g(cyc[2],cyc[0])];if(legs.some(l=>!l))return null;return {cyc,legs,p:legs.reduce((m,l)=>m*l.r,1),p1:legs.every(l=>l.r1)?legs.reduce((m,l)=>m*l.r1,1):1,thin:Math.min(...legs.map((l,i)=>l.ua*(exv(cyc[i])||0)))}}).filter(Boolean).sort((a,b)=>b.p-a.p);
-  const c0=core[0];
-  $('lp-core').innerHTML=(c0?`<h3>The big three</h3><p class="note" style="margin:0">${c0.p>1.005?`Right now going ${c0.cyc.map(x=>esc(N[x])).join(' → ')} → ${esc(N[c0.cyc[0]])} pays ${Math.round((c0.p-1)*1000)/10}% (the other way loses).`:'No gap between Divine, Chaos and Exalted right now.'}</p>${c0.p>1.005?card({...c0,p1:c0.p1},0):''}`:'');
-  $('lp-head').textContent=ranked.length?`${ranked.length} loop${ranked.length===1?'':'s'} across the market`:'No other loops right now';
-  $('lp-list').innerHTML=`${ranked.length?`<p class="note" style="margin:0">${{pct:'Biggest margin first, after rounding to whole orbs.',ex:'Most profit per loop first (bigger loops need more currency to start).',busy:'Busiest markets first: the easiest to fill.'}[$('lp-sort').value]}</p>`:'<p class="note">Try "Include quieter ones", or check back after the next update.</p>'}`+
-    ranked.slice(0,25).map(card).join('')+
-    (wild?`<p class="note">${wild} loop${wild===1?'':'s'} with gaps over 35% hidden: those come from a few mispriced orders in thin markets and are usually gone before you get there.</p>`:'')+
-    `<details class="raw"><summary>How to run a loop</summary><ol class="pl">
-      <li>Open the Currency Exchange and set up the first pair. Hold Alt on the market ratio to see the live orders.</li>
-      <li>Place an order asking for about the average rate shown. If an existing order already matches it, it fills right away; otherwise it waits for a buyer.</li>
-      <li>When it fills, do the next step with what you received, then the last step back to your start currency.</li>
-      <li>Every order costs gold, and a sitting order can be undercut. Start with a small amount, and stop if any step's live ratio is worse than shown.</li>
-    </ol><p class="note">Rates: each pair's volume-weighted average from GGG's public hourly Currency Exchange digest, refreshed every hour by this app's GitHub job.</p></details>`;
+      <div style="font-family:Cinzel,serif;color:var(--rare);font-size:17px">${esc(e.base)} <span class="note">ilvl ${esc(e.ilvl)}</span></div>
+      <div class="note" style="margin-top:2px">${e.mods.map(esc).join(' · ')}</div>
+      <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap">
+        <div><div class="note" style="margin:0">Cost${e.buy?' + base':''}</div><b>${esc(exDiv(e.cost))}</b></div>
+        <div><div class="note" style="margin:0">Sells for</div><b>${has?esc(exDiv(e.sell)):'?'}</b></div>
+        <div><div class="note" style="margin:0">Profit</div><b style="color:${!has?'var(--dim)':p>=0?'var(--good)':'var(--bad)'}">${has?(p>=0?'+':'−')+esc(exDiv(Math.abs(p))):'?'}</b></div>
+      </div>
+      <div class="row" style="margin-top:8px;align-items:flex-end">
+        <div style="flex:1"><label for="pf-s${i}" style="margin-top:0">Sells for now</label><input id="pf-s${i}" data-pf="${i}" type="number" inputmode="decimal" min="0" step="any" value="${has?r2(fromEx(e.sell,u)):''}" placeholder="Price"></div>
+        <div style="flex:0 0 76px"><label for="pf-u${i}" style="margin-top:0">In</label><select id="pf-u${i}" data-pfu="${i}"><option value="div"${u==='div'?' selected':''}>div</option><option value="ex"${u==='ex'?' selected':''}>ex</option></select></div>
+      </div>
+      <p class="note" style="margin:6px 0 0">Cost from ${esc(day(e.t))} prices${e.buy?`, base with ${esc(e.buy)} not included`:''}.</p>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap">
+        <a class="btn alt" href="${esc(e.url)}" target="_blank" rel="noopener" style="flex:1 1 80px;display:flex;align-items:center;justify-content:center;text-decoration:none">Check price</a>
+        <button class="btn alt" data-pfp="${i}" style="flex:1 1 80px">Re-plan</button>
+        <button class="btn alt" data-pfx="${i}" style="flex:1 1 80px">Remove</button>
+      </div></div></div>`}).join('');
+  const put=(i,f)=>{const L2=store.get('profit',[]);if(!L2[i])return;f(L2[i]);store.set('profit',L2)};
+  $('pf-list').querySelectorAll('[data-pf]').forEach(n=>n.onchange=()=>{const i=+n.dataset.pf;put(i,e=>e.sell=n.value===''?null:toEx(+n.value,e.u||'div'));setTimeout(pfRender)});
+  $('pf-list').querySelectorAll('[data-pfu]').forEach(n=>n.onchange=()=>{put(+n.dataset.pfu,e=>e.u=n.value);setTimeout(pfRender)});
+  $('pf-list').querySelectorAll('[data-pfx]').forEach(b=>b.onclick=()=>{const L2=store.get('profit',[]);L2.splice(+b.dataset.pfx,1);store.set('profit',L2);pfRender()});
+  $('pf-list').querySelectorAll('[data-pfp]').forEach(b=>b.onclick=()=>{const e=store.get('profit',[])[+b.dataset.pfp];if(!e||!window.CRAFT_LOAD)return;
+    if(!window.CRAFT_LOAD(e)){b.textContent='Base not found';return}show('craft');setTimeout(()=>$('go-craft').click(),50)});
 }
-['lp-start','lp-busy','lp-sort'].forEach(id=>{$(id).value=store.get(id,$(id).value);$(id).onchange=()=>{store.set(id,$(id).value);renderLoops();
-  const l=$('lp-list');l.style.animation='none';void l.offsetWidth;l.style.animation='viewin .3s ease-out';$('lp-head').scrollIntoView({behavior:'smooth',block:'start'})}});
+window.pfRender=pfRender;
 // ---------- UNCHARTED WATERS (ConquestCapped tier list, Dec 2026)
 const RUM=[
  ['S','Fallen stars...','Moor of Fallen Skies','Grand Expedition with buffed Remnants, including a 10-rune one.',['fallen stars']],

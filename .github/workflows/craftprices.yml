@@ -1,0 +1,23 @@
+# Prices the Craft for profit recipes on the official trade site every 3 hours (data/craftprices.json).
+name: craft prices
+on:
+  schedule:
+    - cron: '41 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: craftprices
+  cancel-in-progress: false
+jobs:
+  price:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/fetch_crafts.py
+      - run: |
+          git config user.name "ContFairy"; git config user.email "ContFairy@users.noreply.github.com"
+          git add data/craftprices.json
+          git diff --cached --quiet || git commit -qm "Craft prices $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git pull -q --rebase && git push -q || true

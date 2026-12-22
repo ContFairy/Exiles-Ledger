@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Prices the app's Craft for profit recipes on the official PoE2 trade site.
+
+For each recipe in data/recipes.json: the finished item (q) and each base you can buy (bq).
+Saves the cheapest 10 online listings and the listing count to data/craftprices.json.
+Stays well under the trade site's published rate limits (one search every ~11 s)."""
+import json, os, time, urllib.request, urllib.parse
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UA = 'ExilesLedger/1.0 (personal companion app; contact: ContFairy@users.noreply.github.com)'
+API = 'https://www.pathofexile.com/api/trade2'
+
+def req(url, body=None):
+    for attempt in range(4):
+        r = urllib.request.Request(url, data=json.dumps(body).encode() if body else None,
+                                   headers={'User-Agent': UA, 'Content-Type': 'application/json', 'Accept': 'application/json'})
+        try:
+            with urllib.request.urlopen(r, timeout=30) as h:
+                return json.load(h)
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                wait = int(e.headers.get('Retry-After') or 60)
+                print('rate limited, waiting', wait); time.sleep(wait + 2); continue
+            print('HTTP', e.code, url[:90]); return None
+        except Exception as e:
+            print('error', e); time.sleep(5)
+    return None
+
+def league():
+    j = req(API + '/data/leagues') or {}
+    for l in j.get('result', []):
+        if l.get('realm') == 'poe2' and not l['id'].startswith(('HC ', 'Hardcore', 'Standard', 'SSF')) and 'Ruthless' not in l['id']:
+            return l['id']
+    return 'Standard'
+
+def price(lg, q):
+    s = req(f"{API}/search/poe2/{urllib.parse.quote(lg)}", q)
+    time.sleep(11)
+    if not s or 'result' not in s: return None
+    out = {'n': s.get('total', len(s['result'])), 'p': []}
+    ids = s['result'][:10]
+    if ids:
+        f = req(f"{API}/fetch/{','.join(ids)}?query={s['id']}")
+        time.sleep(2)
+        for r in (f or {}).get('result', []) or []:
+            p = (r or {}).get('listing', {}).get('price') or {}
+            if p.get('amount') and p.get('currency'):
+                out['p'].append([p['amount'], p['currency']])
+    return out
+
+def main():
+    R = json.load(open(os.path.join(ROOT, 'data', 'recipes.json')))
+    lg = league(); print('league', lg)
+    res = {'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'league': lg, 'r': {}, 'b': {}}
+    for r in R:
+        res['r'][r['id']] = price(lg, r['q']); print(r['id'], res['r'][r['id']])
+        for k, q in (r.get('bq') or {}).items():
+            res['b'][r['id'] + '|' + k] = price(lg, q); print('  base', k, res['b'][r['id'] + '|' + k])
+    json.dump(res, open(os.path.join(ROOT, 'data', 'craftprices.json'), 'w'), separators=(',', ':'))
+
+if __name__ == '__main__':
+    main()

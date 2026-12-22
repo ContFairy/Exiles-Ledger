@@ -90,7 +90,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 54 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 55 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -194,7 +194,6 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <label>Rumours on this tile</label>
   <div id="w-list" class="rlist"></div>
   <label for="w-book">Saga active in your inventory right now</label>
-  <p class="note" style="margin:0 0 6px">You always spend an Expedition Logbook. A Saga is an extra you right-click to switch on: it guarantees its boss in the region, and switching one on or off reshuffles the rumours.</p>
   <select id="w-book">
     <option value="">None, just an Expedition Logbook</option>
     <option>Vorana's Saga</option><option>Olroth's Saga</option><option>Medved's Saga</option><option>Uhtred's Saga</option>
@@ -1271,28 +1270,23 @@ function renderWaters(){
   const sel=RUM.filter((r,i)=>$('w-r'+i)?.checked);
   if(!sel.length){el.innerHTML='';return}
   const best=sel.reduce((a,r)=>GR[r[0]]>GR[a[0]]?r:a,sel[0]);
-  const book=$('w-book').value,lb=PX['Expedition Logbook'],sp=book?PX[book]:null,px=n=>PX[n]?` (≈ ${exDiv(PX[n])})`:'';
-  const LOG='Expedition Logbook';
-  // what to do for one rumour, given which Saga (if any) is switched on right now
-  const tip=r=>{const boss=RBOSS[r[1]];
-    if(!book)return boss?`${LOG} on its own. The rumour already brings ${SBOSS[boss]}, so ${boss} would be wasted here.`:`${LOG} on its own. Leave Sagas off: switching one on reshuffles these rumours and this one could go.`;
-    if(boss===book)return `${LOG}, but ${book} is wasted here: the rumour already brings ${SBOSS[book]}. Switching it off reshuffles the rumours, so only do that if you'd rather keep the Saga${px(book)}.`;
-    return `${LOG} with ${book} kept on: you get this and a guaranteed ${SBOSS[book]}.`};
+  const book=$('w-book').value,lb=PX['Expedition Logbook'],sp=book?PX[book]:null;
+  // only say something under a rumour when it changes what you'd do
+  const tip=r=>RBOSS[r[1]]&&!book?`Already brings ${SBOSS[RBOSS[r[1]]]}: don't use ${RBOSS[r[1]]} here.`:'';
   let v,c,why;
-  if(GR[best[0]]>=3){v='USE';c='var(--good)';why=book?`${best[1]} (${best[0]} tier) is worth it. Keep ${book} on, so you also get ${SBOSS[book]}${RBOSS[best[1]]===book?' (the rumour already brings him, so the Saga adds nothing here)':''}.`:`${best[1]} (${best[0]} tier) is worth an Expedition Logbook. Don't switch a Saga on, or these rumours reshuffle.`}
-  else if(book){v='SWITCH IT OFF';c='var(--rare)';why=`Only ${best[0]} tier here. Switch ${book} off to reshuffle the rumours and keep the Saga${sp?` (sells ≈ ${exDiv(sp)})`:''}, or look for a better tile.`}
-  else{v='RESHUFFLE OR SKIP';c='var(--bad)';why=`Only ${best[0]} tier. Switch a Saga on (right-click it) to see a different set of rumours, switch it off again for another, or try a different tile.`}
+  if(GR[best[0]]>=3){v='USE';c='var(--good)';why=!book?'Expedition Logbook, no Saga.':sel.some(r=>RBOSS[r[1]]===book)?`Expedition Logbook. ${book} adds nothing: this tile already has ${SBOSS[book]}.`:`Expedition Logbook, keep ${book} on.`}
+  else if(book){v='SWITCH SAGA OFF';c='var(--rare)';why=`Only ${best[0]} tier. Switching it off reshuffles the rumours.`}
+  else{v='SKIP';c='var(--bad)';why=`Only ${best[0]} tier. Switch a Saga on and off to reshuffle, or try another tile.`}
   el.innerHTML=`<div class="res"><div class="top">
     <div class="big" style="color:${c}">${v}</div>
     <p style="margin:6px 0 0;font-weight:700">${esc(why)}</p>
-    <p class="note" style="margin:4px 0 0">${lb?`Expedition Logbook ≈ ${esc(exDiv(lb))}`:''}${Object.keys(SAGA).map(n=>PX[n]?` · ${n} ≈ ${exDiv(PX[n])}`:'').join('')}</p>
+    <p class="note" style="margin:4px 0 0">${lb?`Logbook ≈ ${esc(exDiv(lb))}`:''}${sp?` · ${esc(book)} ≈ ${esc(exDiv(sp))}`:''}</p>
   </div><div class="body">
-    ${sel.sort((a,b)=>GR[b[0]]-GR[a[0]]).map(r=>`<div class="rum"><div class="grade g-${r[0]}">${r[0]}</div><div><strong>${esc(r[1])}</strong><div style="color:var(--gold)">${esc(r[2])}</div><div style="color:var(--dim);font-size:15px">${esc(r[3])}</div><div style="margin-top:6px;font-size:15px"><b>Use:</b> ${esc(tip(r))}</div></div></div>`).join('')}
-    <h3>Which Saga is worth switching on</h3>
-    <ul class="pl" style="margin:0">${Object.entries(SAGA).map(([n,[g,d]])=>`<li><b>${esc(n)}</b> (${g} tier${PX[n]?`, sells ≈ ${esc(exDiv(PX[n]))}`:''}): ${esc(d)}</li>`).join('')}</ul>
-    <p class="note">A Saga only matters when it's switched on as you use the Logbook. Use one when its boss's loot is worth more than the Saga sells for, and never on a tile whose rumour already brings that boss.</p>
-    <h3>Hold out for</h3><p style="margin:0">Fallen stars..., Unknown ruins... and Origin of the fall... are the S tier rumours. Switching a Saga on and off reshuffles the rumours shown, so check a few times.</p>
-    <p class="note">Grades and Saga notes from ConquestCapped's Expedition guides, checked Dec 20, 2026. They can shift after patches.</p>
+    ${sel.sort((a,b)=>GR[b[0]]-GR[a[0]]).map(r=>`<div class="rum"><div class="grade g-${r[0]}">${r[0]}</div><div><strong>${esc(r[1])}</strong><div style="color:var(--gold)">${esc(r[2])}</div><div style="color:var(--dim);font-size:15px">${esc(r[3])}</div>${tip(r)?`<div style="margin-top:4px;font-size:15px;color:var(--rare)">${esc(tip(r))}</div>`:''}</div></div>`).join('')}
+    <details style="margin-top:10px"><summary class="note">Sagas: what they do and when to use one</summary>
+      <p class="note" style="margin:6px 0">Switch one on (right-click) before using the Logbook to guarantee its boss. Switching on or off reshuffles the rumours.</p>
+      <ul class="pl" style="margin:0">${Object.entries(SAGA).map(([n,[g,d]])=>`<li><b>${esc(n)}</b>${PX[n]?` ≈ ${esc(exDiv(PX[n]))}`:''}: ${esc(d)}</li>`).join('')}</ul></details>
+    <p class="note" style="margin-top:8px">Best rumours: Fallen stars, Unknown ruins, Origin of the fall. Grades: ConquestCapped, Dec 2026.</p>
   </div></div>`;
 }
 

@@ -485,7 +485,12 @@ function defVec(m, which) { // which 0 = min roll, 1 = max roll -> [flat ar, ev,
   }
   return any ? v : null;
 }
-const defOf = (vecs, q) => [0, 1, 2].map(i => Math.floor((B.def[i] + vecs.reduce((s, v) => s + v[i], 0)) * (1 + vecs.reduce((s, v) => s + v[3 + i], 0) / 100) * (1 + q / 100)));
+// runes in the item's sockets: Iron Runes are local "increased Armour, Evasion and Energy Shield" (added to the other increases), Rune of Foundations is flat
+const RUNEV = () => { const n = parseInt(document.getElementById('d-sock')?.value) || 0, r = document.getElementById('d-rune')?.value || 'i20';
+  if (!n) return []; const v = r === 'fd' ? [30, 30, 10, 0, 0, 0] : [0, 0, 0, +r.slice(1), +r.slice(1), +r.slice(1)]; return Array(n).fill(v) };
+const runeTxt = () => { const n = parseInt($('d-sock').value) || 0; return n ? `${n}× ${$('d-rune').selectedOptions[0].textContent.replace(/ \(.*/, '')}` : '' };
+const defOf0 = (vecs, q) => [0, 1, 2].map(i => Math.floor((B.def[i] + vecs.reduce((s, v) => s + v[i], 0)) * (1 + vecs.reduce((s, v) => s + v[3 + i], 0) / 100) * (1 + q / 100)));
+const defOf = (vecs, q) => defOf0(vecs.concat(RUNEV()), q);
 function solveDef(want, q, slots) {
   const il = ILVL(), groups = [];
   for (const k in NG) { if (side(k) !== 'P') continue; const ts = NG[k].filter(m => m.lvl <= il).map(m => ({ m, lo: defVec(m, 0), hi: defVec(m, 1) })).filter(x => x.lo && [0, 1, 2].some(i => want[i] > 0 && (x.lo[i] || x.lo[3 + i]))); if (ts.length) groups.push({ k, ts }) }
@@ -507,6 +512,9 @@ function defUI() {
   $('d-base').textContent = has.some(x => x) ? 'Base: ' + ['Armour', 'Evasion', 'ES'].map((n, i) => has[i] ? `${has[i]} ${n}` : '').filter(Boolean).join(' · ') : 'no base defences';
   $('d-arw').hidden = !has[0]; $('d-evw').hidden = !has[1]; $('d-esw').hidden = !has[2];
   $('c-defbox').hidden = !has.some(x => x);
+  const mx = B.type === 'Body Armour' ? 2 : 1, prev = $('d-sock').value;
+  $('d-sock').innerHTML = Array.from({ length: mx + 1 }, (_, i) => `<option value="${i}">${i ? `${i} socket${i > 1 ? 's' : ''}` : 'None'}</option>`).join('') + `<option value="${mx + 1}">${mx + 1} (corrupted extra socket)</option>`;
+  $('d-sock').value = prev !== '' && +prev <= mx + 1 ? prev : String(mx);
   $('d-res').innerHTML = '';
 }
 $('d-go').onclick = () => {
@@ -518,14 +526,14 @@ $('d-go').onclick = () => {
   if (slots <= 0) { $('d-res').innerHTML = '<div class="err">All 3 prefixes are already used by mods you picked. Remove one to make room for defence mods.</div>'; renderMods(); return }
   const r = solveDef(want, q, slots);
   if (r.fail) {
-    $('d-res').innerHTML = `<div class="dres"><b class="big2" style="color:var(--bad)">Not reachable</b>With ${slots} prefix${slots > 1 ? 'es' : ''} free, the most this base can reach with top tiers and perfect rolls is about <b>${fmt(r.top.d)}</b> at ${q}% quality${r.top.picks.length ? `, using ${r.top.picks.map(p => esc(label(p.g.k))).join(', ')}` : ''}. Try a lower number, a higher item level, or a base with more ${names[want.findIndex(x => x)].toLowerCase()}.</div>`;
+    $('d-res').innerHTML = `<div class="dres"><b class="big2" style="color:var(--bad)">Not reachable</b>With ${slots} prefix${slots > 1 ? 'es' : ''} free, the most this base can reach with top tiers and perfect rolls is about <b>${fmt(r.top.d)}</b> at ${q}% quality${runeTxt() ? ` with ${esc(runeTxt())}` : ' with no runes'}${r.top.picks.length ? `, using ${r.top.picks.map(p => esc(label(p.g.k))).join(', ')}` : ''}. Try a lower number, a higher item level, or a base with more ${names[want.findIndex(x => x)].toLowerCase()}.</div>`;
     renderMods(); return;
   }
   for (const p of r.picks) { const i = tiersOf(p.g.k).indexOf(p.t.m); TGT[p.g.k] = i; AUTO.add(p.g.k) }
   renderMods(); renderBench();
   $('d-res').innerHTML = `<div class="dres"><b class="big2">${r.picks.length ? `${r.picks.length} mod${r.picks.length > 1 ? 's' : ''} needed` : 'The base already does it'}</b>
     ${r.picks.length ? `<ul class="mods">${r.picks.map(p => `<li><span>${esc(p.t.m.text)}</span><b class="t2">T${tiersOf(p.g.k).indexOf(p.t.m) + 1}+</b></li>`).join('')}</ul>` : ''}
-    <p style="margin:10px 0 0">Guaranteed: <b>${fmt(r.d)}</b> even on the worst rolls. Best rolls: ${fmt(r.hi)}. At ${q}% quality.</p>
+    <p style="margin:10px 0 0">Guaranteed: <b>${fmt(r.d)}</b> even on the worst rolls. Best rolls: ${fmt(r.hi)}. At ${q}% quality${runeTxt() ? `, with ${esc(runeTxt())}` : ', no runes'}.</p>
     ${r.picks.length ? `<p class="note">Added to your mods as minimum tiers, so a higher tier also counts. It's the combination with the fewest prefixes and the best odds of rolling. Compare routes below to see the cost.</p>` : ''}</div>`;
 };
 ['d-ar', 'd-ev', 'd-es', 'd-q'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('d-go').click() }));

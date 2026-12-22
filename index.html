@@ -90,7 +90,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 51 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 52 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -278,12 +278,15 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <input type="number" id="c-ilvl" inputmode="numeric" min="1" max="100" value="82">
   <details id="c-defbox" class="grp" style="margin-top:14px"><summary><h3>Defence target <span id="d-base"></span></h3></summary>
     <div style="padding:4px 12px 12px">
-      <p class="note">Type the armour, evasion or energy shield you want on this item. The app works out the cheapest set of defence prefixes that guarantees it, even with minimum rolls, and adds them to your mods.</p>
+      <p class="note">Type the armour, evasion or energy shield you want on this item. The app works out the cheapest set of defence prefixes that guarantees it, even with minimum rolls, and adds them to your mods. Runes count too: set how many sockets you'll fill (Artificer's Orb adds them) and with what.</p>
       <div class="dgrid">
         <div id="d-arw"><label for="d-ar">Armour</label><input type="number" id="d-ar" inputmode="numeric" min="0" placeholder="0"></div>
         <div id="d-evw"><label for="d-ev">Evasion</label><input type="number" id="d-ev" inputmode="numeric" min="0" placeholder="0"></div>
         <div id="d-esw"><label for="d-es">Energy shield</label><input type="number" id="d-es" inputmode="numeric" min="0" placeholder="0"></div>
         <div><label for="d-q">Quality %</label><input type="number" id="d-q" inputmode="numeric" min="0" max="50" value="20"></div>
+        <div><label for="d-sock">Rune sockets</label><select id="d-sock"></select></div>
+        <div><label for="d-rune">Rune in them</label><select id="d-rune">
+          <option value="i20">Perfect Iron Rune (20% increased)</option><option value="i18">Greater Iron Rune (18%)</option><option value="i16">Iron Rune (16%)</option><option value="i14">Lesser Iron Rune (14%)</option><option value="fd">Rune of Foundations (+30 AR, +30 EV, +10 ES, body armour)</option></select></div>
       </div>
       <div class="row"><button class="btn" id="d-go">Find the mods I need</button></div>
       <div id="d-res"></div>

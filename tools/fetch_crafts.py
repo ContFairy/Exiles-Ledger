@@ -4,7 +4,8 @@
 For each recipe in data/recipes.json: the finished item (q) and each base you can buy (bq).
 Saves the cheapest 10 online listings and the listing count to data/craftprices.json.
 Stays well under the trade site's published rate limits (one search every ~11 s)."""
-import json, os, time, urllib.request, urllib.parse
+import json, os, sys, time, urllib.request, urllib.parse
+sys.stdout.reconfigure(line_buffering=True)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = 'ExilesLedger/1.0 (personal companion app; contact: ContFairy@users.noreply.github.com)'
 API = 'https://www.pathofexile.com/api/trade2'
@@ -34,7 +35,7 @@ def league():
 
 def price(lg, q):
     s = req(f"{API}/search/poe2/{urllib.parse.quote(lg)}", q)
-    time.sleep(11)
+    time.sleep(17)
     if not s or 'result' not in s: return None
     out = {'n': s.get('total', len(s['result'])), 'p': []}
     ids = s['result'][:10]

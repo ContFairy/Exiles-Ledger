@@ -90,7 +90,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 52 · Dec 21 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 53 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -544,6 +544,39 @@ async function readPhoto(file,progEl,pol='auto'){
   span.textContent='Reading text (pass 1 of 2)…';const r1=await w.recognize(c);
   span.textContent='Reading text (pass 2 of 2)…';const r2=await w.recognize(await prep(file,20,pol));
   progEl.innerHTML='';return (r1.data.text||'')+'\n----\n'+(r2.data.text||'');
+}
+// Uncharted Waters: the rumour lines are handwriting on textured parchment, which the normal clean-up wipes out. Find the
+// parchment between "Island Rumours" and "Requires", then read it again in plain greyscale and with the paper texture
+// flattened out, line by line.
+async function readWaters(file,progEl){
+  progEl.innerHTML='<div class="prog" role="status"><span>Getting the reader ready (first time only)…</span><i></i></div>';
+  const span=progEl.querySelector('span'),bar=progEl.querySelector('i');
+  const w=await getOCR(m=>{if(m.progress!=null)bar.style.width=Math.round(m.progress*100)+'%'});
+  span.textContent='Finding the rumours…';
+  const c=await prep(file,35),r1=await w.recognize(c,{},{text:true,blocks:true});
+  const words=r1.data.words||(r1.data.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>(p.lines||[]).flatMap(l=>l.words||[])));
+  const bmp=await createImageBitmap(file),k=bmp.height/c.height;
+  const find=re=>words.find(x=>re.test(x.text||''));const rum=find(/rum[o0]u?rs/i),req=find(/requ[il1]res/i);
+  const crops=[];
+  if(rum&&req&&req.bbox.y0>rum.bbox.y1)crops.push([rum.bbox.y1*k,req.bbox.y0*k]);
+  crops.push([bmp.height*.33,bmp.height*.72],[bmp.height*.36,bmp.height*.68]);
+  const texts=[r1.data.text||''];
+  await w.setParameters({tessedit_pageseg_mode:'6'});
+  try{
+    let n=0;for(const [a,b] of crops.slice(0,2)){
+      const x0=bmp.width*.05,cw=bmp.width*.9,ch=Math.max(20,b-a),s=Math.min(3,2000/cw);
+      const cv=document.createElement('canvas'),W=cv.width=Math.round(cw*s),H=cv.height=Math.round(ch*s),x=cv.getContext('2d',{willReadFrequently:true});
+      x.drawImage(bmp,x0,a,cw,ch,0,0,W,H);const d=x.getImageData(0,0,W,H),p=d.data,g=new Float32Array(W*H);
+      for(let i=0;i<W*H;i++){g[i]=(p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11);p[i*4]=p[i*4+1]=p[i*4+2]=g[i]}
+      x.putImageData(d,0,0);span.textContent=`Reading the rumours (${++n*2-1} of 4)…`;texts.push((await w.recognize(cv)).data.text||'');
+      // flatten: divide by a wide blur of itself so the paper texture evens out and the ink stays dark
+      const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let r=0;for(let xx=0;xx<W;xx++){r+=g[y*W+xx];I[(y+1)*(W+1)+xx+1]=I[y*(W+1)+xx+1]+r}}
+      const R=Math.max(10,Math.round(W/66));
+      for(let y=0;y<H;y++){const y0=Math.max(0,y-R),y1=Math.min(H,y+R);for(let xx=0;xx<W;xx++){const x1=Math.min(W,xx+R),xa=Math.max(0,xx-R),m=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+xa]+I[y0*(W+1)+xa])/((x1-xa)*(y1-y0));const v=Math.max(0,Math.min(255,g[y*W+xx]/(m+1)*200)),j=(y*W+xx)*4;p[j]=p[j+1]=p[j+2]=v}}
+      x.putImageData(d,0,0);span.textContent=`Reading the rumours (${n*2} of 4)…`;texts.push((await w.recognize(cv)).data.text||'');
+    }
+  }finally{await w.setParameters({tessedit_pageseg_mode:'3'})}
+  progEl.innerHTML='';return texts.join('\n----\n');
 }
 function showImg(k,file){const d=$('d-'+k);d.querySelectorAll('img,svg,strong,.hint').forEach(n=>n.remove());const im=new Image();im.src=URL.createObjectURL(file);im.alt='Selected photo';d.prepend(im)}
 
@@ -1222,7 +1255,7 @@ $('w-list').addEventListener('change',renderWaters);$('w-book').addEventListener
 $('f-waters').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;e.target.value='';showImg('waters',f);
   try{
-    const t=(await readPhoto(f,$('w-prog'))).toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/'/g,'').replace(/\s+/g,' ');
+    const t=(await readWaters(f,$('w-prog'))).toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/'/g,'').replace(/\s+/g,' ');
     let n=0;RUM.forEach((r,i)=>{const hit=r[4].some(k=>t.includes(k)||fuzzyIn(t,k));$('w-r'+i).checked=hit;if(hit)n++});
     const sg=Object.keys(SAGA).find(s=>t.includes(s.split("'")[0].toLowerCase()));$('w-book').value=sg||'';
     if(!n)$('w-prog').innerHTML='<div class="err">I couldn\'t match any rumours in that photo. Tap the ones you see below.</div>';

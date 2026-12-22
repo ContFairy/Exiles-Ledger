@@ -3,7 +3,7 @@
 
 For each recipe in data/recipes.json: the finished item (q) and each base you can buy (bq).
 Saves the cheapest 10 online listings and the listing count to data/craftprices.json.
-Stays well under the trade site's published rate limits (one search every ~11 s)."""
+Stays under the trade site's published rate limits (a request every 12 s)."""
 import json, os, sys, time, urllib.request, urllib.parse
 sys.stdout.reconfigure(line_buffering=True)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,13 +35,13 @@ def league():
 
 def price(lg, q):
     s = req(f"{API}/search/poe2/{urllib.parse.quote(lg)}", q)
-    time.sleep(17)
+    time.sleep(12)
     if not s or 'result' not in s: return None
     out = {'n': s.get('total', len(s['result'])), 'p': []}
     ids = s['result'][:10]
     if ids:
         f = req(f"{API}/fetch/{','.join(ids)}?query={s['id']}")
-        time.sleep(2)
+        time.sleep(12)
         for r in (f or {}).get('result', []) or []:
             p = (r or {}).get('listing', {}).get('price') or {}
             if p.get('amount') and p.get('currency'):
@@ -52,10 +52,13 @@ def main():
     R = json.load(open(os.path.join(ROOT, 'data', 'recipes.json')))
     lg = league(); print('league', lg)
     res = {'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'league': lg, 'r': {}, 'b': {}}
+    seen = {}  # the same base search is shared between recipes
     for r in R:
         res['r'][r['id']] = price(lg, r['q']); print(r['id'], res['r'][r['id']])
         for k, q in (r.get('bq') or {}).items():
-            res['b'][r['id'] + '|' + k] = price(lg, q); print('  base', k, res['b'][r['id'] + '|' + k])
+            key = json.dumps(q, sort_keys=True)
+            if key not in seen: seen[key] = price(lg, q)
+            res['b'][r['id'] + '|' + k] = seen[key]; print('  base', k, seen[key])
     json.dump(res, open(os.path.join(ROOT, 'data', 'craftprices.json'), 'w'), separators=(',', ':'))
 
 if __name__ == '__main__':

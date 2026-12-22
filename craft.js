@@ -409,6 +409,19 @@ function sellUrl() {
   const q = { query: { status: { option: 'any' }, type: B.name, stats: [{ type: 'and', filters: f }], filters: { type_filters: { filters: { rarity: { option: 'nonunique' } } } } }, sort: { price: 'asc' } };
   return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(EL.LG?.league || 'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
 }
+// live odds and cost for a ready-made recipe (Craft for profit), without touching the planner's own settings
+window.CRAFT_EVAL = (rec, N = 500) => {
+  const base = G.bases.find(x => x.name === rec.base); if (!base) return null;
+  const sv = { b: B, tgt: TGT, il: $('c-ilvl').value, fb: $('c-frombench')?.checked, nd: $('c-need')?.value };
+  try {
+    $('c-ilvl').value = rec.ilvl; if ($('c-frombench')) $('c-frombench').checked = false; if ($('c-need')) $('c-need').value = 'all';
+    setup(base); TGT = {}; for (const [k, t] of Object.entries(rec.t)) { if (!tiersOf(k).length) return null; TGT[k] = t }
+    return rec.cfgs.map(cfg => { const rt = smartPlan(cfg); if (cfg.buy) rt.start = { r: 'm', mods: [{ k: cfg.buy, lvl: need(cfg.buy) }], hid: null };
+      const s = simulate(rt, N); return { buy: cfg.buy || '', buyName: cfg.buy ? label(cfg.buy) : '', p: s.p, cost: s.cost, name: rt.name, steps: rt.steps() } });
+  } finally { $('c-ilvl').value = sv.il; if ($('c-frombench')) $('c-frombench').checked = sv.fb; if ($('c-need')) $('c-need').value = sv.nd; if (sv.b) setup(sv.b); TGT = sv.tgt }
+};
+// open a ready-made recipe in the planner
+window.CRAFT_OPEN = r => { for (const sl in BY) for (const su in BY[sl]) if (BY[sl][su].some(b => b.name === r.base)) { if ($('c-frombench')) $('c-frombench').checked = false; if ($('c-need')) $('c-need').value = 'all'; return window.CRAFT_LOAD({ slot: sl, sub: su, ilvl: r.ilvl, base: r.base, tgt: r.t }) } return false };
 // open a saved craft in the planner
 window.CRAFT_LOAD = e => { $('c-slot').value = e.slot; fillSub(e.sub); $('c-ilvl').value = e.ilvl; fillBase(e.base); if (B?.name !== e.base) return false;
   TGT = {}; for (const [k, t] of Object.entries(e.tgt)) if (tiersOf(k).length) TGT[k] = Math.min(t, tiersOf(k).length - 1); AUTO = new Set(); save(); renderMods(); return true };

@@ -1,478 +1,37 @@
 [
  {
-  "id": "msboots",
-  "name": "Movement speed boots",
-  "why": "Every build wants them. 30% speed plus two resistances.",
-  "base": "Drakeskin Boots",
+  "id": "wandcs",
+  "name": "+2 spell wand, top cast speed",
+  "why": "Casters pay for T1 cast speed with +2 spell skills.",
+  "base": "Dueling Wand",
   "ilvl": 82,
-  "cat": "armour.boots",
+  "cat": "weapon.wand",
   "t": {
-   "NP|MovementVelocity": 1,
-   "NS|FireResistance": 2,
-   "NS|ColdResistance": 2
+   "NP|GlobalIncreaseSpellSkillGemLevelWeapon": 1,
+   "NS|IncreasedCastSpeed": 0
   },
   "cfgs": [
    {
     "t": 1,
-    "e": {
-     "name": "Greater Essence of Insulation",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "S",
-     "text": "+(31-35)% to Fire Resistance",
-     "mlvl": 60,
-     "group": "FireResistance",
-     "key": "NS|FireResistance"
-    },
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "P",
-     "text": "30% increased Movement Speed",
-     "mlvl": 82,
-     "group": "MovementVelocity",
-     "key": "NP|MovementVelocity"
-    },
-    "fin": "pess"
-   },
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of Insulation",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "S",
-     "text": "+(31-35)% to Fire Resistance",
-     "mlvl": 60,
-     "group": "FireResistance",
-     "key": "NS|FireResistance"
-    },
+    "e": null,
     "pe": null,
+    "start": "alch",
     "fin": "chaos",
     "n": 12
    },
    {
     "t": 1,
     "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "P",
-     "text": "30% increased Movement Speed",
-     "mlvl": 82,
-     "group": "MovementVelocity",
-     "key": "NP|MovementVelocity"
-    },
-    "fin": "pess",
-    "buy": "NP|MovementVelocity"
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "P",
-     "text": "30% increased Movement Speed",
-     "mlvl": 82,
-     "group": "MovementVelocity",
-     "key": "NP|MovementVelocity"
-    },
-    "fin": "pess",
-    "buy": "NS|FireResistance"
-   }
-  ],
-  "bq": {
-   "NP|MovementVelocity": {
-    "query": {
-     "status": {
-      "option": "online"
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_2250533757",
-         "value": {
-          "min": 30
-         }
-        }
-       ]
-      }
-     ],
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.boots"
-        },
-        "rarity": {
-         "option": "magic"
-        }
-       }
-      },
-      "misc_filters": {
-       "filters": {
-        "ilvl": {
-         "min": 82
-        }
-       }
-      }
-     }
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   "NS|FireResistance": {
-    "query": {
-     "status": {
-      "option": "online"
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 31
-         }
-        }
-       ]
-      }
-     ],
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.boots"
-        },
-        "rarity": {
-         "option": "magic"
-        }
-       }
-      },
-      "misc_filters": {
-       "filters": {
-        "ilvl": {
-         "min": 82
-        }
-       }
-      }
-     }
-    },
-    "sort": {
-     "price": "asc"
-    }
-   }
-  },
-  "mods": [
-   "#% increased Movement Speed T2+",
-   "+#% to Fire Resistance T3+",
-   "+#% to Cold Resistance T3+"
-  ],
-  "q": {
-   "query": {
-    "status": {
-     "option": "online"
-    },
-    "stats": [
-     {
-      "type": "and",
-      "filters": [
-       {
-        "id": "explicit.stat_2250533757",
-        "value": {
-         "min": 30
-        }
-       },
-       {
-        "id": "explicit.stat_3372524247",
-        "value": {
-         "min": 31
-        }
-       },
-       {
-        "id": "explicit.stat_4220027924",
-        "value": {
-         "min": 31
-        }
-       }
-      ]
-     }
-    ],
-    "filters": {
-     "type_filters": {
-      "filters": {
-       "category": {
-        "option": "armour.boots"
-       },
-       "rarity": {
-        "option": "nonunique"
-       }
-      }
-     }
-    }
-   },
-   "sort": {
-    "price": "asc"
-   }
-  }
- },
- {
-  "id": "esboots",
-  "name": "ES boots with movement speed",
-  "why": "For energy shield builds: speed, %ES and a resistance.",
-  "base": "Sekhema Sandals",
-  "ilvl": 82,
-  "cat": "armour.boots",
-  "t": {
-   "NP|MovementVelocity": 1,
-   "NP|LocalEnergyShieldPercent": 2,
-   "NS|LightningResistance": 2
-  },
-  "cfgs": [
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of Grounding",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "S",
-     "text": "+(31-35)% to Lightning Resistance",
-     "mlvl": 60,
-     "group": "LightningResistance",
-     "key": "NS|LightningResistance"
-    },
     "pe": null,
-    "fin": "none"
-   },
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of Grounding",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "S",
-     "text": "+(31-35)% to Lightning Resistance",
-     "mlvl": 60,
-     "group": "LightningResistance",
-     "key": "NS|LightningResistance"
-    },
-    "pe": null,
-    "fin": "chaos",
-    "n": 5
+    "fin": "forge",
+    "des": 1
    },
    {
     "t": 1,
     "e": null,
     "pe": null,
     "fin": "none",
-    "buy": "NP|MovementVelocity"
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "buy": "NS|LightningResistance"
-   }
-  ],
-  "bq": {
-   "NP|MovementVelocity": {
-    "query": {
-     "status": {
-      "option": "online"
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_2250533757",
-         "value": {
-          "min": 30
-         }
-        }
-       ]
-      }
-     ],
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.boots"
-        },
-        "rarity": {
-         "option": "magic"
-        }
-       }
-      },
-      "misc_filters": {
-       "filters": {
-        "ilvl": {
-         "min": 82
-        }
-       }
-      }
-     }
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   "NS|LightningResistance": {
-    "query": {
-     "status": {
-      "option": "online"
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 31
-         }
-        }
-       ]
-      }
-     ],
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.boots"
-        },
-        "rarity": {
-         "option": "magic"
-        }
-       }
-      },
-      "misc_filters": {
-       "filters": {
-        "ilvl": {
-         "min": 82
-        }
-       }
-      }
-     }
-    },
-    "sort": {
-     "price": "asc"
-    }
-   }
-  },
-  "mods": [
-   "#% increased Movement Speed T2+",
-   "#% increased Energy Shield T3+",
-   "+#% to Lightning Resistance T3+"
-  ],
-  "q": {
-   "query": {
-    "status": {
-     "option": "online"
-    },
-    "stats": [
-     {
-      "type": "and",
-      "filters": [
-       {
-        "id": "explicit.stat_2250533757",
-        "value": {
-         "min": 30
-        }
-       },
-       {
-        "id": "explicit.stat_4015621042",
-        "value": {
-         "min": 68
-        }
-       },
-       {
-        "id": "explicit.stat_1671376347",
-        "value": {
-         "min": 31
-        }
-       }
-      ]
-     }
-    ],
-    "filters": {
-     "type_filters": {
-      "filters": {
-       "category": {
-        "option": "armour.boots"
-       },
-       "rarity": {
-        "option": "nonunique"
-       }
-      }
-     }
-    }
-   },
-   "sort": {
-    "price": "asc"
-   }
-  }
- },
- {
-  "id": "wand",
-  "name": "+2 spell skills wand",
-  "why": "Caster weapon: +2 or +3 to spell skills and cast speed.",
-  "base": "Dueling Wand",
-  "ilvl": 82,
-  "cat": "weapon.wand",
-  "t": {
-   "NP|GlobalIncreaseSpellSkillGemLevelWeapon": 1,
-   "NS|IncreasedCastSpeed": 2
-  },
-  "cfgs": [
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of Alacrity",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "S",
-     "text": "(22-24)% increased Cast Speed",
-     "mlvl": 60,
-     "group": "IncreasedCastSpeed",
-     "key": "NS|IncreasedCastSpeed"
-    },
-    "pe": null,
-    "fin": "repair",
-    "n": 3
-   },
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of Alacrity",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "S",
-     "text": "(22-24)% increased Cast Speed",
-     "mlvl": 60,
-     "group": "IncreasedCastSpeed",
-     "key": "NS|IncreasedCastSpeed"
-    },
-    "pe": null,
-    "fin": "forge"
+    "buy": "NS|IncreasedCastSpeed"
    },
    {
     "t": 1,
@@ -480,13 +39,6 @@
     "pe": null,
     "fin": "chaos",
     "n": 5,
-    "buy": "NS|IncreasedCastSpeed"
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
     "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon"
    }
   ],
@@ -503,7 +55,7 @@
         {
          "id": "explicit.stat_2891184298",
          "value": {
-          "min": 22
+          "min": 28
          }
         }
        ]
@@ -578,7 +130,7 @@
   },
   "mods": [
    "+# to Level of all Spell Skills T2+",
-   "#% increased Cast Speed T3+"
+   "#% increased Cast Speed T1+"
   ],
   "q": {
    "query": {
@@ -598,7 +150,7 @@
        {
         "id": "explicit.stat_2891184298",
         "value": {
-         "min": 22
+         "min": 28
         }
        }
       ]
@@ -623,15 +175,1410 @@
   }
  },
  {
-  "id": "eshelm",
-  "name": "Energy shield helmet",
-  "why": "High %ES and flat ES for ES builds.",
-  "base": "Ancestral Tiara",
+  "id": "wand3",
+  "name": "+3 spell wand with cast speed",
+  "why": "+3 spell skills and 25%+ cast speed.",
+  "base": "Dueling Wand",
   "ilvl": 82,
-  "cat": "armour.helmet",
+  "cat": "weapon.wand",
   "t": {
+   "NP|GlobalIncreaseSpellSkillGemLevelWeapon": 0,
+   "NS|IncreasedCastSpeed": 1
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "start": "alch",
+    "fin": "repair",
+    "n": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NS|IncreasedCastSpeed"
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon"
+   }
+  ],
+  "bq": {
+   "NS|IncreasedCastSpeed": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2891184298",
+         "value": {
+          "min": 25
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "weapon.wand"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   "NP|GlobalIncreaseSpellSkillGemLevelWeapon": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_124131830",
+         "value": {
+          "min": 3
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "weapon.wand"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  },
+  "mods": [
+   "+# to Level of all Spell Skills T1+",
+   "#% increased Cast Speed T2+"
+  ],
+  "q": {
+   "query": {
+    "status": {
+     "option": "online"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_124131830",
+        "value": {
+         "min": 3
+        }
+       },
+       {
+        "id": "explicit.stat_2891184298",
+        "value": {
+         "min": 25
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "category": {
+        "option": "weapon.wand"
+       },
+       "rarity": {
+        "option": "nonunique"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ {
+  "id": "spirit1",
+  "name": "Top Spirit ES body armour",
+  "why": "T1 Spirit runs more auras and minions.",
+  "base": "Feathered Raiment",
+  "ilvl": 82,
+  "cat": "armour.chest",
+  "t": {
+   "NP|BaseSpirit": 0,
+   "NP|LocalEnergyShieldPercent": 1
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "start": "alch",
+    "fin": "chaos",
+    "n": 5
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "start": "alch",
+    "fin": "frac"
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NP|BaseSpirit"
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|LocalEnergyShieldPercent"
+   }
+  ],
+  "bq": {
+   "NP|BaseSpirit": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_3981240776",
+         "value": {
+          "min": 57
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.chest"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   "NP|LocalEnergyShieldPercent": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 92
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.chest"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  },
+  "mods": [
+   "+# to Spirit T1+",
+   "#% increased Energy Shield T2+"
+  ],
+  "q": {
+   "query": {
+    "status": {
+     "option": "online"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_3981240776",
+        "value": {
+         "min": 57
+        }
+       },
+       {
+        "id": "explicit.stat_4015621042",
+        "value": {
+         "min": 92
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "category": {
+        "option": "armour.chest"
+       },
+       "rarity": {
+        "option": "nonunique"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ {
+  "id": "spirit2",
+  "name": "Spirit body armour, top ES",
+  "why": "T1 %ES with good Spirit.",
+  "base": "Feathered Raiment",
+  "ilvl": 82,
+  "cat": "armour.chest",
+  "t": {
+   "NP|BaseSpirit": 1,
+   "NP|LocalEnergyShieldPercent": 0
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "start": "alch",
+    "fin": "repair",
+    "n": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|BaseSpirit"
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|LocalEnergyShieldPercent"
+   }
+  ],
+  "bq": {
+   "NP|BaseSpirit": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_3981240776",
+         "value": {
+          "min": 54
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.chest"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   "NP|LocalEnergyShieldPercent": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 101
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.chest"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  },
+  "mods": [
+   "+# to Spirit T2+",
+   "#% increased Energy Shield T1+"
+  ],
+  "q": {
+   "query": {
+    "status": {
+     "option": "online"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_3981240776",
+        "value": {
+         "min": 54
+        }
+       },
+       {
+        "id": "explicit.stat_4015621042",
+        "value": {
+         "min": 101
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "category": {
+        "option": "armour.chest"
+       },
+       "rarity": {
+        "option": "nonunique"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ {
+  "id": "boots3res",
+  "name": "35% boots, triple resistance",
+  "why": "Max speed and all three resistances.",
+  "base": "Drakeskin Boots",
+  "ilvl": 82,
+  "cat": "armour.boots",
+  "t": {
+   "NP|MovementVelocity": 0,
+   "NS|FireResistance": 2,
+   "NS|ColdResistance": 2,
+   "NS|LightningResistance": 2
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of Insulation",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "S",
+     "text": "+(31-35)% to Fire Resistance",
+     "mlvl": 60,
+     "group": "FireResistance",
+     "key": "NS|FireResistance"
+    },
+    "pe": null,
+    "fin": "forge"
+   },
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of Insulation",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "S",
+     "text": "+(31-35)% to Fire Resistance",
+     "mlvl": 60,
+     "group": "FireResistance",
+     "key": "NS|FireResistance"
+    },
+    "pe": null,
+    "fin": "repair",
+    "n": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "des": 1,
+    "buy": "NP|MovementVelocity"
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "buy": "NS|FireResistance"
+   }
+  ],
+  "bq": {
+   "NP|MovementVelocity": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 35
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   "NS|FireResistance": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 31
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  },
+  "mods": [
+   "#% increased Movement Speed T1+",
+   "+#% to Fire Resistance T3+",
+   "+#% to Cold Resistance T3+",
+   "+#% to Lightning Resistance T3+"
+  ],
+  "q": {
+   "query": {
+    "status": {
+     "option": "online"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_2250533757",
+        "value": {
+         "min": 35
+        }
+       },
+       {
+        "id": "explicit.stat_3372524247",
+        "value": {
+         "min": 31
+        }
+       },
+       {
+        "id": "explicit.stat_4220027924",
+        "value": {
+         "min": 31
+        }
+       },
+       {
+        "id": "explicit.stat_1671376347",
+        "value": {
+         "min": 31
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "category": {
+        "option": "armour.boots"
+       },
+       "rarity": {
+        "option": "nonunique"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ {
+  "id": "boots35",
+  "name": "35% boots, two high resistances",
+  "why": "Max speed and two 36%+ resistances.",
+  "base": "Drakeskin Boots",
+  "ilvl": 82,
+  "cat": "armour.boots",
+  "t": {
+   "NP|MovementVelocity": 0,
+   "NS|FireResistance": 1,
+   "NS|ColdResistance": 1
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "start": "alch",
+    "fin": "pess"
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NP|MovementVelocity"
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "buy": "NS|FireResistance"
+   }
+  ],
+  "bq": {
+   "NP|MovementVelocity": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 35
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   "NS|FireResistance": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  },
+  "mods": [
+   "#% increased Movement Speed T1+",
+   "+#% to Fire Resistance T2+",
+   "+#% to Cold Resistance T2+"
+  ],
+  "q": {
+   "query": {
+    "status": {
+     "option": "online"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_2250533757",
+        "value": {
+         "min": 35
+        }
+       },
+       {
+        "id": "explicit.stat_3372524247",
+        "value": {
+         "min": 36
+        }
+       },
+       {
+        "id": "explicit.stat_4220027924",
+        "value": {
+         "min": 36
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "category": {
+        "option": "armour.boots"
+       },
+       "rarity": {
+        "option": "nonunique"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ {
+  "id": "bootslife",
+  "name": "30% boots, life and resistances",
+  "why": "Speed, life and two resistances.",
+  "base": "Drakeskin Boots",
+  "ilvl": 82,
+  "cat": "armour.boots",
+  "t": {
+   "NP|MovementVelocity": 1,
+   "NP|IncreasedLife": 1,
+   "NS|FireResistance": 2,
+   "NS|ColdResistance": 2
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of Insulation",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "S",
+     "text": "+(31-35)% to Fire Resistance",
+     "mlvl": 60,
+     "group": "FireResistance",
+     "key": "NS|FireResistance"
+    },
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess"
+   },
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of Insulation",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "S",
+     "text": "+(31-35)% to Fire Resistance",
+     "mlvl": 60,
+     "group": "FireResistance",
+     "key": "NS|FireResistance"
+    },
+    "pe": null,
+    "fin": "none"
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "buy": "NP|IncreasedLife"
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|MovementVelocity"
+   }
+  ],
+  "bq": {
+   "NP|IncreasedLife": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   "NP|MovementVelocity": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  },
+  "mods": [
+   "#% increased Movement Speed T2+",
+   "+# to maximum Life T2+",
+   "+#% to Fire Resistance T3+",
+   "+#% to Cold Resistance T3+"
+  ],
+  "q": {
+   "query": {
+    "status": {
+     "option": "online"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_2250533757",
+        "value": {
+         "min": 30
+        }
+       },
+       {
+        "id": "explicit.stat_3299347043",
+        "value": {
+         "min": 120
+        }
+       },
+       {
+        "id": "explicit.stat_3372524247",
+        "value": {
+         "min": 31
+        }
+       },
+       {
+        "id": "explicit.stat_4220027924",
+        "value": {
+         "min": 31
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "category": {
+        "option": "armour.boots"
+       },
+       "rarity": {
+        "option": "nonunique"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ {
+  "id": "esboots2",
+  "name": "ES speed boots, two resistances",
+  "why": "For ES builds: speed, %ES and two resistances.",
+  "base": "Sekhema Sandals",
+  "ilvl": 82,
+  "cat": "armour.boots",
+  "t": {
+   "NP|MovementVelocity": 1,
    "NP|LocalEnergyShieldPercent": 1,
-   "NP|LocalEnergyShield": 1
+   "NS|FireResistance": 2,
+   "NS|LightningResistance": 2
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5
+   },
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of Insulation",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "S",
+     "text": "+(31-35)% to Fire Resistance",
+     "mlvl": 60,
+     "group": "FireResistance",
+     "key": "NS|FireResistance"
+    },
+    "pe": null,
+    "fin": "chaos",
+    "n": 12
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "buy": "NP|LocalEnergyShieldPercent"
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|MovementVelocity"
+   }
+  ],
+  "bq": {
+   "NP|LocalEnergyShieldPercent": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   "NP|MovementVelocity": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  },
+  "mods": [
+   "#% increased Movement Speed T2+",
+   "#% increased Energy Shield T2+",
+   "+#% to Fire Resistance T3+",
+   "+#% to Lightning Resistance T3+"
+  ],
+  "q": {
+   "query": {
+    "status": {
+     "option": "online"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_2250533757",
+        "value": {
+         "min": 30
+        }
+       },
+       {
+        "id": "explicit.stat_4015621042",
+        "value": {
+         "min": 80
+        }
+       },
+       {
+        "id": "explicit.stat_3372524247",
+        "value": {
+         "min": 31
+        }
+       },
+       {
+        "id": "explicit.stat_1671376347",
+        "value": {
+         "min": 31
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "category": {
+        "option": "armour.boots"
+       },
+       "rarity": {
+        "option": "nonunique"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ {
+  "id": "esboots1",
+  "name": "35% ES boots, top ES",
+  "why": "Max speed with T1 %ES.",
+  "base": "Sekhema Sandals",
+  "ilvl": 82,
+  "cat": "armour.boots",
+  "t": {
+   "NP|MovementVelocity": 0,
+   "NP|LocalEnergyShieldPercent": 0
   },
   "cfgs": [
    {
@@ -639,8 +1586,8 @@
     "e": null,
     "pe": null,
     "start": "alch",
-    "fin": "chaos",
-    "n": 12
+    "fin": "repair",
+    "n": 3
    },
    {
     "t": 1,
@@ -653,6 +1600,210 @@
     "t": 1,
     "e": null,
     "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|LocalEnergyShieldPercent"
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "buy": "NP|MovementVelocity"
+   }
+  ],
+  "bq": {
+   "NP|LocalEnergyShieldPercent": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 92
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   "NP|MovementVelocity": {
+    "query": {
+     "status": {
+      "option": "online"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 35
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  },
+  "mods": [
+   "#% increased Movement Speed T1+",
+   "#% increased Energy Shield T1+"
+  ],
+  "q": {
+   "query": {
+    "status": {
+     "option": "online"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_2250533757",
+        "value": {
+         "min": 35
+        }
+       },
+       {
+        "id": "explicit.stat_4015621042",
+        "value": {
+         "min": 92
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "category": {
+        "option": "armour.boots"
+       },
+       "rarity": {
+        "option": "nonunique"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ {
+  "id": "eshelm",
+  "name": "ES helmet with life",
+  "why": "%ES, flat ES and life for hybrid builds.",
+  "base": "Ancestral Tiara",
+  "ilvl": 82,
+  "cat": "armour.helmet",
+  "t": {
+   "NP|LocalEnergyShieldPercent": 1,
+   "NP|LocalEnergyShield": 1,
+   "NP|IncreasedLife": 2
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of the Body",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "P",
+     "text": "+(120-139) to maximum Life",
+     "mlvl": 54,
+     "group": "IncreasedLife",
+     "key": "NP|IncreasedLife"
+    },
+    "pe": null,
+    "fin": "repair",
+    "n": 3
+   },
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of the Body",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "P",
+     "text": "+(120-139) to maximum Life",
+     "mlvl": 54,
+     "group": "IncreasedLife",
+     "key": "NP|IncreasedLife"
+    },
+    "pe": null,
+    "fin": "none"
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
     "fin": "none",
     "buy": "NP|LocalEnergyShield"
    },
@@ -660,8 +1811,7 @@
     "t": 1,
     "e": null,
     "pe": null,
-    "fin": "chaos",
-    "n": 5,
+    "fin": "none",
     "buy": "NP|LocalEnergyShieldPercent"
    }
   ],
@@ -753,7 +1903,8 @@
   },
   "mods": [
    "#% increased Energy Shield T2+",
-   "+# to maximum Energy Shield T2+"
+   "+# to maximum Energy Shield T2+",
+   "+# to maximum Life T3+"
   ],
   "q": {
    "query": {
@@ -775,6 +1926,12 @@
         "value": {
          "min": 48
         }
+       },
+       {
+        "id": "explicit.stat_3299347043",
+        "value": {
+         "min": 120
+        }
        }
       ]
      }
@@ -784,375 +1941,6 @@
       "filters": {
        "category": {
         "option": "armour.helmet"
-       },
-       "rarity": {
-        "option": "nonunique"
-       }
-      }
-     }
-    }
-   },
-   "sort": {
-    "price": "asc"
-   }
-  }
- },
- {
-  "id": "spiritchest",
-  "name": "Spirit ES body armour",
-  "why": "Spirit lets builds run more auras and minions.",
-  "base": "Feathered Raiment",
-  "ilvl": 82,
-  "cat": "armour.chest",
-  "t": {
-   "NP|BaseSpirit": 2,
-   "NP|LocalEnergyShieldPercent": 2
-  },
-  "cfgs": [
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "start": "alch",
-    "fin": "chaos",
-    "n": 5
-   },
-   {
-    "t": 2,
-    "e": null,
-    "pe": null,
-    "start": "alch",
-    "fin": "chaos",
-    "n": 12
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "buy": "NP|BaseSpirit"
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "buy": "NP|LocalEnergyShieldPercent"
-   }
-  ],
-  "bq": {
-   "NP|BaseSpirit": {
-    "query": {
-     "status": {
-      "option": "online"
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_3981240776",
-         "value": {
-          "min": 51
-         }
-        }
-       ]
-      }
-     ],
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.chest"
-        },
-        "rarity": {
-         "option": "magic"
-        }
-       }
-      },
-      "misc_filters": {
-       "filters": {
-        "ilvl": {
-         "min": 82
-        }
-       }
-      }
-     }
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   "NP|LocalEnergyShieldPercent": {
-    "query": {
-     "status": {
-      "option": "online"
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 80
-         }
-        }
-       ]
-      }
-     ],
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.chest"
-        },
-        "rarity": {
-         "option": "magic"
-        }
-       }
-      },
-      "misc_filters": {
-       "filters": {
-        "ilvl": {
-         "min": 82
-        }
-       }
-      }
-     }
-    },
-    "sort": {
-     "price": "asc"
-    }
-   }
-  },
-  "mods": [
-   "+# to Spirit T3+",
-   "#% increased Energy Shield T3+"
-  ],
-  "q": {
-   "query": {
-    "status": {
-     "option": "online"
-    },
-    "stats": [
-     {
-      "type": "and",
-      "filters": [
-       {
-        "id": "explicit.stat_3981240776",
-        "value": {
-         "min": 51
-        }
-       },
-       {
-        "id": "explicit.stat_4015621042",
-        "value": {
-         "min": 80
-        }
-       }
-      ]
-     }
-    ],
-    "filters": {
-     "type_filters": {
-      "filters": {
-       "category": {
-        "option": "armour.chest"
-       },
-       "rarity": {
-        "option": "nonunique"
-       }
-      }
-     }
-    }
-   },
-   "sort": {
-    "price": "asc"
-   }
-  }
- },
- {
-  "id": "dagger",
-  "name": "+3 melee dagger",
-  "why": "For the new 1.0 Duelist and Shadow: melee levels and attack speed.",
-  "base": "Crescent Dagger",
-  "ilvl": 82,
-  "cat": "weapon.dagger",
-  "t": {
-   "NS|GlobalIncreaseMeleeSkillGemLevel": 1,
-   "NS|LocalIncreasedAttackSpeed": 1
-  },
-  "cfgs": [
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of Haste",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "S",
-     "text": "(23-25)% increased Attack Speed",
-     "mlvl": 60,
-     "group": "LocalIncreasedAttackSpeed",
-     "key": "NS|LocalIncreasedAttackSpeed"
-    },
-    "pe": null,
-    "fin": "none"
-   },
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of Haste",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "S",
-     "text": "(23-25)% increased Attack Speed",
-     "mlvl": 60,
-     "group": "LocalIncreasedAttackSpeed",
-     "key": "NS|LocalIncreasedAttackSpeed"
-    },
-    "pe": null,
-    "fin": "chaos",
-    "n": 5
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "buy": "NS|LocalIncreasedAttackSpeed"
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "buy": "NS|GlobalIncreaseMeleeSkillGemLevel"
-   }
-  ],
-  "bq": {
-   "NS|LocalIncreasedAttackSpeed": {
-    "query": {
-     "status": {
-      "option": "online"
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_210067635",
-         "value": {
-          "min": 23
-         }
-        }
-       ]
-      }
-     ],
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "weapon.dagger"
-        },
-        "rarity": {
-         "option": "magic"
-        }
-       }
-      },
-      "misc_filters": {
-       "filters": {
-        "ilvl": {
-         "min": 82
-        }
-       }
-      }
-     }
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   "NS|GlobalIncreaseMeleeSkillGemLevel": {
-    "query": {
-     "status": {
-      "option": "online"
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_9187492",
-         "value": {
-          "min": 3
-         }
-        }
-       ]
-      }
-     ],
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "weapon.dagger"
-        },
-        "rarity": {
-         "option": "magic"
-        }
-       }
-      },
-      "misc_filters": {
-       "filters": {
-        "ilvl": {
-         "min": 82
-        }
-       }
-      }
-     }
-    },
-    "sort": {
-     "price": "asc"
-    }
-   }
-  },
-  "mods": [
-   "+# to Level of all Melee Skills T2+",
-   "#% increased Attack Speed T2+"
-  ],
-  "q": {
-   "query": {
-    "status": {
-     "option": "online"
-    },
-    "stats": [
-     {
-      "type": "and",
-      "filters": [
-       {
-        "id": "explicit.stat_9187492",
-        "value": {
-         "min": 3
-        }
-       },
-       {
-        "id": "explicit.stat_210067635",
-        "value": {
-         "min": 23
-        }
-       }
-      ]
-     }
-    ],
-    "filters": {
-     "type_filters": {
-      "filters": {
-       "category": {
-        "option": "weapon.dagger"
        },
        "rarity": {
         "option": "nonunique"

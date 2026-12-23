@@ -80,7 +80,7 @@ const side = k => k[1];
 
 // ---------- item model
 const newItem = () => ({ r: 'n', mods: [] }); // r: n normal, m magic, r rare
-const clone = it => ({ r: it.r, mods: it.mods.map(x => ({ ...x })), hid: it.hid ? { ...it.hid } : null, corr: it.corr });
+const clone = it => ({ r: it.r, mods: it.mods.map(x => ({ ...x })), hid: it.hid ? { ...it.hid } : null, corr: it.corr, ...(it.hidQ?.length ? { hidQ: it.hidQ.map(h => ({ ...h })) } : {}) });
 const cnt = (it, s) => it.mods.filter(x => side(x.k) === s).length + (it.hid && it.hid.s === s ? 1 : 0);
 const cap = it => it.r === 'r' ? 3 : it.r === 'm' ? 1 : 0;
 const open = (it, s) => cnt(it, s) < cap(it);
@@ -130,14 +130,17 @@ const ACT = {
       it.mods.push({ k: e.key, lvl: e.mlvl, e: 1 }); return [e.name, ...(e.perfect || e.corrupted ? used(om) : [])];
     } },
   frac: { name: 'Fracturing', need: it => (it.r === 'r' && it.mods.filter(x => !x.d && !x.f).length >= 4 && !it.mods.some(x => x.f)) || 'Needs a rare with 4+ fracturable mods (desecrated ones don\'t count) and nothing fractured', run(it) { const c = it.mods.filter(x => !x.d); if (!c.length) return null; rnd(c).f = 1; return ['Fracturing Orb'] } },
-  putre: { name: 'Putrefaction', omens: [], need: it => (it.r === 'r' && !it.corr && !it.mods.some(x => x.d) && !it.hid) || 'Needs an uncorrupted rare with no desecrated mod', run(it, t, om) {
+  putre: { name: 'Putrefaction', lines: () => B.cls === 'Jewel' ? ['P', 'P', 'S', 'S'] : ['P', 'P', 'P', 'S', 'S', 'S'], omens: [], need: it => (it.r === 'r' && !it.corr && !it.mods.some(x => x.d) && !it.hid) || 'Needs an uncorrupted rare with no desecrated mod', run(it, t, om) {
       // Omen of Putrefaction: every mod is replaced by unrevealed desecrated mods (all 6 slots on gear) and the item is corrupted.
       // Reveal each at the Well of Souls: pick 1 of 3 (Omen of Abyssal Echoes: one reroll of that reveal).
       it.mods = []; it.corr = 1; const echoes = om.echoes || 0; let e = 0;
-      for (const s of ['P', 'P', 'P', 'S', 'S', 'S']) { it.hid = { s, t, fac: '', echo: e < echoes }; if (it.hid.echo) e++; autoReveal(it) }
+      for (const s of ACT.putre.lines()) { it.hid = { s, t, fac: '', echo: e < echoes, putre: 1 }; if (it.hid.echo) e++; autoReveal(it) }
       return [boneName(t), OMEN.putre, ...Array(e).fill(OMEN.echo)];
     } },
-  bone: { name: 'Desecrate (bone)', omens: ['sinNe', 'dexNe', 'sov', 'liege', 'blood', 'echo'], need: it => (it.r === 'r' && !it.hid && !it.mods.some(x => x.d)) || 'Needs a rare with no desecrated mod yet', run(it, t, om) {
+  bone: { name: 'Desecrate (bone)', omens: ['putre', 'sinNe', 'dexNe', 'sov', 'liege', 'blood', 'echo'], need: it => (it.r === 'r' && !it.hid && !it.corr && !it.mods.some(x => x.d)) || 'Needs an uncorrupted rare with no desecrated mod yet', run(it, t, om) {
+      if (om.putre) { // Omen of Putrefaction: every mod becomes a hidden desecrated mod, item corrupted; reveal them one by one
+        const L = ACT.putre.lines(); it.mods = []; it.corr = 1; it.hid = { s: L[0], t, fac: '', echo: !!om.echo, putre: 1 }; it.hidQ = L.slice(1).map(x => ({ s: x, t, fac: '', echo: false, putre: 1 }));
+        return [boneName(t), OMEN.putre, ...(om.echo ? [OMEN.echo] : [])] }
       const s = sideOmen(om, 'sinNe', 'dexNe');
       if (s ? !open(it, s) : (!open(it, 'P') && !open(it, 'S'))) remove(it, { side: s });
       const ss = s || (open(it, 'P') && open(it, 'S') ? null : open(it, 'P') ? 'P' : 'S');
@@ -175,7 +178,7 @@ function boneKind() { const c = B.cls; if (['Ring', 'Amulet', 'Belt'].includes(c
 function boneName(t) { const k = boneKind(); if (k === 'cra') return 'Preserved Cranium'; return ['Gnawed', 'Preserved', 'Ancient'][t] + ' ' + BONE[k] }
 function used(om) { return Object.keys(om).filter(k => om[k]).map(k => OMEN[k]) }
 function revealOptions(it) {
-  const h = it.hid; const t = h.t, o = { des: 1, side: h.s, fac: h.fac, ignoreCap: true, minL: t === 2 ? 40 : 0, maxIl: t === 0 ? 64 : 0 };
+  const h = it.hid; const t = h.t, o = { des: 1, side: h.s, fac: h.fac, ignoreCap: true, minL: t === 2 && !h.putre ? 40 : 0, maxIl: t === 0 ? 64 : 0 };
   const save = it.hid; it.hid = null; const p = pool(it, o), pn = h.fac ? [] : pool(it, { ...o, des: 0 }); it.hid = save;
   // Community-tested model (GGG hasn't confirmed): at ilvl 65+ at least one option is an Abyssal lord mod; each other slot is ~50% lord pool, ~50% the
   // item's normal mod pool (same weights, Ancient bones only mod level 40+).
@@ -185,7 +188,7 @@ function revealOptions(it) {
   return opts;
 }
 const wpick = l => { let t = 0; for (const x of l) t += x[2] || 1; let r = Math.random() * t; for (const x of l) if ((r -= x[2] || 1) <= 0) return x; return l[l.length - 1] };
-function applyReveal(it, opt) { it.hid = null; it.mods.push({ k: opt[0], lvl: opt[1], d: 1 }) }
+function applyReveal(it, opt) { it.hid = null; it.mods.push({ k: opt[0], lvl: opt[1], d: 1 }); if (it.hidQ?.length) it.hid = it.hidQ.shift(); else delete it.hidQ }
 // in simulations, pick a target if offered (with one Abyssal Echoes reroll), else the highest-level option
 function autoReveal(it) {
   const want = o => TGT[o[0]] != null && o[1] >= need(o[0]);
@@ -896,14 +899,14 @@ function bindGuide(d, s2) {
 // ---------- UI: bench (step-by-step, mirrors your in-game item)
 function resetBench() { ITEM = newItem(); HIST = []; SPENT = 0; $('b-act').value = 'trans'; $('b-omens').innerHTML = ''; renderBench() }
 const GONE = new Set(['grAn', 'sinAl', 'dexAl', 'sinCor', 'dexCor', 'homEx', 'homCor']);
-const OMEN_LABEL = { sinEx: 'Prefix only', dexEx: 'Suffix only', grEx: 'Adds 2 mods', homEx: 'Same type as an existing mod', sinCor: 'Prefix only', dexCor: 'Suffix only', homCor: 'Same type as an existing mod', sinAl: 'Max prefixes', dexAl: 'Max suffixes', sinEr: 'Removes a prefix', dexEr: 'Removes a suffix', whit: 'Removes the lowest-level mod', sinAn: 'Removes a prefix', dexAn: 'Removes a suffix', grAn: 'Removes 2 mods', light: 'Removes only the desecrated mod', sinCr: 'Removes a prefix', dexCr: 'Removes a suffix', sinNe: 'Desecrated prefix', dexNe: 'Desecrated suffix', sov: 'Ulaman mod', liege: 'Amanamu mod', blood: 'Kurgal mod', echo: 'One reroll of the 3 options' };
+const OMEN_LABEL = { sinEx: 'Prefix only', dexEx: 'Suffix only', grEx: 'Adds 2 mods', homEx: 'Same type as an existing mod', sinCor: 'Prefix only', dexCor: 'Suffix only', homCor: 'Same type as an existing mod', sinAl: 'Max prefixes', dexAl: 'Max suffixes', sinEr: 'Removes a prefix', dexEr: 'Removes a suffix', whit: 'Removes the lowest-level mod', sinAn: 'Removes a prefix', dexAn: 'Removes a suffix', grAn: 'Removes 2 mods', light: 'Removes only the desecrated mod', sinCr: 'Removes a prefix', dexCr: 'Removes a suffix', putre: 'Hides and replaces every mod, corrupts it', sinNe: 'Desecrated prefix', dexNe: 'Desecrated suffix', sov: 'Ulaman mod', liege: 'Amanamu mod', blood: 'Kurgal mod', echo: 'One reroll of the 3 options' };
 function renderBench() {
   if (!B || !ITEM) return;
   const it = ITEM, rar = { n: 'Normal', m: 'Magic', r: 'Rare' }[it.r];
   const modLine = x => `<li class="${x.f ? 'fr' : ''}${x.d ? ' de' : ''}"><span>${esc(tiersOf(x.k).find(m => m.lvl === x.lvl)?.text || label(x.k))}${x.f ? ' <em>Fractured</em>' : ''}${x.d ? ' <em>Desecrated</em>' : ''}${x.e ? ' <em>Essence</em>' : ''}${x.b ? ' <em>Bloodforged</em>' : ''}</span><b class="${TGT[x.k] != null && x.lvl >= need(x.k) ? 't1' : 'tl'}">${side(x.k)} T${tierNo(x.k, x.lvl)}</b></li>`;
   $('b-item').innerHTML = `<div class="name" style="color:${it.r === 'r' ? 'var(--rare)' : it.r === 'm' ? 'var(--magic)' : 'var(--ink)'}">${esc(B.name)}</div>
     <div class="note" style="margin:0">${rar} · ilvl ${ILVL()}${SPENT ? ` · spent ${esc(EL.exDiv(SPENT))}` : ''}</div>
-    <ul class="mods">${B.imp ? `<li style="opacity:.75"><span>${esc(B.imp)} <em>Implicit</em></span></li>` : ''}${it.mods.map(modLine).join('')}${it.hid ? `<li class="de"><span>Unrevealed desecrated ${it.hid.s === 'P' ? 'prefix' : 'suffix'}</span><button class="copy" id="b-reveal">Reveal</button></li>` : ''}${!it.mods.length && !it.hid ? '<li><span style="color:var(--dim)">No mods yet</span></li>' : ''}</ul>
+    <ul class="mods">${B.imp ? `<li style="opacity:.75"><span>${esc(B.imp)} <em>Implicit</em></span></li>` : ''}${it.mods.map(modLine).join('')}${it.hid ? `<li class="de"><span>Unrevealed desecrated ${it.hid.s === 'P' ? 'prefix' : 'suffix'}${it.hidQ?.length ? ` (${it.hidQ.length} more after this)` : ''}</span><button class="copy" id="b-reveal">Reveal</button></li>` : ''}${!it.mods.length && !it.hid ? '<li><span style="color:var(--dim)">No mods yet</span></li>' : ''}</ul>
     <div class="note" style="margin-top:6px">${Object.keys(TGT).length ? (missing(it).length ? `Missing: ${missing(it).map(k => esc(label(k))).join(', ')}` : 'All targets hit!') : 'Pick target mods above.'}</div>`;
   const a = $('b-act').value, A = ACT[a];
   $('b-tierrow').hidden = !(A.tiers || a === 'bone' || a === 'ess');
@@ -937,6 +940,11 @@ function odds() {
   if (ok !== true) { el.innerHTML = `<div class="err" style="margin:0">${esc(ok)}</div>`; $('b-roll').disabled = true; return }
   $('b-roll').disabled = false;
   const T = Object.keys(TGT); if (!T.length) { el.innerHTML = ''; return }
+  if (args.a === 'bone' && args.om.putre) { // Putrefaction: every line revealed, picking a target whenever one is offered
+    const N = 1500, hits = {}; let all = 0; for (const k of T) hits[k] = 0;
+    for (let i = 0; i < N; i++) { const it = clone(ITEM); ACT.putre.run(it, args.t, { echoes: args.om.echo ? 1 : 0 }); let h = 0; for (const k of T) if (hasT(it, k)) { hits[k]++; h++ } if (h >= NEEDN()) all++ }
+    el.innerHTML = T.length ? `<ul class="odds">${T.map(k => `<li><span>Ends with ${esc(label(k))}</span><b>${pc(hits[k] / N)}</b></li>`).join('')}<li><span><b>Done (${NEEDN()} of your mods)</b></span><b>${pc(all / N)}</b></li></ul><p class="note">If you take a target whenever one is offered.</p>` : '<p class="note">Pick target mods above to see the odds.</p>'; return;
+  }
   if (args.a === 'bone') { // chance the reveal offers each desecrated target
     const N = 3000, hits = {}; for (const k of T) hits[k] = 0;
     for (let i = 0; i < N; i++) { const it = clone(ITEM); ACT.bone.run(it, args.t, args.om); let o = revealOptions(it); let got = new Set(o.filter(x => TGT[x[0]] != null && x[1] >= need(x[0])).map(x => x[0])); if (!got.size && it.hid.echo) { o = revealOptions(it); got = new Set(o.filter(x => TGT[x[0]] != null && x[1] >= need(x[0])).map(x => x[0])) } got.forEach(k => hits[k]++) }

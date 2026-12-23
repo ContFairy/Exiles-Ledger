@@ -308,6 +308,176 @@
     "sort": {
      "price": "asc"
     }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "weapon.wand"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_124131830",
+         "value": {
+          "min": 2
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 4
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_2891184298",
+         "value": {
+          "min": 25
+         }
+        },
+        {
+         "id": "explicit.stat_586295982",
+         "value": {
+          "min": 47
+         }
+        },
+        {
+         "id": "explicit.stat_737908626",
+         "value": {
+          "min": 54
+         }
+        },
+        {
+         "id": "explicit.stat_274716455",
+         "value": {
+          "min": 30
+         }
+        },
+        {
+         "id": "explicit.stat_591105508",
+         "value": {
+          "min": 3
+         }
+        },
+        {
+         "id": "explicit.stat_2254480358",
+         "value": {
+          "min": 3
+         }
+        },
+        {
+         "id": "explicit.stat_1545858329",
+         "value": {
+          "min": 3
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "weapon.wand"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_124131830",
+         "value": {
+          "min": 2
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 5
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_2891184298",
+         "value": {
+          "min": 25
+         }
+        },
+        {
+         "id": "explicit.stat_586295982",
+         "value": {
+          "min": 47
+         }
+        },
+        {
+         "id": "explicit.stat_737908626",
+         "value": {
+          "min": 54
+         }
+        },
+        {
+         "id": "explicit.stat_274716455",
+         "value": {
+          "min": 30
+         }
+        },
+        {
+         "id": "explicit.stat_591105508",
+         "value": {
+          "min": 3
+         }
+        },
+        {
+         "id": "explicit.stat_2254480358",
+         "value": {
+          "min": 3
+         }
+        },
+        {
+         "id": "explicit.stat_1545858329",
+         "value": {
+          "min": 3
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
    }
   ],
   "mustTxt": [
@@ -365,7 +535,59 @@
      "price": "asc"
     }
    }
-  }
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 12,
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "start": "alch",
+    "fin": "chaos",
+    "n": 12,
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "des": 1,
+    "echo": 1,
+    "retry": 2,
+    "need": 3
+   }
+  ]
  },
  {
   "id": "evboots",
@@ -657,6 +879,164 @@
     "sort": {
      "price": "asc"
     }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 4
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_2923486259",
+         "value": {
+          "min": 20
+         }
+        },
+        {
+         "id": "explicit.stat_124859000",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 5
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_2923486259",
+         "value": {
+          "min": 20
+         }
+        },
+        {
+         "id": "explicit.stat_124859000",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
    }
   ],
   "mustTxt": [
@@ -713,7 +1093,80 @@
      "price": "asc"
     }
    }
-  }
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "forge",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "forge",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 12,
+    "need": 4
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "des": 1,
+    "need": 4
+   }
+  ]
  },
  {
   "id": "esboots",
@@ -1005,6 +1458,164 @@
     "sort": {
      "price": "asc"
     }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 4
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 42
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 5
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 42
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
    }
   ],
   "mustTxt": [
@@ -1061,7 +1672,82 @@
      "price": "asc"
     }
    }
-  }
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 12,
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 12,
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "start": "alch",
+    "fin": "pess",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 12,
+    "need": 4
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "des": 1,
+    "need": 4
+   }
+  ]
  },
  {
   "id": "eschest",
@@ -1353,6 +2039,164 @@
     "sort": {
      "price": "asc"
     }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.chest"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 92
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 4
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3981240776",
+         "value": {
+          "min": 54
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 81
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 180
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.chest"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 92
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 5
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3981240776",
+         "value": {
+          "min": 54
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 81
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 180
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
    }
   ],
   "mustTxt": [
@@ -1409,7 +2253,79 @@
      "price": "asc"
     }
    }
-  }
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "start": "alch",
+    "fin": "none",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "start": "alch",
+    "fin": "chaos",
+    "n": 5,
+    "need": 3
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 12,
+    "des": 2,
+    "echo": 1,
+    "retry": 2,
+    "need": 4
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "frac",
+    "des": 2,
+    "echo": 1,
+    "retry": 2,
+    "need": 4
+   }
+  ]
  },
  {
   "id": "eshelm",
@@ -1701,6 +2617,164 @@
     "sort": {
      "price": "asc"
     }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.helmet"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 4
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 48
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_2162097452",
+         "value": {
+          "min": 2
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.helmet"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 5
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 48
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_2162097452",
+         "value": {
+          "min": 2
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
    }
   ],
   "mustTxt": [
@@ -1757,6 +2831,149 @@
      "price": "asc"
     }
    }
-  }
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of the Body",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "P",
+     "text": "+(120-139) to maximum Life",
+     "mlvl": 54,
+     "group": "IncreasedLife",
+     "key": "NP|IncreasedLife"
+    },
+    "pe": null,
+    "fin": "none",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 12,
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of the Body",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "P",
+     "text": "+(120-139) to maximum Life",
+     "mlvl": 54,
+     "group": "IncreasedLife",
+     "key": "NP|IncreasedLife"
+    },
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "S",
+     "text": "+1 to Level of all Minion Skills",
+     "mlvl": 41,
+     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
+     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
+    },
+    "fin": "pess",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of the Body",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "P",
+     "text": "+(120-139) to maximum Life",
+     "mlvl": 54,
+     "group": "IncreasedLife",
+     "key": "NP|IncreasedLife"
+    },
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "S",
+     "text": "+1 to Level of all Minion Skills",
+     "mlvl": 41,
+     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
+     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
+    },
+    "fin": "pess",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of the Body",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "P",
+     "text": "+(120-139) to maximum Life",
+     "mlvl": 54,
+     "group": "IncreasedLife",
+     "key": "NP|IncreasedLife"
+    },
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "S",
+     "text": "+1 to Level of all Minion Skills",
+     "mlvl": 41,
+     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
+     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
+    },
+    "fin": "pess",
+    "need": 4
+   },
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of the Body",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "P",
+     "text": "+(120-139) to maximum Life",
+     "mlvl": 54,
+     "group": "IncreasedLife",
+     "key": "NP|IncreasedLife"
+    },
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "des": 1,
+    "need": 4
+   }
+  ]
  }
 ]

@@ -31,7 +31,7 @@ def league():
     for l in j.get('result', []):
         if l.get('realm') == 'poe2' and not l['id'].startswith(('HC ', 'Hardcore', 'Standard', 'SSF')) and 'Ruthless' not in l['id']:
             return l['id']
-    return 'Standard'
+    return None
 
 STATUS = 'securable'  # instant buyout: what buyers actually pick from in 1.0 (sellers don't need to be online)
 
@@ -54,6 +54,8 @@ def price(lg, q):
 def main():
     R = json.load(open(os.path.join(ROOT, 'data', 'recipes2.json')))
     lg = league(); print('league', lg)
+    if not lg:  # trade site down or blocking us: keep the last good prices
+        print('no league list, keeping the last prices'); return
     res = {'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'league': lg, 'r': {}, 'b': {}}
     seen = {}  # the same base search is shared between recipes
     for r in R:
@@ -66,6 +68,9 @@ def main():
             key = json.dumps(q, sort_keys=True)
             if key not in seen: seen[key] = price(lg, q)
             res['b'][r['id'] + '|' + k] = seen[key]; print('  base', k, seen[key])
+    flat = [x for v in list(res['r'].values()) + list(res['b'].values()) for x in (v if isinstance(v, list) else v.values() if isinstance(v, dict) and 'p' not in v else [v])]
+    if sum(1 for x in flat if x and x.get('p')) < len(flat) / 2:
+        print('most searches failed, keeping the last prices'); return
     json.dump(res, open(os.path.join(ROOT, 'data', 'craftprices2.json'), 'w'), separators=(',', ':'))
 
 if __name__ == '__main__':

@@ -4,6 +4,8 @@
 // - Rare: 3 prefixes + 3 suffixes. Magic: 1 + 1. One crafted (essence) mod and one desecrated mod per item.
 // - 1.0: Fracturing needs 4 fracturable mods (desecrated can't fracture). Reforging Bench: Forgemarks reroll marked mods into fractured mods on the same side;
 //   Upgrading Forgemarks raise a tier and fracture; one Bloodvial per item turns a suffix into a Bloodforged suffix (min mod level 65). One reforge per item: a fractured item can't be marked.
+// - Lock and reroll: with 2 mods on a side fractured, a Perfect Essence or Alloy for that side can only replace the third, so it clears a missed
+//   desecrated mod like an Omen of Light would. The next bone then replaces the crafted mod. Needs the item's one crafted slot free.
 (() => {
 const EL = window.EL, $ = EL.$, esc = EL.esc, store = EL.store;
 let WEST = 0, WTOT = 0, G, B = null, NG = {}, DG = {}, EG = {}, BG = {}, ESS = [], TGT = {}, ITEM = null, HIST = [], SPENT = 0;
@@ -64,7 +66,7 @@ const tiersOf = k => (k[0] === 'D' ? DG : k[0] === 'E' ? EG : k[0] === 'B' ? BG 
 const RNG = /\(\s*-?[\d.]+\s*-\s*-?[\d.]+\s*\)/g, NUM = /\d+(?:\.\d+)?/g;
 // Label for a mod group: ranges become #, and fixed numbers that change between tiers (like +1/+2/+3 skill levels) become # too.
 const LBL = {};
-const label = k => { if (LBL[k]) return LBL[k]; const ts = tiersOf(k); if (!ts[0]) return groupOf(k);
+const label = k => { if (LBL[k]) return LBL[k]; if (k[0] === 'R') return 'everything but ' + label(k.slice(3)); const ts = tiersOf(k); if (!ts[0]) return groupOf(k);
   const base = ts[0].text.replace(RNG, '#'), nums = ts.map(m => m.text.replace(RNG, '#').match(NUM) || []);
   let j = 0; const out = base.replace(NUM, n => { const i = j++; return nums.some(a => a[i] !== n) ? '#' : n });
   return (LBL[k] = cleanMod(out)) };
@@ -127,7 +129,7 @@ const ACT = {
       if (!e.key) return null;
       if (it.mods.some(x => groupOf(x.k) === groupOf(e.key))) return null;
       if (!open(it, side(e.key)) && !(e.perfect || e.corrupted)) return null;
-      it.mods.push({ k: e.key, lvl: e.mlvl, e: 1 }); return [e.name, ...(e.perfect || e.corrupted ? used(om) : [])];
+      it.mods.push({ k: e.key, lvl: e.mlvl, ...(e.name === 'Essence of the Breach' ? { f: 1 } : { e: 1 }) }); return [e.name, ...(e.perfect || e.corrupted ? used(om) : [])];
     } },
   frac: { name: 'Fracturing', need: it => (it.r === 'r' && it.mods.filter(x => !x.d && !x.f).length >= 4 && !it.mods.some(x => x.f)) || 'Needs a rare with 4+ fracturable mods (desecrated ones don\'t count) and nothing fractured', run(it) { const c = it.mods.filter(x => !x.d); if (!c.length) return null; rnd(c).f = 1; return ['Fracturing Orb'] } },
   putre: { name: 'Putrefaction', lines: () => B.cls === 'Jewel' ? ['P', 'P', 'S', 'S'] : ['P', 'P', 'P', 'S', 'S', 'S'], omens: [], need: it => (it.r === 'r' && !it.corr && !it.mods.some(x => x.d) && !it.hid) || 'Needs an uncorrupted rare with no desecrated mod', run(it, t, om) {
@@ -177,17 +179,23 @@ function forgeKind() { const c = B.cls; if (['Ring', 'Amulet'].includes(c)) retu
 function boneKind() { const c = B.cls; if (['Ring', 'Amulet', 'Belt'].includes(c)) return 'col'; if (['Body Armour', 'Helmet', 'Gloves', 'Boots', 'TowerShield', 'Buckler', 'Targe', 'CrestShield', 'Focus'].includes(c)) return 'rib'; if (c === 'Jewel') return 'cra'; return 'jaw' }
 function boneName(t) { const k = boneKind(); if (k === 'cra') return 'Preserved Cranium'; return ['Gnawed', 'Preserved', 'Ancient'][t] + ' ' + BONE[k] }
 function used(om) { return Object.keys(om).filter(k => om[k]).map(k => OMEN[k]) }
-function revealOptions(it) {
+const revealOptions = it => drawReveal(revealPools(it));
+function revealPools(it) {
   const h = it.hid; const t = h.t, o = { des: 1, side: h.s, fac: h.fac, ignoreCap: true, minL: t === 2 && !h.putre ? 40 : 0, maxIl: t === 0 ? 64 : 0 };
   const save = it.hid; it.hid = null; const p = pool(it, o), pn = h.fac ? [] : pool(it, { ...o, des: 0 }); it.hid = save;
   // Community-tested model (GGG hasn't confirmed): at ilvl 65+ at least one option is an Abyssal lord mod; each other slot is ~50% lord pool, ~50% the
   // item's normal mod pool (same weights, Ancient bones only mod level 40+).
-  const lord = p.filter(x => tiersOf(x[0]).some(m => m.fac)), rest = p.filter(x => !tiersOf(x[0]).some(m => m.fac)).concat(pn), opts = [], used = new Set();
-  const take = l => { const c = l.filter(x => !used.has(groupOf(x[0]))); if (!c.length) return false; const k = wpick(c)[0]; used.add(groupOf(k)); opts.push(wpick(c.filter(x => x[0] === k))); return true };
-  for (let i = 0; i < 3; i++) { const wantLord = h.fac || (i === 0 && ILVL() >= 65) || Math.random() < .5; if (!take(wantLord ? lord : rest)) take(wantLord ? rest : lord) }
+  const pack = l => { let t = 0; return { l, c: l.map(x => t += x[2] || 1), g: l.map(x => groupOf(x[0])), n: new Set(l.map(x => groupOf(x[0]))) } };
+  return { lord: pack(p.filter(x => tiersOf(x[0]).some(m => m.fac))), rest: pack(p.filter(x => !tiersOf(x[0]).some(m => m.fac)).concat(pn)), fac: h.fac };
+}
+function drawReveal({ lord, rest, fac }) {
+  const opts = [], used = new Set();
+  // weighted pick, skipping groups already offered
+  const take = P => { let left = false; for (const g of P.n) if (!used.has(g)) { left = true; break } if (!left) return false;
+    for (;;) { const r = Math.random() * P.c[P.c.length - 1]; let a = 0, b = P.c.length - 1; while (a < b) { const m = (a + b) >> 1; if (P.c[m] > r) b = m; else a = m + 1 } if (!used.has(P.g[a])) { used.add(P.g[a]); opts.push(P.l[a]); return true } } };
+  for (let i = 0; i < 3; i++) { const wantLord = fac || (i === 0 && ILVL() >= 65) || Math.random() < .5; if (!take(wantLord ? lord : rest)) take(wantLord ? rest : lord) }
   return opts;
 }
-const wpick = l => { let t = 0; for (const x of l) t += x[2] || 1; let r = Math.random() * t; for (const x of l) if ((r -= x[2] || 1) <= 0) return x; return l[l.length - 1] };
 function applyReveal(it, opt) { it.hid = null; it.mods.push({ k: opt[0], lvl: opt[1], d: 1 }); if (it.hidQ?.length) it.hid = it.hidQ.shift(); else delete it.hidQ }
 // in simulations, pick a target if offered (with one Abyssal Echoes reroll), else the highest-level option
 function autoReveal(it) {
@@ -316,6 +324,8 @@ const valueOf = (it, V = EVV) => { if (!V || it.corr && !V.corrOk) return 0; if 
 const goodN = (it, V = EVV) => V ? V.good.filter(k => hasT(it, k)).length : 0;
 const FROMBENCH = () => !!document.getElementById('c-frombench')?.checked;
 const START = () => FROMBENCH() && typeof ITEM !== 'undefined' && ITEM ? clone(ITEM) : newItem();
+// one step of a plan, reveal included; the lock-and-reroll loop is played to its end in one go
+function doStep(rt, d, it) { if (d.cyc && d.a !== 'forge' && rt.cycPlay) return rt.cycPlay(it, d); const r = ACT[d.a].run(it, d.t || 0, d.om || {}, d.e); if (r && d.a === 'bone') autoReveal(it); return r }
 function smartPlan(cfg) {
   const T = Object.keys(TGT), bT = T.filter(k => k[0] === 'B'), t = cfg.t, e = cfg.e, pe = cfg.pe;
   const bt = cfg.des === 2 ? 2 : ILVL() <= 64 ? 0 : 1;
@@ -326,8 +336,34 @@ function smartPlan(cfg) {
   const actCost = d => stepName(d).all.reduce((a, n) => a + cost(n), 0) + (d.om?.echoes ? (d.om.echoes - 1) * cost(OMEN.echo) : 0);
   const next = (it, st) => { const d = decide(it, st); if (d && !st.desStarted && d.a !== 'bone') st.build = (st.build || 0) + actCost(d); if (d?.a === 'bone') st.desStarted = 1; return d };
   const worth = (st, c) => c <= Math.max(st.build || 0, 1);
+  // Lock and reroll on side cfg.cs: fracture 2 mods there, then bone -> missed? essence or alloy over it -> bone again, until it lands
+  const cs = cfg.cs, FT = ILVL() <= 64 ? 0 : 1;
+  const cycWant = it => { const kept = it.mods.filter(x => side(x.k) !== cs || x.f || !useless(it, x)), base = { ...it, mods: kept };
+    return missing(it).filter(k => side(k) === cs && (k[0] === 'N' || k[0] === 'D') && !kept.some(x => groupOf(x.k) === groupOf(k)) && done({ ...base, mods: [...kept, { k, lvl: need(k) }] })) };
+  const cycEss = it => ESS.filter(x => (x.perfect || x.corrupted) && x.key && side(x.key) === cs && x.name !== 'Essence of the Breach' && x.mlvl <= ILVL() && px(x.name) != null && TGT[x.key] == null
+    && !(it && it.mods.some(m => !m.d && groupOf(m.k) === groupOf(x.key)))).sort((a, b) => px(a.name) - px(b.name))[0];
+  const cycBone = k => { const f = k && k[0] === 'D' ? tiersOf(k).find(m => m.fac)?.fac : ''; return { a: 'bone', t: bt, cyc: 1, om: { [cs === 'P' ? 'sinNe' : 'dexNe']: 1, ...(f ? { [FACOMEN[f]]: 1 } : {}) } } };
+  const cycNext = (it, st) => {
+    const w = cycWant(it); if (!w.length || it.hid || it.mods.some(x => side(x.k) !== cs && (x.d || x.e))) return null;
+    const on = it.mods.filter(x => side(x.k) === cs), locked = on.filter(x => x.f).length;
+    if (locked === 2) { if (!on.some(x => x.d)) return cycBone(w[0]); const x = cycEss(it); return x ? { a: 'ess', e: x, om: {}, cyc: 1 } : null }
+    if (it.mods.some(x => x.f) || on.some(x => x.d)) return null;
+    if (on.length < 2) { if ((st.cf || 0) >= 2) return null; st.cf = (st.cf || 0) + 1; return { a: 'exalt', t: 0, om: { [cs === 'P' ? 'sinEx' : 'dexEx']: 1 } } }
+    // mark the ones worth keeping first (an Upgrading Forgemark locks a good mod one tier higher), then junk
+    const good = on.filter(x => !useless(it, x)), marks = {};
+    for (const x of good) { const ts = tiersOf(x.k).filter(y => y.lvl <= ILVL()); if (ts.findIndex(y => y.lvl === x.lvl) <= 0 || !FORGE[forgeKind()].up) return null; marks[it.mods.indexOf(x)] = 'up' }
+    for (const x of on.filter(x => useless(it, x)).sort((a, b) => (TGT[b.k] != null) - (TGT[a.k] != null))) if (Object.keys(marks).length < 2) marks[it.mods.indexOf(x)] = 'forge';
+    return Object.keys(marks).length === 2 ? { a: 'forge', t: FT, om: { marks }, cyc: 1 } : null };
+  // The reroll loop repeats the same odds, so play it from one set of reveal pools (many bones would be slow on a phone)
+  const cycPlay = (it, d) => { const w = cycWant(it), x = cycEss({ mods: it.mods.filter(m => !m.d) }), sp = [], bn = stepName(cycBone(w[0])).all; let miss = d.a === 'ess';
+    it.mods = it.mods.filter(m => !(side(m.k) === cs && (m.d || m.e))).filter(m => side(m.k) !== cs || m.f);
+    const f = d.a === 'bone' && d.om.sov ? 'U' : d.om?.liege ? 'A' : d.om?.blood ? 'K' : w[0]?.[0] === 'D' ? tiersOf(w[0]).find(m => m.fac)?.fac || '' : '';
+    it.hid = { s: cs, t: bt, fac: f, echo: false }; const P = revealPools(it), ok = {}; it.hid = null; let last = null;
+    for (let n = 0; n < 120; n++) { if (miss) { if (!x) break; sp.push(x.name) } sp.push(...bn); const o = drawReveal(P);
+      const hit = o.find(q => ok[q[0] + q[1]] ??= (done({ ...it, mods: [...it.mods, { k: q[0], lvl: q[1] }] }) ? 1 : 0)); if (hit) { it.mods.push({ k: hit[0], lvl: hit[1], d: 1 }); return sp } last = o[0]; miss = true }
+    if (last) it.mods.push({ k: last[0], lvl: last[1], d: 1 }); it.stuck = 1; return sp };
   const decide = (it, st) => {
-    if (done(it) || it.corr) return null;
+    if (done(it) || it.corr || it.stuck) return null;
     if (it.r === 'n') { if (cfg.start === 'alch' && !e) { const s = sideOf(it, true) || 'P'; return { a: 'alch', om: { [s === 'P' ? 'sinAl' : 'dexAl']: 1 } } } return { a: 'trans', t: e ? 0 : t } }
     if (it.r === 'm') {
       if (e && !st.noEss && !it.mods.some(x => x.e)) {
@@ -339,14 +375,16 @@ function smartPlan(cfg) {
       if (!e && !cfg.buy && it.mods.length < 2 && !st.aug) { st.aug = 1; return { a: 'aug', t } }
       const s = cfg.fin === 'pess' && pe && !hasT(it, pe.key) && !missing(it).some(k => k[0] === 'N') ? (side(pe.key) === 'P' ? 'S' : 'P') : sideOf(it, true); return { a: 'regal', t, om: s ? { [s === 'P' ? 'sinCor' : 'dexCor']: 1 } : {} };
     }
+    if (cfg.fin === 'cycle' && st.filled) return cycNext(it, st);
     const hasDes = it.mods.some(x => x.d) || !!it.hid, tries = st.des || 0, maxTries = cfg.des ? 1 + (cfg.retry || 0) : 0;
-    const reserve = cfg.des && !hasDes && tries < maxTries ? 1 : 0;
+    const reserve = cfg.des && cfg.fin !== 'cycle' && !hasDes && tries < maxTries ? 1 : 0;
     // 1. fill open slots toward the sides that still need a mod
     if (!st.filled) { if (it.mods.length + (it.hid ? 1 : 0) < 6 - reserve) { const s = sideOf(it, true); const ms = missing(it).filter(k => k[0] === 'N' && side(k) === s);
         if (s && ms.length) { const om = { [s === 'P' ? 'sinEx' : 'dexEx']: 1 };
           if (cfg.hom) { const tg = tagsOn(it); if (tg.size && ms.some(k => tiersOf(k).some(m => (m.tags || []).some(x => tg.has(x))))) om.homEx = 1 }
           if (cfg.gr && ms.length >= 2 && 3 - cnt(it, s) >= 2 && it.mods.length + (it.hid ? 1 : 0) + 2 <= 6 - reserve) om.grEx = 1;
           return { a: 'exalt', t, om } } } st.filled = 1 }
+    if (cfg.fin === 'cycle') return cycNext(it, st);
     // 2. desecration fishing (with Omen of Light retries)
     if (cfg.des && tries < maxTries) {
       const d = it.mods.find(x => x.d);
@@ -374,24 +412,30 @@ function smartPlan(cfg) {
     }
     return null;
   };
-  const run = (it, sp) => { const st = {}; let d, g = 0; while (g++ < 40 && (d = next(it, st))) { const r = ACT[d.a].run(it, d.t || 0, d.om || {}, d.e); if (!r) break; sp.push(...r); if (d.a === 'bone') autoReveal(it) } };
+  const run = (it, sp) => { const st = {}; let d, g = 0; while (g++ < 40 && (d = next(it, st))) { const r = doStep({ cycPlay }, d, it); if (!r) break; sp.push(...r) } };
   const tn = ['', 'Greater ', 'Perfect '][t], BN = boneName(bt), FK = FORGE[forgeKind()];
   const SO = s => s === 'P' ? 'suffix' : 'prefix';
   // 'Omen of Sinistral Exaltation' + 'Omen of Dextral Exaltation' -> 'Sinistral or Dextral Exaltation omen'
   const OP = k => { const a = OMEN['sin' + k] || '', b = OMEN['dex' + k] || ''; const m = a.match(/^Omen of Sinistral (.+)$/); return m && b === 'Omen of Dextral ' + m[1] ? `Sinistral or Dextral ${m[1]} omen` : `${a} or ${b}` };
-  const steps = () => [
+  const cw = cs === 'P' ? 'prefix' : 'suffix', cT = T.filter(k => side(k) === cs), cT1 = cfg.buy?.[0] === 'R' ? cfg.buy.slice(3) : cT.length === 1 ? cT[0] : '', nn = d => stepName(d).all, sum = l => EL.exDiv(l.reduce((a, n) => a + cost(n), 0));
+  const cycSteps = () => { const x = cycEss(), b = nn(cycBone(cT1 || cT[0])), up = cT.length > 1; return [
+    `Reforging Bench: put ${FK.mark[FT]} (${EL.exDiv(px(FK.mark[FT]))} each) on 2 ${cw}es you don't need${up ? `, or ${FK.up} on one you want to keep` : ''}. Reforge once. Both are now locked`,
+    `${b.join(' + ')}, then reveal at the Well of Souls${cT1 ? `. Take ${label(cT1)} T${TGT[cT1] + 1}+` : ''}`,
+    ...(x ? [`Missed? ${x.name} (${EL.exDiv(px(x.name))}). It can only replace the missed mod. Then repeat the last step: ${sum([x.name, ...b])} a retry${px(OMEN.light) && px('Orb of Annulment') ? `, against ${sum([OMEN.light, 'Orb of Annulment', ...b])} with Omen of Light` : ''}`] : [])] };
+  const steps = () => cfg.buy?.[0] === 'R' ? [`Buy a rare ${B.name} with ${label(cfg.buy)}, and 2 or 3 ${cw}es. Skip any with crafted, desecrated or fractured mods`, `Only 2 ${cw}es? Slam ${NAMES.exalt[1]} + ${OMEN[cs === 'P' ? 'sinEx' : 'dexEx']} first: it's a cheap extra shot`, ...cycSteps(), 'Stop when the guide says done'] : [
     ...(cfg.buy ? [`Buy a ${B.name}, item level ${Math.min(ILVL(), 82)}+, with ${label(cfg.buy)} T${TGT[cfg.buy] + 1}+`, `${NAMES.regal[t]} to make it rare${cfg.fin === 'pess' && pe ? ` + ${side(pe.key) === 'P' ? OMEN.dexCor : OMEN.sinCor}` : ''}`] : [`${NAMES.trans[e ? 0 : t]} on a white base`]),
     ...(cfg.buy ? [] : [cfg.start === 'alch' && !e ? `Orb of Alchemy + ${OP('Al')}` : e ? `${e.name} (${EL.exDiv(px(e.name))}): adds ${label(e.key)}. If the first orb missed on that side, ${(px('Orb of Annulment') || 0) > 3 ? 'use a new base' : 'annul it first'}` : `${NAMES.aug[t]}, then ${NAMES.regal[t]} + ${OP('Cor')}`]),
-    `${NAMES.exalt[t]} + ${OP('Ex')}, on the side still missing a mod${cfg.hom ? `. Homogenising omen when it shares a type` : ''}${cfg.gr ? `. Greater omen when that side needs 2` : ''}${cfg.des ? '. Leave one slot open' : ''}`,
-    ...(cfg.des ? [`${BN} + ${OP('Ne')}${cfg.echo ? ` + ${OMEN.echo}` : ''}, then reveal at the Well of Souls${cfg.retry ? `. Missed: ${OMEN.light} + Orb of Annulment and try again (up to ${cfg.retry}×, the guide says when)` : ''}`] : []),
+    `${NAMES.exalt[t]} + ${OP('Ex')}, on the side still missing a mod${cfg.hom ? `. Homogenising omen when it shares a type` : ''}${cfg.gr ? `. Greater omen when that side needs 2` : ''}${cfg.des && cfg.fin !== 'cycle' ? '. Leave one slot open' : ''}`,
+    ...(cfg.fin === 'cycle' ? cycSteps() : []),
+    ...(cfg.des && cfg.fin !== 'cycle' ? [`${BN} + ${OP('Ne')}${cfg.echo ? ` + ${OMEN.echo}` : ''}, then reveal at the Well of Souls${cfg.retry ? `. Missed: ${OMEN.light} + Orb of Annulment and try again (up to ${cfg.retry}×, the guide says when)` : ''}`] : []),
     ...(cfg.fin === 'forge' ? [`Reforging Bench: ${FK.mark[2]} on each junk mod`] : []),
     ...(cfg.fin === 'chaos' ? [`Up to ${cfg.n}× ${NAMES.chaos[2]} + ${OP('Er')}, on the side still missing a mod`] : []),
     ...(cfg.fin === 'repair' ? [`Up to ${cfg.n}×: Orb of Annulment + ${OP('An')}, then ${NAMES.exalt[2]} + side omen`] : []),
     ...(cfg.fin === 'frac' ? [`Fracturing Orb once a target lands, then up to 2×: Orb of Annulment on junk, ${NAMES.exalt[2]} + side omen`] : []),
     ...(cfg.fin === 'pess' && pe ? [`${pe.name} (${EL.exDiv(px(pe.name))}) + ${side(pe.key) === 'P' ? OMEN.dexCr : OMEN.sinCr}: removes a ${SO(side(pe.key))}`] : []),
     'Stop when the guide says done'];
-  const parts = [...(cfg.buy ? [`Buy a base with ${label(cfg.buy)}`] : []), (tn.trim() || 'Basic') + (cfg.start === 'alch' && !e ? ' + Alchemy' : '') + (cfg.hom ? ' + Homog.' : '') + (cfg.gr ? ' + Greater Exalt.' : ''), e ? e.name.replace(/^(Lesser|Greater|Perfect|Corrupted) /, '') : null, cfg.des ? (cfg.des === 2 ? 'Ancient' : 'Desecrate') + (cfg.echo ? '+Echo' : '') + (cfg.retry ? ` ×${1 + cfg.retry}` : '') : null, { forge: 'Forgemarks', frac: 'Fracture', pess: 'Perfect ess.', chaos: `Chaos ×${cfg.n}`, repair: `Annul+Exalt ×${cfg.n}` }[cfg.fin] || null].filter(Boolean);
-  return { smart: 1, cfg, buyUrl: cfg.buy ? () => buyUrl(cfg.buy) : null, repairs: !!(cfg.des || cfg.fin !== 'none'), name: parts.join(' → '), short: parts.join('+'), desc: e ? `Guarantees ${label(e.key)}, then adapts each step` : 'Adapts each step to the item', next, run, steps };
+  const parts = [...(cfg.buy ? [`Buy a base with ${label(cfg.buy)}`] : []), (tn.trim() || 'Basic') + (cfg.start === 'alch' && !e ? ' + Alchemy' : '') + (cfg.hom ? ' + Homog.' : '') + (cfg.gr ? ' + Greater Exalt.' : ''), e ? e.name.replace(/^(Lesser|Greater|Perfect|Corrupted) /, '') : null, cfg.des && cfg.fin !== 'cycle' ? (cfg.des === 2 ? 'Ancient' : 'Desecrate') + (cfg.echo ? '+Echo' : '') + (cfg.retry ? ` ×${1 + cfg.retry}` : '') : null, { cycle: 'Lock and reroll', forge: 'Forgemarks', frac: 'Fracture', pess: 'Perfect ess.', chaos: `Chaos ×${cfg.n}`, repair: `Annul+Exalt ×${cfg.n}` }[cfg.fin] || null].filter(Boolean);
+  return { smart: 1, cfg, buyUrl: cfg.buy ? () => buyUrl(cfg.buy, cfg.has) : null, repairs: !!(cfg.des || cfg.fin !== 'none'), name: parts.join(' → '), short: parts.join('+'), desc: e ? `Guarantees ${label(e.key)}, then adapts each step` : 'Adapts each step to the item', next, run, steps, cycPlay: cfg.fin === 'cycle' ? cycPlay : null };
 }
 function plans() {
   const T = Object.keys(TGT), nT = T.filter(k => k[0] === 'N' || k[0] === 'E');
@@ -405,6 +449,22 @@ function plans() {
       const pe = f.fin === 'pess' ? perT.find(x => !e || groupOf(x.key) !== groupOf(e.key)) : null; if (f.fin === 'pess' && !pe) continue;
       out.push(smartPlan({ t, e, pe, ...st, ...f, ...d }));
     }
+  // Lock and reroll, from the item you have, a white base, or a rare that has everything but one mod
+  for (const cs of ['P', 'S']) {
+    const here = T.filter(k => side(k) === cs && (k[0] === 'N' || k[0] === 'D')); if (!here.length || T.some(k => k[0] === 'B')) continue;
+    for (const des of [1, 2]) {
+      for (const st of starts) for (const t of [1, 2]) out.push(smartPlan({ t, e: null, pe: null, ...st, fin: 'cycle', cs, des }));
+      if (FROMBENCH()) continue;
+      const all = mustKeys() || T, share = k => tiersOf(k).filter(m => m.lvl >= need(k)).reduce((a, m) => a + (m.w ?? 1), 0);
+      for (const k of here.slice().sort((a, b) => (b[0] === 'D') - (a[0] === 'D') || share(a) - share(b)).slice(0, 2)) {
+        const has = all.filter(x => x !== k), up = x => tiersOf(x).filter(m => m.lvl <= ILVL()).findIndex(m => m.lvl === need(x)) > 0;
+        for (const x of NICE) if (x !== k && x[0] === 'N' && has.length < NEEDN() - 1) has.push(x); if (has.some(x => side(x) === cs && !up(x))) continue; if (!has.length || has.some(x => x[0] !== 'N') || has.filter(x => side(x) === cs).length > 2) continue;
+        const mods = has.map(x => ({ k: x, lvl: need(x) })), junk = Object.keys(NG).filter(x => side(x) === cs && TGT[x] == null && !mods.some(m => groupOf(m.k) === groupOf(x)) && groupOf(x) !== groupOf(k)).sort((a, b) => /IncreasedMana$/.test(b) - /IncreasedMana$/.test(a));
+        while (mods.filter(m => side(m.k) === cs).length < 2 && junk.length) { const j = junk.shift(), ok = tiersOf(j).filter(m => m.lvl <= ILVL()); if (ok.length) mods.push({ k: j, lvl: ok[ok.length - 1].lvl }) }
+        const rt = smartPlan({ t: 1, e: null, pe: null, fin: 'cycle', cs, des, has, buy: 'R' + cs + '|' + k }); rt.start = { r: 'r', mods, hid: null }; out.push(rt);
+      }
+    }
+  }
   // buy a base that already has one target (cheapest listings are usually magic), then do the rest
   if (!FROMBENCH()) {
     const mk = mustKeys(), buyable = mk ? mk.filter(k => k[0] === 'N').slice(0, 2) : T.filter(k => k[0] === 'N').sort((a, b) => (tiersOf(a).filter(m => m.lvl >= need(a)).reduce((x, m) => x + (m.w ?? 1), 0) / tiersOf(a).reduce((x, m) => x + (m.w ?? 1), 0)) - (tiersOf(b).filter(m => m.lvl >= need(b)).reduce((x, m) => x + (m.w ?? 1), 0) / tiersOf(b).reduce((x, m) => x + (m.w ?? 1), 0))).slice(0, 2);
@@ -418,7 +478,10 @@ function plans() {
   }
   return out;
 }
-function buyUrl(k) {
+function buyUrl(k, has) {
+  if (k[0] === 'R') { const f = (has || []).map(fltOf).filter(Boolean); // explicit ids only, so crafted, desecrated and fractured copies don't match
+    const q = { query: { status: { option: 'any' }, type: B.name, stats: [{ type: 'and', filters: f }], filters: { type_filters: { filters: { rarity: { option: 'rare' } } }, misc_filters: { filters: { ilvl: { min: Math.min(ILVL(), 82) }, corrupted: { option: 'false' } } } } }, sort: { price: 'asc' } };
+    return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(EL.LG?.league || 'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}` }
   const m = tiersOf(k).find(x => x.lvl >= need(k) && x.lvl === need(k)) || tiersOf(k)[TGT[k]], min = +((m?.text || '').match(/\((-?[\d.]+)-/) || (m?.text || '').match(/(-?[\d.]+)/) || [])[1];
   const q = { query: { status: { option: 'any' }, type: B.name, stats: [{ type: 'and', filters: m?.hash ? [{ id: 'explicit.stat_' + m.hash, value: isNaN(min) ? {} : { min } }] : [] }], filters: { type_filters: { filters: { rarity: { option: 'nonunique' } } }, misc_filters: { filters: { ilvl: { min: Math.min(ILVL(), 82) } } } } }, sort: { price: 'asc' } };
   return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(EL.LG?.league || 'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
@@ -517,8 +580,8 @@ window.CRAFT_LOAD = e => { $('c-slot').value = e.slot; fillSub(e.sub); $('c-ilvl
 // Play a plan step by step like a profit crafter would: give up as soon as a must-have is out of reach
 // (missing, and its side is full), or still missing after the opening steps, instead of spending more on junk.
 function runEV(rt, it, st, V, opened = 0) { let spent = 0, d, g = opened;
-  while (g < 25 && (d = rt.next(it, st))) { const sp = ACT[d.a].run(it, d.t || 0, d.om || {}, d.e); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0); if (d.a === 'bone') autoReveal(it); g++;
-    const miss = V.must.filter(k => !hasT(it, k)); if (miss.length && (g >= 2 || miss.some(k => cnt(it, side(k)) >= 3))) break }
+  while (g < 25 && (d = rt.next(it, st))) { const sp = doStep(rt, d, it); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0); g++;
+    const miss = V.must.filter(k => !hasT(it, k)); if (miss.length && !(rt.cycPlay && miss.length === 1 && rt.next(clone(it), { ...st })) && (g >= 2 || miss.some(k => cnt(it, side(k)) >= 3))) break }
   return { spent, value: valueOf(it, V) } }
 function simEV(rt, N, V, bp = 0) {
   let spend = 0, val = 0, pay = 0; const dist = [0, 0, 0, 0, 0, 0, 0];
@@ -543,6 +606,8 @@ let BY = {};
 const ILVL = () => Math.max(1, Math.min(100, parseInt($('c-ilvl').value) || 82));
 function init(game) {
   G = game;
+  // Alloys work like Perfect Essences (remove a random mod, add a set one) and share the one crafted slot
+  if (!G.ess.some(e => e[0] === 'Runic Alloy')) G.ess.push(['Runic Alloy', 13, { Ring: [['P', '+(37-49) to maximum Runic Ward', 10, 'AlloyRunicWard', '']], Amulet: [['P', '(6-10)% increased maximum Runic Ward', 10, 'AlloyRunicWardPercent', '']], Belt: [['P', '(15-20)% increased Runic Ward Regeneration Rate', 10, 'AlloyRunicWardRegen', '']] }]);
   for (const b of G.bases) ((BY[b.type] ||= {})[b.sub || '—'] ||= []).push(b);
   $('c-slot').innerHTML = Object.keys(BY).sort().map(s => `<option>${esc(s)}</option>`).join('');
   const last = store.get('craft', {});
@@ -748,7 +813,7 @@ $('go-craft').onclick = async () => { evClear();
       <ul class="pl">
         <li>Odds use community spawn weights (${esc(G.wsrc)}). ${G.wborrow?.[B.page] ? `No community weights exist for ${esc(B.page.replace(/_/g, ' ').toLowerCase())} yet, so this uses the measured weights of ${esc(G.wborrow[B.page].replace(/_/g, ' ').toLowerCase())}: weights belong to the mod, not the weapon type. ` : ''}${WEST ? `${Math.round(WEST / WTOT * 100)}% of the tiers on this base had no measured weight and are estimated from the same mod group (marked ~ in the tier lists).` : 'Every tier on this base has a measured weight.'} Desecrated and Bloodforged options are treated as equally likely.</li>
         <li>Mod pools and tiers come from Path of Building's data for this base and item level, with 1.0 rules: one essence mod, one desecrated mod and one Bloodforged mod per item, 4 fracturable mods for a Fracturing Orb, one reforge per item, and minimum mod levels on Greater and Perfect orbs and Forgemarks.</li>
-        <li>Desecration reveals use community-tested odds: a 50/50 side when both are open, and at item level 65+ at least one Abyssal lord option. GGG hasn't confirmed these.</li>
+        <li>Desecration reveals use community-tested odds: a 50/50 side when both are open, and at item level 65+ at least one Abyssal lord option. Other tools assume more normal mods show up, which would make rerolls cheaper. GGG hasn't confirmed either.</li>
         <li>Catalysts with Omen of Catalysing Exaltation (rings and amulets) aren't modelled, because GGG hasn't published how much they boost the odds. Corruption (Vaal, Architect's, Orb of Sacrifice) happens after the craft and isn't covered either.</li>
         ${hasPx ? '<li>Costs use live prices and don\'t include the base.</li>' : '<li>Prices didn\'t load, so costs are hidden.</li>'}
       </ul></details>
@@ -804,7 +869,7 @@ let LASTR = [], GUIDE = null;
 const allHit = it => done(it);
 function playOut(rt, it0, st0, N) { let ok = 0, spent = 0;
   for (let n = 0; n < N; n++) { const it = clone(it0), st = { ...st0 }; let d, g = 0;
-    while (g++ < 25 && (d = rt.next(it, st))) { const sp = ACT[d.a].run(it, d.t || 0, d.om || {}, d.e); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0); if (d.a === 'bone') autoReveal(it) }
+    while (g++ < 25 && (d = rt.next(it, st))) { const sp = doStep(rt, d, it); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0) }
     if (allHit(it)) ok++ }
   return { p: ok / N, cost: spent / N } }
 function playOutEV(rt, it0, st0, N, V, opened = 2) { let val = 0, spent = 0;
@@ -822,6 +887,8 @@ function stepName(d) {
 function lookFor(d, it) {
   const miss = missing(it), want = s => miss.filter(k => k[0] === 'N' && (!s || side(k) === s));
   const s = d.om?.sinEx || d.om?.sinCor ? 'P' : d.om?.dexEx || d.om?.dexCor ? 'S' : null;
+  if (d.cyc && d.a === 'forge') return 'Both become random locked mods. That leaves one slot to reroll as often as you need.';
+  if (d.cyc && d.a === 'ess') return 'It can only replace the mod you missed: everything else on that side is locked. The next bone removes it again.';
   if (d.a === 'ess') return `It adds ${label(d.e.key)}${d.e.perfect || d.e.corrupted ? ` and removes a random ${d.om?.sinCr ? 'prefix' : d.om?.dexCr ? 'suffix' : 'mod'}` : ''}.`;
   if (d.a === 'regal' && GUIDE?.rt?.cfg?.fin === 'pess' && (d.om?.sinCor || d.om?.dexCor)) return `It makes the item rare. The new ${d.om.sinCor ? 'prefix' : 'suffix'} doesn't matter: it's what the Perfect Essence will remove later.`;
   if (d.a === 'alch') return `It makes the item rare with 4 mods: 3 ${d.om?.sinAl ? 'prefixes' : 'suffixes'} and 1 ${d.om?.sinAl ? 'suffix' : 'prefix'}. Looking for: ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}. Then copy the result with “Match my item”.`;
@@ -831,13 +898,13 @@ function lookFor(d, it) {
   if (d.a === 'annul') return `It removes a random ${d.om?.sinAn ? 'prefix' : d.om?.dexAn ? 'suffix' : 'mod'} that isn't fractured. You want it to take a mod you don't need.`;
   if (d.a === 'frac') return `It locks one random mod in for good. You want it to land on ${it.mods.filter(x => TGT[x.k] != null && hasT(it, x.k)).map(x => label(x.k)).join(' or ')}.`;
   if (d.a === 'forge') return 'Every marked mod becomes a random fractured mod on the same side.';
-  if (d.a === 'bone') return `Then reveal it at the Well of Souls and pick ${dTlabel()}.`;
+  if (d.a === 'bone') return `Then reveal it at the Well of Souls and pick ${dTlabel(d, it)}.`;
   if (GUIDE?.rt?.putre && d.a !== 'putre') return 'Only to make it rare (or buy any cheap rare instead): every mod gets replaced in the next step.';
   if (d.a === 'putre') return `Every mod becomes hidden and the item is corrupted. At the Well of Souls reveal all 6: take ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ') || 'your targets'} when offered, otherwise anything that doesn't take a target's slot. Then copy the result with “Match my item” below.`;
   const w = want(s); return w.length ? `Looking for: ${w.map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}` : 'Just filling a slot.' }
-function dTlabel() { const k = Object.keys(TGT).find(k => k[0] === 'D'); return k ? label(k) : 'your desecrated mod' }
-function stepOdds(d, it) { if (GUIDE?.rt?.putre && d.a !== 'putre') return null; if (!['trans', 'aug', 'regal', 'exalt', 'ess', 'frac', 'chaos', 'alch'].includes(d.a)) return null; const N = 1500, before = new Set(Object.keys(TGT).filter(k => hasT(it, k))); let g = 0;
-  for (let i = 0; i < N; i++) { const x = clone(it); if (!ACT[d.a].run(x, d.t || 0, d.om || {}, d.e)) continue; if (Object.keys(TGT).some(k => hasT(x, k) && !before.has(k))) g++ }
+function dTlabel(d, it) { const s = d?.om?.sinNe ? 'P' : d?.om?.dexNe ? 'S' : null, m = it ? missing(it).filter(k => (k[0] === 'N' || k[0] === 'D') && (!s || side(k) === s)) : []; if (m.length) return m.map(k => `${label(k)} T${TGT[k] + 1}+`).join(' or '); const k = Object.keys(TGT).find(k => k[0] === 'D'); return k ? label(k) : 'your desecrated mod' }
+function stepOdds(d, it) { if (GUIDE?.rt?.putre && d.a !== 'putre') return null; if (!['trans', 'aug', 'regal', 'exalt', 'ess', 'frac', 'chaos', 'alch', 'bone'].includes(d.a) || d.cyc && d.a !== 'bone') return null; const N = 1500, before = new Set(Object.keys(TGT).filter(k => hasT(it, k))); let g = 0;
+  for (let i = 0; i < N; i++) { const x = clone(it); if (!ACT[d.a].run(x, d.t || 0, d.om || {}, d.e)) continue; if (d.a === 'bone') autoReveal(x); if (Object.keys(TGT).some(k => hasT(x, k) && !before.has(k))) g++ }
   return g / N }
 function startGuide(r) { const fb = r.rt.start ? clone(r.rt.start) : FROMBENCH() ? clone(ITEM) : null; GUIDE = { rt: r.rt, p: r.p, cost: r.cost, st: {}, log: [], stack: [], tries: 1, start: fb }; resetBench(); if (fb) { ITEM = clone(fb); renderBench() } renderGuide(); $('g-box').scrollIntoView({ behavior: 'smooth', block: 'start' }) }
 function guideCommit(newItem, d, s2, note) {
@@ -874,7 +941,7 @@ function renderGuide() {
     else verdict = `${worth}<b style="color:var(--good)">Keep going.</b> Worth about ${esc(EL.exDiv(net))} on average after costs.` }
   if (!d) { box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}<p>${verdict}</p>${restartBtn}</div></div>`; bindGuide(); return }
   const nm = stepName(d), price = nm.all.reduce((a, n) => a + (px(n) || 0), 0), od = stepOdds(d, it);
-  const marks = d.a === 'forge' ? `<ul class="pl">${Object.entries(d.om.marks).map(([i, m]) => `<li>${m === 'blood' ? `${esc(vial())} on` : `${esc(FORGE[forgeKind()].mark[2])} on`} ${esc(label(it.mods[i].k))}</li>`).join('')}</ul>` : '';
+  const marks = d.a === 'forge' ? `<ul class="pl">${Object.entries(d.om.marks).map(([i, m]) => `<li>${m === 'blood' ? `${esc(vial())} on` : `${esc(m === 'up' ? FORGE[forgeKind()].up : FORGE[forgeKind()].mark[d.t ?? 2])} on`} ${esc(label(it.mods[i].k))}</li>`).join('')}</ul>` : '';
   box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}
     ${verdict ? `<p style="margin:0 0 8px">${verdict}</p>` : ''}
     ${stop ? `<button class="btn" id="g-restart" style="width:100%">New base</button><details style="margin-top:10px"><summary class="note">Keep going anyway</summary>` : ''}
@@ -915,6 +982,7 @@ function bindGuide(d, s2) {
       $('g-mod').onchange = fillT; fillT();
       $('g-ok').onclick = () => { const k = $('g-mod').value, lvl = +$('g-tier').value; const x = clone(x0); x.mods.push({ k, lvl }); guideCommit(x, d, s2, `+ ${label(k)} T${tierNo(k, lvl)}`) };
       return }
+    if (d.cyc && d.a === 'ess') { const x = clone(it), m = x.mods.find(y => y.d); ACT.ess.run(x, 0, {}, d.e); guideCommit(x, d, s2, `− ${m ? label(m.k) : ''}, + ${label(d.e.key)}`); return }
     if (d.a === 'annul' || d.a === 'frac' || (d.a === 'ess' && (d.e.perfect || d.e.corrupted))) {
       const c = it.mods.map((m, i) => [m, i]).filter(([m]) => !m.f && (d.a !== 'annul' || !(d.om?.sinAn && side(m.k) !== 'P') && !(d.om?.dexAn && side(m.k) !== 'S')));
       box.innerHTML = `<label for="g-which">${d.a === 'frac' ? 'Which mod got fractured?' : 'Which mod was removed?'}</label><select id="g-which">${c.map(([m, i]) => `<option value="${i}">${esc(label(m.k))} T${tierNo(m.k, m.lvl)}</option>`).join('')}</select><div class="row"><button class="btn" id="g-ok">Done</button></div>`;

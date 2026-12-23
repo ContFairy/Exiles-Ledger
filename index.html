@@ -801,10 +801,16 @@ function analyse(){
     if(lr>rar)rar=lr;
     if(lr>=3)grade=[lr>=4?'Great levelling gear':'Good levelling gear',lr>=4?'var(--uniq)':'var(--rare)',`Weak by endgame standards, but strong for a ${lvWho} character: ${lvBest} of ${mods.length} mods are the best tier possible at that level. Levelling gear sells, especially early in a league. The trade search below only shows items a character can wear by level ${req||'this level'}.`];
   }
-  const stats=statRolls.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:Math.floor(Math.abs(r.val)*0.9)}}));
-  const q={query:{status:{option:'any'},stats:[{type:'and',filters:stats}],...(base?{type:base.name}:{}),...(levelling&&req?{filters:{req_filters:{filters:{lvl:{max:req}}}}}:{})},sort:{price:'asc'}};
-  const url=`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
-  const filt=statRolls.map(r=>`${r.line}  (min ${isNaN(r.val)?'?':Math.floor(Math.abs(r.val)*0.9)})`).join('\n');
+  const minV=r=>/GemLevel/.test(r.mod.group)?Math.abs(r.val):Math.floor(Math.abs(r.val)*0.9); // +3 levels is worth far more than +2, so levels stay exact
+  const stats=statRolls.filter(r=>r.mod.hash&&!isNaN(r.val)).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:minV(r)}}));
+  const mkUrl=f=>`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify({query:{status:{option:'any'},stats:[{type:'and',filters:f}],...(base?{type:base.name}:{}),...(levelling&&req?{filters:{req_filters:{filters:{lvl:{max:req}}}}}:{})},sort:{price:'asc'}}))}`;
+  const url=mkUrl(stats);
+  // What buyers compare on: drop filler mods, and count fire, cold and lightning resistance as one total
+  const resN=t=>/to all Elemental Resistances/i.test(t)?3:(t.match(/to (Fire|Cold|Lightning)( and (Fire|Cold|Lightning))? Resistances?/i)||[]).slice(1).filter(x=>x&&!/and/i.test(x)).length;
+  const usable=statRolls.filter(r=>r.mod.hash&&!isNaN(r.val)),isRes=r=>!/ \/ |maximum|chaos/i.test(r.mod.text)&&resN(r.mod.text)>0,ele=usable.filter(isRes),eleSum=ele.reduce((a,r)=>a+Math.abs(r.val)*resN(r.mod.text),0);
+  const wantF=usable.filter(r=>!isRes(r)&&desir(r.mod,base)>=2).map(r=>({id:'explicit.stat_'+r.mod.hash,value:{min:minV(r)}})).concat(eleSum?[{id:'pseudo.pseudo_total_elemental_resistance',value:{min:Math.floor(eleSum*0.9)}}]:[]);
+  const smart=wantF.length&&JSON.stringify(wantF)!==JSON.stringify(stats)?mkUrl(wantF):'';
+  const filt=statRolls.map(r=>`${r.line}  (min ${isNaN(r.val)?'?':minV(r)})`).join('\n');
   el.innerHTML=`<div class="res"><div class="top">
     <div class="name" style="color:var(--rare)">${esc(base?(cls?cls:base.name):'Unknown base')}</div>
     ${cls?'<div class="note" style="margin:0">Couldn\'t read the base name, so tiers use the highest-level '+esc(cls)+' base. Type the base under “Edit the text it read” for exact tiers.</div>':''}
@@ -820,8 +826,8 @@ function analyse(){
     ${augs.size?`<h3>Runes, soul cores and enchants</h3><ul class="pl">${[...augs.values()].map(a=>`<li>${esc(a.line)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Not counted as prefixes or suffixes.</p>`:''}
     ${miss.length?`<h3>Lines it couldn't match</h3><ul class="pl">${miss.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Either the photo misread them or they can't roll on ${esc(base?base.name:'this base')} (implicits and runes also land here).</p>`:''}
     ${normal?'':`<h3>Check the real price</h3>
-    <p style="margin:0">No public feed has live prices for rares. This opens a trade search with these mods at 90% of your rolls:</p>
-    <div class="row"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Search trade</a><button class="btn alt" id="cp-trade">Copy filters</button></div>
+    <p style="margin:0">No public feed has live prices for rares. ${smart?'“Similar items” skips filler mods and adds up elemental resistances, so it finds more to compare with.':'This opens a trade search with these mods at 90% of your rolls.'}</p>
+    <div class="row"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(smart||url)}" target="_blank" rel="noopener">${smart?'Similar items':'Search trade'}</a>${smart?`<a class="btn alt" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Exact mods</a>`:''}<button class="btn alt" id="cp-trade">Copy filters</button></div>
     <p class="note" style="margin:6px 0 0">Opens in Safari with your filters set. Log in to pathofexile.com there once and it remembers you.</p>`}
     ${base&&!magic&&!cls?`<div id="best"></div>`:''}
     ${base?`<div id="ilbox"></div>`:''}
@@ -1139,7 +1145,7 @@ function gdBuild(){const {T,st}=GD,must=T.filter(x=>st[x.k]==='must').map(x=>x.k
       <button class="btn" data-run="${which}" style="width:100%">Craft it step by step</button></div>`};
     const mustTxt=must.map(k=>`<b>${nm(k)}</b> ${esc(g.tiersTxt[k].replace(/ \(.*/,''))}`).join(', ');
     const sellAt=[must.length?'the must-haves':'',n?n+' nice':''].filter(Boolean).join(' + ')||'a few good mods';
-    box.innerHTML=`${card(g.buy,'buy','Buy a magic base, then finish it')}${card(g.scr,'scr','From a white base')}
+    box.innerHTML=`${card(g.buy,'buy','Buy a base, then finish it')}${card(g.scr,'scr','From a white base')}
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b style="font-size:16px">Rules while you craft</b><ul class="pl">
       ${mustTxt?`<li>Magic stage: keep it only if it rolled ${mustTxt}. If not, start over with a new base before you spend a Regal.</li>`:''}
       <li>A mod counts as a hit at its top 2 tiers for item level ${GD.il}.</li>
@@ -1148,7 +1154,7 @@ function gdBuild(){const {T,st}=GD,must=T.filter(x=>st[x.k]==='must').map(x=>x.k
       <li>Step by step mode tells you after each orb whether to keep going, sell or start over.</li></ul></div>
     <div style="margin-top:6px"><b style="font-size:16px">What it sells for</b><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
       ${g.check.map(c=>`<a class="btn alt" style="flex:1 1 40%" href="${esc(c.url)}" target="_blank" rel="noopener">${must.length?'Must-haves':'Any'}${c.n?` + ${c.n} nice`:''}</a>`).join('')}</div>
-      <p class="note">Opens trade. Look at instant buyouts: the 3rd to 5th cheapest is a fair price.</p></div>`;
+      <p class="note">Opens trade. Look at instant buyouts: the 3rd to 5th cheapest is a fair price. One listed for hours without selling is priced too high.</p></div>`;
     box.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{if(CRAFT_GUIDESTART(b.dataset.run)){show('craft');setTimeout(()=>$('g-box')?.scrollIntoView({behavior:'smooth',block:'start'}),80)}else b.textContent='Couldn\'t open it'});
     box.firstElementChild?.scrollIntoView({behavior:'smooth',block:'start'})},30)}
 $('gd-slot').onchange=()=>{gdSub();gdBase()};$('gd-sub').onchange=()=>gdBase();$('gd-base').onchange=()=>gdTiers();$('gd-ilvl').onchange=()=>gdTiers(true);

@@ -2,7 +2,7 @@
 """Prices the app's Craft for profit recipes on the official PoE2 trade site.
 
 For each recipe in data/recipes.json: the finished item (q) and each base you can buy (bq).
-Saves the cheapest 10 online listings and the listing count to data/craftprices.json.
+Saves the cheapest 10 instant-buyout listings and the listing count to data/craftprices.json.
 Stays under the trade site's published rate limits (a request every 12 s)."""
 import json, os, sys, time, urllib.request, urllib.parse
 sys.stdout.reconfigure(line_buffering=True)
@@ -33,7 +33,10 @@ def league():
             return l['id']
     return 'Standard'
 
+STATUS = 'securable'  # instant buyout: what buyers actually pick from in 1.0 (sellers don't need to be online)
+
 def price(lg, q):
+    q = json.loads(json.dumps(q)); q['query']['status'] = {'option': STATUS}
     s = req(f"{API}/search/poe2/{urllib.parse.quote(lg)}", q)
     time.sleep(12)
     if not s or 'result' not in s: return None

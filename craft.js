@@ -1,6 +1,6 @@
 // Exile's Ledger: crafting engine, planner and bench.
 // Normal mods use community spawn weights (Krakenbul / Prohibited Library, via poe2db) for the base's page; missing ones are estimated from the same mod group. Desecrated and Bloodforged pools are equal-weight. Rules:
-// - Greater/Perfect orbs raise the minimum modifier level (Exalt/Regal/Chaos 35/50, Trans/Aug 55/70). A group with no tier at or above the minimum keeps its highest eligible tier.
+// - Greater/Perfect orbs raise the minimum modifier level (Exalt/Regal/Chaos 35/50, Trans/Aug 44/70). A group with no tier at or above the minimum keeps its highest eligible tier.
 // - Rare: 3 prefixes + 3 suffixes. Magic: 1 + 1. One crafted (essence) mod and one desecrated mod per item.
 // - 1.0: Fracturing needs 4 fracturable mods (desecrated can't fracture). Reforging Bench: Forgemarks reroll marked mods into fractured mods on the same side;
 //   Upgrading Forgemarks raise a tier and fracture; one Bloodvial per item turns a suffix into a Bloodforged suffix (min mod level 65). One reforge per item: a fractured item can't be marked.
@@ -38,6 +38,21 @@ function wt(m, tags) { for (let i = 0; i < m.wk.length; i++) if (tags.has(m.wk[i
 // Socket-bound runes that let an item roll an extra group of mods (1.0): rune -> [mod tag, its name, item classes]
 const MARTIAL = ['Dagger', 'Claw', 'Talisman', 'One Hand Axe', 'Two Hand Axe', 'One Hand Mace', 'Two Hand Mace', 'One Hand Sword', 'Two Hand Sword', 'Spear', 'Flail', 'Bow', 'Crossbow', 'Warstaff'];
 const RUNES = { "Kolr's Hunt": ['marksman', 'Marksman', ['Gloves'], '201332984'], "Katla's Gloom": ['decay', 'Decay', ['Gloves'], '2547063279'], "Uhtred's Sidereus": ['chronomancy', 'Chronomancy', ['Boots'], '3132681620'], "Vorana's Carnage": ['berserking', 'Berserking', ['Helmet'], '1770091046'], "Medved's Tending": ['soul', 'Soul', ['Body Armour'], '1927467683'], "Thrud's Might": ['destruction', 'Destruction', MARTIAL, '1676950499'] };
+// All Alloys that go on gear (poe2db, 1.0): name, mod level, [item classes, side, mod]
+const WPN = MARTIAL.filter(c => c !== 'Claw'), SHD = ['TowerShield', 'Buckler', 'Targe', 'CrestShield'], ARM = ['Helmet', 'Body Armour', 'Gloves', 'Boots', 'Focus', ...SHD], CAST = ['Staff', 'Wand', 'Sceptre'];
+const ALLOYS = [
+  ['Runic Alloy', 13, [[['Ring'], 'P', '+(37-49) to maximum Runic Ward'], [['Amulet'], 'P', '(6-10)% increased maximum Runic Ward'], [['Belt'], 'P', '(15-20)% increased Runic Ward Regeneration Rate']]],
+  ['Adaptive Alloy', 25, [[['Staff'], 'P', 'Gain (42-52)% of Damage as Extra Fire Damage while you are missing Runic Ward'], [['Wand'], 'P', 'Gain (21-26)% of Damage as Extra Fire Damage while you are missing Runic Ward'], [['Sceptre'], 'P', '(30-50)% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill'], [['Gloves'], 'S', '(10-15)% increased Attack Speed while missing Runic Ward']]],
+  ['Protective Alloy', 25, [[['Belt'], 'P', 'Recover (32-45) Runic Ward when a Charm is used'], [[...WPN, ...CAST], 'S', '+(51-74) to maximum Runic Ward'], [SHD, 'S', 'Recover (10-15) Runic Ward when you Block']]],
+  ['Expansive Alloy', 25, [[['Gloves'], 'S', 'Remnants can be collected from (35-50)% further away'], [['Body Armour'], 'S', '(35-50)% increased Presence Area of Effect'], [['Helmet'], 'P', '(18-29)% increased Mana Cost Efficiency'], [['Boots'], 'S', 'Temporary Minion Skills have +(1-2) to Limit of Minions summoned']]],
+  ['Swift Alloy', 45, [[['Gloves'], 'S', '(9-12)% increased Cast Speed'], [['Ring'], 'S', '(7-9)% increased Attack Speed'], [['Belt'], 'S', 'Flasks gain (0.75-1) charges per Second'], [[...SHD, 'Focus'], 'S', '(30-49)% increased Totem Placement speed']]],
+  ['Cyclonic Alloy', 45, [[['Body Armour'], 'S', '(15-30)% reduced Slowing Potency of Debuffs on You'], [['Boots'], 'S', '(15-19)% increased Skill Effect Duration'], [['Gloves'], 'S', '(20-25)% increased Duration of Damaging Ailments on Enemies'], [['Helmet'], 'S', '(35-42)% increased Archon Buff duration']]],
+  ['Prismatic Alloy', 45, [[['Gloves'], 'P', 'Damage Penetrates (9-15)% Elemental Resistances'], [WPN, 'S', '(20-30)% increased Magnitude of Ailments you inflict'], [['Staff', 'Wand', 'Focus'], 'S', '(40-50)% increased Exposure Effect'], [['Sceptre'], 'S', 'Minions have (40-49)% increased Magnitude of Damaging Ailments']]],
+  ['Mystic Alloy', 45, [[['Helmet'], 'S', 'Spell Skills have (10-15)% increased Area of Effect'], [['Gloves'], 'S', '(10-15)% increased Area of Effect for Attacks'], [['Boots'], 'S', '+(10-15) to Spirit'], [['Quiver'], 'S', 'Projectile Attacks have (25-35)% chance to Chain'], [CAST, 'S', '+1 to maximum number of Elemental Infusions']]],
+  ['Sovereign Alloy', 65, [[[...WPN, ...CAST], 'S', '(20-30)% increased effect of Socketed Augment Items'], [ARM, 'P', '(24-30)% increased Runic Ward'], [['Ring', 'Amulet', 'Belt'], 'P', '(20-30)% increased Explicit Resistance Modifier magnitudes']]],
+  ['Celestial Alloy', 65, [[['Staff', 'Wand'], 'P', '+(142-188) to maximum Mana / +1 to Level of all Spell Skills'], [WPN, 'P', '+(327-427) to Accuracy Rating / (5-8)% increased Critical Hit Chance']]],
+  ['Transcendent Alloy', 65, [[['Staff'], 'S', 'Gain (11-16)% of Elemental Damage as Extra Cold Damage / (39-47)% increased Cast Speed'], [['Focus', 'Wand'], 'S', 'Gain (7-11)% of Elemental Damage as Extra Cold Damage / (26-31)% increased Cast Speed'], [WPN, 'S', '(15-20)% increased Physical Damage / +(7-10) to all Attributes']]],
+];
 const runesFor = cls => Object.keys(RUNES).filter(r => RUNES[r][2].includes(cls));
 window.CRAFT_RUNES = name => { const b = G.bases.find(x => x.name === name); return b ? runesFor(b.cls).map(r => [r, RUNES[r][1]]) : [] };
 const runeFlt = () => B.rune ? [{ id: 'rune.stat_' + RUNES[B.rune][3] }] : [];
@@ -562,7 +577,10 @@ const evPlan = (cfg, rec) => { NEED_OVR = Object.keys(rec.must).length + (cfg.ne
 window.CRAFT_EV = (rec, L, bp = 0, N = 400) => {
   const sv = { b: B, tgt: TGT, il: $('c-ilvl').value, fb: $('c-frombench')?.checked, m: MUST, n: NEED_OVR, v: EVV };
   try { if ($('c-frombench')) $('c-frombench').checked = false; if (!evSetup(rec)) return null; const V = { must: MUST, good: Object.keys(rec.good), L };
-    return rec.cfgs.map(cfg => { const rt = evPlan(cfg, rec), s = simEV(rt, N, V, cfg.buy ? bp : 0), d = simulate(rt, Math.min(N, 300));
+    // the stored plans, plus lock-and-reroll on either side, from scratch or from a bought must-have base
+    const mk = MUST.length === 1 && MUST[0][0] === 'N' ? MUST[0] : '', extra = [];
+    for (const cs of ['P', 'S']) for (const need of [1, 2, 3]) { const c = { t: 1, e: null, pe: null, fin: 'cycle', cs, des: 1, need }; if (mk && bp) extra.push({ ...c, buy: mk }); if (mk && side(mk) !== cs) extra.push({ ...c, build: 1, ct: 0, orb: 0 }) }
+    return [...rec.cfgs, ...extra].map(cfg => { const rt = evPlan(cfg, rec), s = simEV(rt, cfg.build ? N / 4 : N, V, cfg.buy ? bp : 0), d = simulate(rt, Math.min(N, 300));
       return { cfg, need: cfg.need || 0, buy: cfg.buy || '', buyName: cfg.buy ? label(cfg.buy) : '', ...s, pDone: d.p, steps: rt.steps() } });
   } finally { $('c-ilvl').value = sv.il; if ($('c-frombench')) $('c-frombench').checked = sv.fb; MUST = sv.m; NEED_OVR = sv.n; EVV = sv.v; if (sv.b) setup(sv.b); TGT = sv.tgt }
 };
@@ -645,8 +663,7 @@ const ILVL = () => Math.max(1, Math.min(100, parseInt($('c-ilvl').value) || 82))
 function init(game) {
   G = game;
   // Alloys work like Perfect Essences (remove a random mod, add a set one) and share the one crafted slot
-  if (!G.ess.some(e => e[0] === 'Swift Alloy')) G.ess.push(['Swift Alloy', 13, { Gloves: [['S', '(9-12)% increased Cast Speed', 10, 'AlloyCastSpeed', '']], Ring: [['S', '(7-9)% increased Attack Speed', 10, 'AlloyAttackSpeed', '']], Belt: [['S', 'Flasks gain (0.75-1) charges per Second', 10, 'AlloyFlaskCharges', '']] }]);
-  if (!G.ess.some(e => e[0] === 'Runic Alloy')) G.ess.push(['Runic Alloy', 13, { Ring: [['P', '+(37-49) to maximum Runic Ward', 10, 'AlloyRunicWard', '']], Amulet: [['P', '(6-10)% increased maximum Runic Ward', 10, 'AlloyRunicWardPercent', '']], Belt: [['P', '(15-20)% increased Runic Ward Regeneration Rate', 10, 'AlloyRunicWardRegen', '']] }]);
+  if (!G.ess.some(e => e[0] === 'Runic Alloy')) for (const [n, l, rows] of ALLOYS) { const map = {}; rows.forEach(([cls, t, text], i) => { for (const c of cls) (map[c] ||= []).push([t, text, l, 'Alloy' + n.replace(/[^A-Za-z]/g, '') + i, '']) }); G.ess.push([n, l, map]) }
   for (const b of G.bases) ((BY[b.type] ||= {})[b.sub || '—'] ||= []).push(b);
   $('c-slot').innerHTML = Object.keys(BY).sort().map(s => `<option>${esc(s)}</option>`).join('');
   const last = store.get('craft', {});
@@ -681,7 +698,7 @@ function renderMods() {
   const sec = (title, src, s) => { const ks = Object.keys(src).filter(k => side(k) === s && src[k].some(m => m.lvl <= il) && (!q || label(k).toLowerCase().includes(q) || k in TGT)).sort((a, b) => label(a).localeCompare(label(b)));
     const picked = Object.keys(TGT).filter(k => k[0] === (src === DG ? 'D' : src === EG ? 'E' : src === BG ? 'B' : 'N') && side(k) === s).length;
     return ks.length ? `<details class="grp" ${q || picked ? 'open' : ''}><summary><h3>${title} <span>${picked ? picked + ' picked' : ks.length + (ks.length > 1 ? ' mods' : ' mod')}</span></h3></summary>${ks.map(row).join('')}</details>` : '' };
-  $('c-mods').innerHTML = sec('Prefixes', NG, 'P') + sec('Suffixes', NG, 'S') + sec('Essence-only prefixes', EG, 'P') + sec('Essence-only suffixes', EG, 'S') + sec('Desecrated prefixes', DG, 'P') + sec('Desecrated suffixes', DG, 'S') + sec('Bloodforged suffixes (Bloodvial)', BG, 'S');
+  $('c-mods').innerHTML = sec('Prefixes', NG, 'P') + sec('Suffixes', NG, 'S') + sec('Essence and alloy prefixes', EG, 'P') + sec('Essence and alloy suffixes', EG, 'S') + sec('Desecrated prefixes', DG, 'P') + sec('Desecrated suffixes', DG, 'S') + sec('Bloodforged suffixes (Bloodvial)', BG, 'S');
   const ks = Object.keys(TGT).sort((a, b) => NICE.has(a) - NICE.has(b));
   $('c-picked').innerHTML = ks.length ? ks.map(k => `<b data-nice="${esc(k)}" class="${NICE.has(k) ? 'nice' : ''}" role="button">${NICE.has(k) ? 'Nice: ' : 'Must: '}${k[0] === 'D' ? 'Desecrated ' : k[0] === 'B' ? 'Bloodforged ' : ''}${esc(label(k))} T${TGT[k] + 1}+</b>`).join('') + '<div class="note" style="width:100%;margin:2px 0 0">Tap a mod to switch must / nice to have.</div>' : '';
   needUI();

@@ -1,0 +1,1762 @@
+[
+ {
+  "id": "wand",
+  "name": "Caster wand",
+  "why": "+2 spell skills plus damage mods casters pay for.",
+  "base": "Dueling Wand",
+  "ilvl": 82,
+  "cat": "weapon.wand",
+  "must": {
+   "NP|GlobalIncreaseSpellSkillGemLevelWeapon": 1
+  },
+  "good": {
+   "NS|IncreasedCastSpeed": 1,
+   "NP|WandMoreSpellDamage": 1,
+   "NS|SpellCriticalStrikeChance": 1,
+   "NS|SpellCriticalStrikeMultiplier": 1,
+   "NP|GlobalIncreaseFireSpellSkillGemLevelWeapon": 1,
+   "NP|GlobalIncreaseColdSpellSkillGemLevelWeapon": 1,
+   "NP|GlobalIncreaseLightningSpellSkillGemLevelWeapon": 1
+  },
+  "q": [
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "weapon.wand"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_124131830",
+         "value": {
+          "min": 2
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "weapon.wand"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_124131830",
+         "value": {
+          "min": 2
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 1
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_2891184298",
+         "value": {
+          "min": 25
+         }
+        },
+        {
+         "id": "explicit.stat_586295982",
+         "value": {
+          "min": 47
+         }
+        },
+        {
+         "id": "explicit.stat_737908626",
+         "value": {
+          "min": 54
+         }
+        },
+        {
+         "id": "explicit.stat_274716455",
+         "value": {
+          "min": 30
+         }
+        },
+        {
+         "id": "explicit.stat_591105508",
+         "value": {
+          "min": 3
+         }
+        },
+        {
+         "id": "explicit.stat_2254480358",
+         "value": {
+          "min": 3
+         }
+        },
+        {
+         "id": "explicit.stat_1545858329",
+         "value": {
+          "min": 3
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "weapon.wand"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_124131830",
+         "value": {
+          "min": 2
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 2
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_2891184298",
+         "value": {
+          "min": 25
+         }
+        },
+        {
+         "id": "explicit.stat_586295982",
+         "value": {
+          "min": 47
+         }
+        },
+        {
+         "id": "explicit.stat_737908626",
+         "value": {
+          "min": 54
+         }
+        },
+        {
+         "id": "explicit.stat_274716455",
+         "value": {
+          "min": 30
+         }
+        },
+        {
+         "id": "explicit.stat_591105508",
+         "value": {
+          "min": 3
+         }
+        },
+        {
+         "id": "explicit.stat_2254480358",
+         "value": {
+          "min": 3
+         }
+        },
+        {
+         "id": "explicit.stat_1545858329",
+         "value": {
+          "min": 3
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "weapon.wand"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_124131830",
+         "value": {
+          "min": 2
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 3
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_2891184298",
+         "value": {
+          "min": 25
+         }
+        },
+        {
+         "id": "explicit.stat_586295982",
+         "value": {
+          "min": 47
+         }
+        },
+        {
+         "id": "explicit.stat_737908626",
+         "value": {
+          "min": 54
+         }
+        },
+        {
+         "id": "explicit.stat_274716455",
+         "value": {
+          "min": 30
+         }
+        },
+        {
+         "id": "explicit.stat_591105508",
+         "value": {
+          "min": 3
+         }
+        },
+        {
+         "id": "explicit.stat_2254480358",
+         "value": {
+          "min": 3
+         }
+        },
+        {
+         "id": "explicit.stat_1545858329",
+         "value": {
+          "min": 3
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  ],
+  "mustTxt": [
+   "Level of all Spell Skills T2+"
+  ],
+  "goodTxt": [
+   "Cast Speed T2+",
+   "More Spell Damage T2+",
+   "Critical Hit Chance for Spells T2+",
+   "Critical Spell Damage Bonus T2+",
+   "Level of all Fire Spell Skills T2+",
+   "Level of all Cold Spell Skills T2+",
+   "Level of all Lightning Spell Skills T2+"
+  ],
+  "bq": {
+   "NP|GlobalIncreaseSpellSkillGemLevelWeapon": {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_124131830",
+         "value": {
+          "min": 2
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "weapon.wand"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  }
+ },
+ {
+  "id": "evboots",
+  "name": "Speed boots (evasion)",
+  "why": "30%+ speed plus life and resistances.",
+  "base": "Drakeskin Boots",
+  "ilvl": 82,
+  "cat": "armour.boots",
+  "must": {
+   "NP|MovementVelocity": 1
+  },
+  "good": {
+   "NP|IncreasedLife": 1,
+   "NS|FireResistance": 1,
+   "NS|ColdResistance": 1,
+   "NS|LightningResistance": 1,
+   "NS|ChaosResistance": 1,
+   "NP|LocalEvasionRatingIncreasePercent": 1
+  },
+  "q": [
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 1
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_2923486259",
+         "value": {
+          "min": 20
+         }
+        },
+        {
+         "id": "explicit.stat_124859000",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 2
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_2923486259",
+         "value": {
+          "min": 20
+         }
+        },
+        {
+         "id": "explicit.stat_124859000",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 3
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_2923486259",
+         "value": {
+          "min": 20
+         }
+        },
+        {
+         "id": "explicit.stat_124859000",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  ],
+  "mustTxt": [
+   "Movement Speed T2+"
+  ],
+  "goodTxt": [
+   "Max Life T2+",
+   "Fire Resistance T2+",
+   "Cold Resistance T2+",
+   "Lightning Resistance T2+",
+   "Chaos Resistance T2+",
+   "Evasion Rating T2+"
+  ],
+  "bq": {
+   "NP|MovementVelocity": {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  }
+ },
+ {
+  "id": "esboots",
+  "name": "Speed boots (energy shield)",
+  "why": "30%+ speed plus ES, life and resistances.",
+  "base": "Sekhema Sandals",
+  "ilvl": 82,
+  "cat": "armour.boots",
+  "must": {
+   "NP|MovementVelocity": 1
+  },
+  "good": {
+   "NP|IncreasedLife": 1,
+   "NP|LocalEnergyShieldPercent": 1,
+   "NP|LocalEnergyShield": 1,
+   "NS|FireResistance": 1,
+   "NS|ColdResistance": 1,
+   "NS|LightningResistance": 1
+  },
+  "q": [
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 1
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 42
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 2
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 42
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 3
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 42
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  ],
+  "mustTxt": [
+   "Movement Speed T2+"
+  ],
+  "goodTxt": [
+   "Max Life T2+",
+   "Energy Shield T2+",
+   "Max Energy Shield T2+",
+   "Fire Resistance T2+",
+   "Cold Resistance T2+",
+   "Lightning Resistance T2+"
+  ],
+  "bq": {
+   "NP|MovementVelocity": {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_2250533757",
+         "value": {
+          "min": 30
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.boots"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  }
+ },
+ {
+  "id": "eschest",
+  "name": "ES body armour",
+  "why": "High %ES plus Spirit, flat ES, life and resistances.",
+  "base": "Feathered Raiment",
+  "ilvl": 82,
+  "cat": "armour.chest",
+  "must": {
+   "NP|LocalEnergyShieldPercent": 1
+  },
+  "good": {
+   "NP|BaseSpirit": 1,
+   "NP|LocalEnergyShield": 1,
+   "NP|IncreasedLife": 2,
+   "NS|FireResistance": 1,
+   "NS|ColdResistance": 1,
+   "NS|LightningResistance": 1
+  },
+  "q": [
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.chest"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 92
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.chest"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 92
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 1
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3981240776",
+         "value": {
+          "min": 54
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 81
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 180
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.chest"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 92
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 2
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3981240776",
+         "value": {
+          "min": 54
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 81
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 180
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.chest"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 92
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 3
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_3981240776",
+         "value": {
+          "min": 54
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 81
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 180
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  ],
+  "mustTxt": [
+   "Energy Shield T2+"
+  ],
+  "goodTxt": [
+   "Spirit T2+",
+   "Max Energy Shield T2+",
+   "Max Life T3+",
+   "Fire Resistance T2+",
+   "Cold Resistance T2+",
+   "Lightning Resistance T2+"
+  ],
+  "bq": {
+   "NP|LocalEnergyShieldPercent": {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 92
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.chest"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  }
+ },
+ {
+  "id": "eshelm",
+  "name": "ES helmet",
+  "why": "High %ES plus flat ES, life and resistances.",
+  "base": "Ancestral Tiara",
+  "ilvl": 82,
+  "cat": "armour.helmet",
+  "must": {
+   "NP|LocalEnergyShieldPercent": 1
+  },
+  "good": {
+   "NP|LocalEnergyShield": 1,
+   "NP|IncreasedLife": 2,
+   "NS|FireResistance": 1,
+   "NS|ColdResistance": 1,
+   "NS|LightningResistance": 1,
+   "NS|GlobalIncreaseMinionSpellSkillGemLevel": 0
+  },
+  "q": [
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.helmet"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.helmet"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 1
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 48
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_2162097452",
+         "value": {
+          "min": 2
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.helmet"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 2
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 48
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_2162097452",
+         "value": {
+          "min": 2
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.helmet"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 3
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 48
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_3372524247",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_4220027924",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_1671376347",
+         "value": {
+          "min": 36
+         }
+        },
+        {
+         "id": "explicit.stat_2162097452",
+         "value": {
+          "min": 2
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  ],
+  "mustTxt": [
+   "Energy Shield T2+"
+  ],
+  "goodTxt": [
+   "Max Energy Shield T2+",
+   "Max Life T3+",
+   "Fire Resistance T2+",
+   "Cold Resistance T2+",
+   "Lightning Resistance T2+",
+   "Level of all Minion Skills T1+"
+  ],
+  "bq": {
+   "NP|LocalEnergyShieldPercent": {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.helmet"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  }
+ }
+]

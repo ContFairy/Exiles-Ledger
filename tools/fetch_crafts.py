@@ -52,17 +52,19 @@ def price(lg, q):
     return out
 
 def main():
-    R = json.load(open(os.path.join(ROOT, 'data', 'recipes.json')))
+    R = json.load(open(os.path.join(ROOT, 'data', 'recipes2.json')))
     lg = league(); print('league', lg)
     res = {'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'league': lg, 'r': {}, 'b': {}}
     seen = {}  # the same base search is shared between recipes
     for r in R:
-        res['r'][r['id']] = price(lg, r['q']); print(r['id'], res['r'][r['id']])
+        # q is a value ladder: must-haves alone, then with at least 1, 2 and 3 of the nice-to-haves
+        qs = r['q'] if isinstance(r['q'], list) else [r['q']]
+        res['r'][r['id']] = [price(lg, q) for q in qs]; print(r['id'], res['r'][r['id']])
         for k, q in (r.get('bq') or {}).items():
             key = json.dumps(q, sort_keys=True)
             if key not in seen: seen[key] = price(lg, q)
             res['b'][r['id'] + '|' + k] = seen[key]; print('  base', k, seen[key])
-    json.dump(res, open(os.path.join(ROOT, 'data', 'craftprices.json'), 'w'), separators=(',', ':'))
+    json.dump(res, open(os.path.join(ROOT, 'data', 'craftprices2.json'), 'w'), separators=(',', ':'))
 
 if __name__ == '__main__':
     main()

@@ -478,6 +478,36 @@ window.CRAFT_BASE = (rec, N = 6000) => { const base = G.bases.find(x => x.name =
 window.CRAFT_EVGUIDE = (rec, L, bp, cfg) => { if (!window.CRAFT_OPEN(rec)) return false; MUST = Object.keys(rec.must); EVV = { must: MUST, good: Object.keys(rec.good), L, bp: cfg.buy ? bp : 0 };
   const rt = evPlan(cfg, rec), d = simulate(rt, 300), f = simEV(rt, 800, EVV, EVV.bp); EVV.fresh = f.ev - f.cost; renderMods(); startGuide({ rt, p: d.p, cost: d.cost }); return true };
 const evClear = () => { MUST = null; NEED_OVR = null; EVV = null };
+// ---------- Craft guide (Profit tab): tier list for a base, then the best plan to an item that sells
+const tierLetter = k => { const g = groupOf(k), d = window.desir ? window.desir({ group: g }, B) : 1;
+  if (d === 3) return 'S'; if (d === 2) return /^(IncreasedLife|MaximumLifeIncreasePercent|BaseLifeAndMana)$|AndLife$|Resist|^Local.*(EnergyShield|Evasion|Armour|PhysicalDamageReduction)/.test(g) ? 'A' : 'B'; return window.JUNKRX?.test(g) ? 'F' : 'C' };
+const withBase = (name, ilvl, f) => { const base = G.bases.find(x => x.name === name); if (!base) return null;
+  const sv = { b: B, tgt: TGT, il: $('c-ilvl').value, fb: $('c-frombench')?.checked, m: MUST, n: NEED_OVR, nice: NICE };
+  try { $('c-ilvl').value = ilvl; if ($('c-frombench')) $('c-frombench').checked = false; setup(base); return f(base) }
+  finally { $('c-ilvl').value = sv.il; if ($('c-frombench')) $('c-frombench').checked = sv.fb; MUST = sv.m; NEED_OVR = sv.n; NICE = sv.nice; if (sv.b) setup(sv.b); TGT = sv.tgt } };
+window.CRAFT_BASES = () => { const o = []; for (const t of Object.keys(BY).sort()) for (const su in BY[t]) for (const b of [...BY[t][su]].sort((a, b) => b.req - a.req)) if (b.cls !== 'Jewel') o.push({ name: b.name, type: t, sub: su === '—' ? '' : su, req: b.req }); return o };
+const availIdx = k => tiersOf(k).map((m, i) => m.lvl <= ILVL() ? i : -1).filter(i => i >= 0);
+// every normal mod the base can roll at this item level, best rollable tier, and an S–F letter for how much buyers want it
+window.CRAFT_TIERS = (name, ilvl) => withBase(name, ilvl, () => Object.keys(NG).filter(k => k[0] === 'N' && availIdx(k).length).map(k => { const a = availIdx(k), ts = tiersOf(k);
+  return { k, name: label(k), side: side(k), best: ts[a[0]].text, top: a[0] === 0, lockLvl: a[0] > 0 ? ts[0].lvl : 0, tiers: a.length, w: a.reduce((t, i) => t + (ts[i].w || 0), 0), letter: tierLetter(k) } }));
+// the plan: must-haves + at least n nice-to-haves. Cheapest plan from scratch, and the cheapest that starts from a bought base.
+let GPLANS = null;
+window.CRAFT_GUIDE = (name, ilvl, must, nice, n) => withBase(name, ilvl, base => {
+  TGT = {}; for (const k of [...must, ...nice]) { const a = availIdx(k); TGT[k] = a[Math.min(1, a.length - 1)] } MUST = must.slice(); NICE = new Set(nice); NEED_OVR = must.length + Math.min(n, nice.length);
+  const P = plans(), xp = x => x.cost / Math.max(x.p, 1e-6), pick = (list, k) => list.map(rt => ({ rt, ...simulate(rt, 60) })).filter(x => x.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, k)
+    .map(x => { const s2 = simulate(x.rt, 600); return { rt: x.rt, ...s2 } }).filter(x => x.p > 0).sort((a, b) => xp(a) - xp(b))[0];
+  const scr = pick(P.filter(rt => !rt.start), 3), buy = pick(P.filter(rt => rt.start), 2);
+  const f = k => fltOf(k), mf = must.map(f).filter(Boolean), nf = nice.map(f).filter(Boolean);
+  const url = nn => `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(EL.LG?.league || 'Standard')}?q=${encodeURIComponent(JSON.stringify({ query: { status: { option: 'any' }, type: base.name, stats: [{ type: 'and', filters: mf }, ...(nn ? [{ type: 'count', value: { min: nn }, filters: nf }] : [])], filters: { type_filters: { filters: { rarity: { option: 'nonunique' } } } } }, sort: { price: 'asc' } }))}`;
+  const out = x => x && { p: x.p, cost: x.cost, steps: x.rt.steps(), buyKey: x.rt.cfg?.buy || '', buyName: x.rt.cfg?.buy ? label(x.rt.cfg.buy) : '', buyUrl: x.rt.buyUrl ? x.rt.buyUrl() : '' };
+  GPLANS = { name, ilvl, must, nice, n: NEED_OVR - must.length, tgt: { ...TGT }, scr: scr?.rt, buy: buy?.rt };
+  return { scr: out(scr), buy: out(buy), tiersTxt: Object.fromEntries(Object.keys(TGT).map(k => [k, `T${TGT[k] + 1}+ (${tiersOf(k)[TGT[k]].text})`])), check: Array.from({ length: Math.min(nice.length, 4) + 1 }, (_, i) => ({ n: i, url: url(i) })) } });
+// open the guide's plan on the bench, step by step (keep / start over advice after every step)
+window.CRAFT_GUIDESTART = which => { const g = GPLANS, rt = g && g[which]; if (!rt) return false;
+  for (const sl in BY) for (const su in BY[sl]) if (BY[sl][su].some(b => b.name === g.name)) { evClear(); window.CRAFT_LOAD({ slot: sl, sub: su, ilvl: g.ilvl, base: g.name, tgt: g.tgt, nice: g.nice });
+    MUST = g.must.slice(); NEED_OVR = g.must.length + g.n; const el = $('c-need'); if (el) { needUI(); el.value = 'n' + g.n }
+    const d = simulate(rt, 300); startGuide({ rt, p: d.p, cost: d.cost }); return true }
+  return false };
 // open a ready-made recipe in the planner
 window.CRAFT_OPEN = r => { for (const sl in BY) for (const su in BY[sl]) if (BY[sl][su].some(b => b.name === r.base)) { if ($('c-frombench')) $('c-frombench').checked = false; if ($('c-need')) $('c-need').value = 'all'; evClear(); return window.CRAFT_LOAD({ slot: sl, sub: su, ilvl: r.ilvl, base: r.base, tgt: r.t || { ...r.must, ...r.good }, nice: r.good ? Object.keys(r.good) : [] }) } return false };
 // open a saved craft in the planner
@@ -518,7 +548,7 @@ function init(game) {
   const last = store.get('craft', {});
   $('c-slot').value = BY[last.slot] ? last.slot : 'Body Armour';
   if (last.ilvl) $('c-ilvl').value = last.ilvl;
-  fillSub(last.sub); fillBase(last.base); renderFavs();
+  fillSub(last.sub); fillBase(last.base); renderFavs(); try { window.gdFill?.() } catch { }
 }
 function fillSub(want) { const subs = Object.keys(BY[$('c-slot').value] || {}); $('c-sub').innerHTML = subs.map(s => `<option value="${esc(s)}">${esc(s === '—' ? 'Any' : s)}</option>`).join(''); $('c-sub').disabled = subs.length < 2; if (want && subs.includes(want)) $('c-sub').value = want }
 function fillBase(want) { const l = [...(BY[$('c-slot').value]?.[$('c-sub').value] || [])].sort((a, b) => b.req - a.req); $('c-base').innerHTML = l.map(b => `<option value="${esc(b.name)}">${esc(b.name)}${b.req ? ' (lvl ' + b.req + ')' : ''}</option>`).join(''); if (want && l.some(b => b.name === want)) $('c-base').value = want; onBase() }

@@ -90,7 +90,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 68 · Dec 23 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 69 · Dec 23 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -221,7 +221,14 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 
 <section class="view" id="v-flip">
   <h2 style="font-size:26px">Craft for profit</h2>
-  <p style="margin:6px 0 0">Crafts that sell, priced live: what each costs to finish vs what it sells for now.</p>
+  <p style="margin:6px 0 0">Pick a base. You get the mods worth rolling, the order to use your currency, and when to stop or start over.</p>
+  <div class="row" style="margin-top:8px;align-items:flex-end">
+    <div style="flex:1"><label for="gd-base" style="margin-top:0">Base</label><select id="gd-base"></select></div>
+    <div style="flex:0 0 92px"><label for="gd-ilvl" style="margin-top:0">Item level</label><input id="gd-ilvl" type="number" inputmode="numeric" min="1" max="100" value="82"></div>
+  </div>
+  <div id="gd-out"></div>
+  <h3 style="margin-top:26px">Crafts that sell right now</h3>
+  <p style="margin:2px 0 0" class="note">Ready-made crafts, priced live: what each costs to finish vs what it sells for.</p>
   <p class="note" id="pf-age" style="margin:6px 0 0"></p>
   <div class="row" style="margin-top:8px;align-items:flex-end">
     <div style="flex:1"><label for="pf-sort" style="margin-top:0">Sort by</label><select id="pf-sort"><option value="profit">Most profit</option><option value="ret">Best return</option><option value="safe">Safest</option><option value="risk">Riskiest</option><option value="cheap">Cheapest to make</option></select></div>
@@ -434,6 +441,18 @@ ul.odds{list-style:none;padding:0;margin:10px 0 0}ul.odds li{display:flex;justif
 .err{margin-top:16px;padding:14px;border-radius:12px;border:1px solid var(--bad);color:#f3b2a8}
 a{color:var(--gold)}
 .copy{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--gold)}
+.tier{margin-top:12px}.tier h4{margin:0 0 6px;display:flex;align-items:center;gap:8px;font-size:15px}
+.tl{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font-weight:800;font-family:Cinzel,serif;color:#111}
+.tl.S{background:#f5b942}.tl.A{background:#7bd88f}.tl.B{background:#6fb7ff}.tl.C{background:#9a9a9a}.tl.F{background:#e05a4a;color:#fff}
+.gm{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.gm .t{flex:1;min-width:0}.gm .t small{display:block;color:var(--dim);font-size:12.5px;margin-top:1px}
+.gm .st{flex:0 0 auto;font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px;border:1px solid var(--line);color:var(--dim)}
+.gm.must{border-color:var(--gold)}.gm.must .st{background:var(--gold);color:#111;border-color:var(--gold)}
+.gm.nice{border-color:var(--good)}.gm.nice .st{color:var(--good);border-color:var(--good)}
+.gm.F{opacity:.75}
+.gstep{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}.gstep li{counter-increment:s;position:relative;padding:0 0 10px 36px}
+.gstep li::before{content:counter(s);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#111;font-weight:800;display:grid;place-items:center;font-size:14px}
+a.btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box}
 </style>
 
 <script>
@@ -465,7 +484,7 @@ const show=v=>{
   $('seg').classList.toggle('on',tab==='loot');if(LOOT.includes(v))store.set('lootTab',v);
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   $('title').textContent=TITLE[v];store.set('tab2',v);scrollTo({top:0});
-  if(v==='flip'&&!PFE)setTimeout(pfRun,60);
+  if(v==='flip'){gdFill();if(!PFE)setTimeout(pfRun,60)}
 };
 document.querySelectorAll('.tabbar button,#seg button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
@@ -874,9 +893,12 @@ const DNAME={3:'Premium',2:'Wanted',1:'Filler'},DCOL={3:'var(--uniq)',2:'var(--g
 const tq=t=>t===1?1:t===2?.8:t===3?.6:t===4?.4:t?.2:.2;
 const WEAP=c=>!['Ring','Amulet','Belt','Jewel','Body Armour','Helmet','Gloves','Boots','TowerShield','Buckler','Targe','CrestShield','Focus','Quiver'].includes(c);
 const CASTER=c=>['Wand','Staff','Sceptre','Focus'].includes(c);
+// mods buyers actively don't want (F tier in the craft guide)
+const JUNKRX=/Fishing|Remnant|LightRadius|AttributeRequirements|GainedFromEnemyDeath|LifeGainPerTarget|ThornsPhysical|^StunThreshold$|LocalStunDamage|DodgeRoll|Glory|Rage|Reduced(Bleed|Burn|Chill|Freeze|Shock|Poison)Duration|AilmentDurationOnYou|DebuffTimePassed|^(Local)?(IncreasedAccuracy|AccuracyRating)$|^ProjectileSpeed$|Warcry|Curse|Charm|Flask|ManaRegeneration|ManaLeech|ManaGained|RecoverLifeOnWarcry|ArmourBreak|Mark|ElementalExposure/;
+window.JUNKRX=JUNKRX;
 function desir(m,base){
   const g=m.group,c=base?.cls||'';
-  if(/Fishing|Remnant|LightRadius|AttributeRequirements|GainedFromEnemyDeath|LifeGainPerTarget|ThornsPhysical|^StunThreshold$|LocalStunDamage|DodgeRoll|Glory|Rage|Reduced(Bleed|Burn|Chill|Freeze|Shock|Poison)Duration|AilmentDurationOnYou|DebuffTimePassed|^(Local)?(IncreasedAccuracy|AccuracyRating)$|^ProjectileSpeed$|Warcry|Curse|Charm|Flask|ManaRegeneration|ManaLeech|ManaGained|RecoverLifeOnWarcry|ArmourBreak|Mark|ElementalExposure/.test(g))return 1;
+  if(JUNKRX.test(g))return 1;
   if(/GemLevel/.test(g))return 3;
   if(/Spirit/.test(g))return 3;
   if(/^MovementVelocity(SlowPotencyHybrid)?$/.test(g))return c==='Boots'||base?.type==='Boots'?3:2;
@@ -1062,6 +1084,65 @@ const tEx=([a,c])=>{const v=c==='exalted'?1:c==='divine'?LG?.divine:c==='chaos'?
 // a fair price from the cheapest listings: the 3rd cheapest, so one lowball or bait listing doesn't set it
 const fair=o=>{if(!o||!o.p)return null;const v=o.p.map(tEx).filter(x=>x!=null).sort((a,b)=>a-b);return v.length?v[Math.min(2,v.length-1)]:null};
 let PFR=null,PFP=null,PFE=null,pfBusy=false;
+
+// ---------- Craft guide: pick a base, get a tier list, then a step-by-step plan
+let GD=null;const GDS=store.get('gd',{});
+function gdFill(){const sel=$('gd-base');if(sel.options.length||!window.CRAFT_BASES)return;let L;try{L=CRAFT_BASES()}catch{return}if(!L.length)return;
+  const grp={};for(const b of L)(grp[b.type+(b.sub?' · '+b.sub:'')]||=[]).push(b);
+  sel.innerHTML='<option value="">Choose a base…</option>'+Object.entries(grp).map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(b=>`<option value="${esc(b.name)}">${esc(b.name)}${b.req?' (lvl '+b.req+')':''}</option>`).join('')}</optgroup>`).join('');
+  if(GDS.base&&L.some(b=>b.name===GDS.base))sel.value=GDS.base;if(GDS.ilvl)$('gd-ilvl').value=GDS.ilvl;window.enhanceSelect?.(sel,'Base');if(sel.value)gdTiers()}
+const GDL={S:'Sells the item',A:'Strong',B:'Nice extra',C:'Filler',F:'Wasted slot'};
+function gdTiers(keep){const name=$('gd-base').value,il=Math.max(1,Math.min(100,+$('gd-ilvl').value||82));store.set('gd',{base:name,ilvl:il});
+  if(!name){$('gd-out').innerHTML='';return}
+  const T=CRAFT_TIERS(name,il);if(!T){$('gd-out').innerHTML='<p class="note">Base not found.</p>';return}
+  const pr=k=>window.prio?prio(k.slice(k.indexOf('|')+1)):0;T.sort((a,b)=>'SABCF'.indexOf(a.letter)-'SABCF'.indexOf(b.letter)||pr(b.k)-pr(a.k)||b.w-a.w);
+  const st={};
+  if(keep&&GD&&GD.name===name){for(const x of T)if(GD.st[x.k])st[x.k]=GD.st[x.k]}
+  else{const S=T.filter(x=>x.letter==='S'),tw={P:0,S:0};T.forEach(x=>tw[x.side]+=x.w);const m0=S.find(x=>x.w/Math.max(1,tw[x.side])>=.04)||S[0];S.forEach(x=>st[x.k]=x===m0?'must':'nice');T.filter(x=>x.letter==='A').forEach(x=>st[x.k]='nice')}
+  GD={name,il,T,st,n:GD?.name===name?GD.n:2};gdDraw()}
+function gdDraw(){const {T,st}=GD,tot={P:0,S:0};T.forEach(x=>tot[x.side]+=x.w);
+  const row=x=>{const s=st[x.k]||'',ch=x.w/Math.max(1,tot[x.side]),rare=ch<.04?'rare roll':ch<.08?'uncommon':'common';
+    return `<button type="button" class="gm ${s} ${x.letter}" data-k="${esc(x.k)}"><span class="t"><b>${esc(x.name)}</b><small>${x.side==='P'?'Prefix':'Suffix'} · best ${esc(x.best)}${x.lockLvl?` · top tier needs ilvl ${x.lockLvl}`:''} · ${rare}</small></span><span class="st">${s==='must'?'Must':s==='nice'?'Nice':'Skip'}</span></button>`};
+  const must=T.filter(x=>st[x.k]==='must'),nice=T.filter(x=>st[x.k]==='nice');
+  $('gd-out').innerHTML=`<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px">
+    <b style="font-family:Cinzel,serif;color:var(--rare);font-size:17px">${esc(GD.name)}</b>
+    <p class="note" style="margin:2px 0 0">Tap a mod to switch it between Must, Nice and Skip. Tiers are a general guide to what buyers pay for on this item type, not live sales.</p>
+    ${'SABCF'.split('').map(L=>{const l=T.filter(x=>x.letter===L);return l.length?`<div class="tier"><h4><span class="tl ${L}">${L}</span>${GDL[L]}</h4>${l.map(row).join('')}</div>`:''}).join('')}
+    <label for="gd-n">Sell it when it has</label>
+    <select id="gd-n">${[0,1,2,3,4].filter(i=>i<=nice.length).map(i=>`<option value="${i}" ${i===Math.min(GD.n,nice.length)?'selected':''}>${must.length?'The must-haves':'Nothing required'}${i?` + ${i} nice`:''}</option>`).join('')}</select>
+    <button class="btn" id="gd-go" style="width:100%;margin-top:12px" ${must.length+nice.length?'':'disabled'}>Build my guide</button>
+    <div id="gd-plan"></div></div></div>`;
+  $('gd-out').querySelectorAll('.gm').forEach(b=>b.onclick=()=>{const k=b.dataset.k,c=st[k]||'';st[k]=c==='must'?'nice':c==='nice'?'':'must';
+    if(st[k]==='must'&&T.filter(x=>st[x.k]==='must').length>3)st[k]='nice';
+    const y=b.getBoundingClientRect().top;gdDraw();const nb=$('gd-out').querySelector(`.gm[data-k="${CSS.escape(k)}"]`);if(nb)scrollBy(0,nb.getBoundingClientRect().top-y)});
+  $('gd-n').onchange=()=>{GD.n=+$('gd-n').value;$('gd-plan').innerHTML=''};
+  $('gd-go').onclick=gdBuild}
+function gdBuild(){const {T,st}=GD,must=T.filter(x=>st[x.k]==='must').map(x=>x.k),nice=T.filter(x=>st[x.k]==='nice').map(x=>x.k),n=+$('gd-n').value;GD.n=n;
+  const box=$('gd-plan'),btn=$('gd-go');btn.disabled=true;btn.textContent='Working it out…';
+  setTimeout(()=>{let g;try{g=CRAFT_GUIDE(GD.name,GD.il,must,nice,n)}catch(e){console.error(e);g=null}btn.disabled=false;btn.textContent='Build my guide';
+    if(!g||(!g.scr&&!g.buy)){box.innerHTML='<p class="note" style="margin-top:12px">No plan finishes this often enough. Mark fewer mods as Must, or lower the count above.</p>';return}
+    const nm=k=>esc(T.find(x=>x.k===k)?.name||k),junk=T.filter(x=>x.letter==='F').map(x=>x.name).slice(0,3),pct=p=>p>=.1?Math.round(p*100)+'%':(p*100).toFixed(1)+'%';
+    const card=(x,which,title)=>{if(!x)return'';const per=x.cost/Math.max(x.p,1e-6),tries=Math.max(1,Math.round(1/Math.max(x.p,1e-6)));
+      return `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b style="font-size:16px">${title}</b>
+      <div class="note" style="margin:2px 0 0">Finishes ${pct(x.p)} of tries (about 1 in ${tries}) · ${exDiv(x.cost)} per try${x.buyKey?' + the base':''} · about ${exDiv(per)}${x.buyKey?` + ${tries} base${tries>1?'s':''}`:''} to finish one</div>
+      <ol class="gstep">${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+      ${x.buyUrl?`<a class="btn alt" style="width:100%;margin:0 0 8px" href="${esc(x.buyUrl)}" target="_blank" rel="noopener">Find a base with ${esc(x.buyName)}</a>`:''}
+      <button class="btn" data-run="${which}" style="width:100%">Craft it step by step</button></div>`};
+    const mustTxt=must.map(k=>`<b>${nm(k)}</b> ${esc(g.tiersTxt[k].replace(/ \(.*/,''))}`).join(', ');
+    const sellAt=[must.length?'the must-haves':'',n?n+' nice':''].filter(Boolean).join(' + ')||'a few good mods';
+    box.innerHTML=`${card(g.buy,'buy','Buy a magic base, then finish it')}${card(g.scr,'scr','From a white base')}
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b style="font-size:16px">Rules while you craft</b><ul class="pl">
+      ${mustTxt?`<li>Magic stage: keep it only if it rolled ${mustTxt}. If not, start over with a new base before you spend a Regal.</li>`:''}
+      <li>A mod counts as a hit at its top 2 tiers for item level ${GD.il}.</li>
+      <li>Junk mods (${esc(junk.join(', ')||'F tier')}) waste a slot. If one lands and the item is otherwise good, Chaos Orb + Omen of Whittling removes the lowest-level mod and adds a new one.</li>
+      <li>Stop once it has ${sellAt}. Check the price below and sell. Chasing a perfect item usually costs more than it adds.</li>
+      <li>Step by step mode tells you after each orb whether to keep going, sell or start over.</li></ul></div>
+    <div style="margin-top:6px"><b style="font-size:16px">What it sells for</b><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+      ${g.check.map(c=>`<a class="btn alt" style="flex:1 1 40%" href="${esc(c.url)}" target="_blank" rel="noopener">${must.length?'Must-haves':'Any'}${c.n?` + ${c.n} nice`:''}</a>`).join('')}</div>
+      <p class="note">Opens trade. Look at instant buyouts: the 3rd to 5th cheapest is a fair price.</p></div>`;
+    box.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{if(CRAFT_GUIDESTART(b.dataset.run)){show('craft');setTimeout(()=>$('g-box')?.scrollIntoView({behavior:'smooth',block:'start'}),80)}else b.textContent='Couldn\'t open it'});
+    box.firstElementChild?.scrollIntoView({behavior:'smooth',block:'start'})},30)}
+$('gd-base').onchange=()=>gdTiers();$('gd-ilvl').onchange=()=>gdTiers(true);
 async function pfLoad(){const g=f=>fetch('data/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);[PFR,PFP]=await Promise.all([g('recipes2.json'),g('craftprices2.json')])}
 // value ladder: fair price of [must only, +1, +2, +3 nice-to-haves], never going down as more land
 // levels with under 15 listings are hopeful asking prices, so they don't raise the value

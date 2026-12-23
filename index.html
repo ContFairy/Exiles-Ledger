@@ -90,7 +90,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 67 · Dec 23 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 68 · Dec 23 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -296,11 +296,12 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
     <div class="res" style="margin-top:10px"><div class="top" id="b-item"></div>
     <div class="body">
       <div id="b-ctrl">
-      <label for="b-find" style="margin-top:0">Find a currency, omen, essence or bone</label>
-      <input id="b-find" type="search" autocomplete="off" placeholder="e.g. abrasion, perfect exalted, jawbone">
+      <label style="margin-top:0">Pick your currency</label>
+      <div id="b-tray" class="tray"></div>
+      <div id="b-chips" class="chips"></div>
+      <input id="b-find" type="search" autocomplete="off" placeholder="Or search: abrasion, perfect exalted, jawbone…" style="margin-top:10px" aria-label="Search currency, omens, essences and bones">
       <div class="sugg" id="b-findsugg"></div>
-      <label for="b-act">Action</label>
-      <select id="b-act">
+      <select id="b-act" hidden style="display:none">
         <optgroup label="Rarity"><option value="trans">Orb of Transmutation</option><option value="aug">Orb of Augmentation</option><option value="regal">Regal Orb</option><option value="alch">Orb of Alchemy</option></optgroup>
         <optgroup label="Add / change"><option value="exalt" selected>Exalted Orb</option><option value="chaos">Chaos Orb</option><option value="annul">Orb of Annulment</option><option value="ess">Essence</option></optgroup>
         <optgroup label="Advanced"><option value="frac">Fracturing Orb</option><option value="bone">Abyssal bone (desecrate)</option><option value="forge">Reforging Bench (Forgemarks, Bloodvial)</option></optgroup>
@@ -347,6 +348,33 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 .rlist label{margin:0;font-weight:500;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px;line-height:1.2}
 #b-item{scroll-margin-top:calc(env(safe-area-inset-top) + 80px)}
 .wos{margin-top:10px;padding:10px;border:1px solid var(--gold);border-radius:12px;background:var(--p2)}
+/* currency tray */
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.orb-t{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);transition:transform .12s,border-color .2s,opacity .2s}
+.orb-t i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font-style:normal;font-weight:800;font-size:14px;color:#111;background:radial-gradient(circle at 32% 28%,#fff8 0 12%,var(--oc) 45%,#0008 100%);box-shadow:0 0 0 1px #0006,0 3px 8px #0007}
+.orb-t span{font-size:12px;line-height:1.1}.orb-t small{font-size:11px;color:var(--dim);line-height:1}
+.orb-t.on{border-color:var(--gold);background:var(--p2);box-shadow:0 0 14px #d4af6a33}
+.orb-t.on i{animation:orbspin 2.4s ease-in-out infinite}
+.orb-t.off{opacity:.33}
+.orb-t:active{transform:scale(.92)}
+.chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.chips:empty{display:none}
+.chip{flex:1 1 0;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:14px;line-height:1.15}
+.chip small{display:block;color:var(--dim);font-size:11px}.chip.on{border-color:var(--gold);background:var(--p2);color:var(--gold)}
+@keyframes orbspin{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(8deg) scale(1.06)}}
+/* roll feedback */
+#b-item li.new{animation:newmod 1.6s ease-out}
+@keyframes newmod{0%{background:#d4af6a55;transform:translateX(-6px)}60%{background:#d4af6a22}100%{background:transparent;transform:none}}
+#b-item li.gone{text-decoration:line-through;color:var(--bad);animation:gonemod 1.4s ease-in forwards;overflow:hidden}
+@keyframes gonemod{0%{opacity:1;max-height:80px}70%{opacity:.4;max-height:80px}100%{opacity:0;max-height:0;padding:0;margin:0}}
+.res.pulse{animation:pulse .7s ease-out}.res.pulse-r{--pc:#f5d76e}.res.pulse-m{--pc:#8888ff}.res.pulse-c{--pc:#e05a4a}.res.pulse-g{--pc:#d4af6a}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--pc,#d4af6a)}40%{box-shadow:0 0 26px 4px var(--pc,#d4af6a)}100%{box-shadow:0 0 0 0 transparent}}
+.res.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.wos .opt{animation:flipin .4s ease-out both}
+@keyframes flipin{0%{opacity:0;transform:perspective(400px) rotateX(-70deg)}100%{opacity:1;transform:none}}
+.burst{position:relative;height:0}.burst i{position:absolute;left:50%;top:-20px;width:8px;height:8px;border-radius:50%;background:var(--gold);animation:spark 1.1s ease-out forwards}
+@keyframes spark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.orb-t.on i,#b-item li.new,.res.pulse,.res.shake,.wos .opt,.burst i{animation:none!important}}
 .rlist input{width:20px;height:20px;accent-color:var(--gold);flex:none}
 .rlist label:has(input:checked){border-color:var(--gold);background:var(--p2)}
 .grp{border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
@@ -1340,7 +1368,7 @@ window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX},get LG(){return LG}
     };
   }
   window.enhanceSelect=enhance;
-  const go=()=>[['c-slot','Item slot'],['c-sub','Defence or weapon type'],['c-base','Base type'],['b-act','Action'],['b-tier','Version'],['m-mod','Add a mod'],['m-tier','Tier'],['m-rem','Remove a mod']].forEach(([id,t])=>enhance(document.getElementById(id),t));
+  const go=()=>[['c-slot','Item slot'],['c-sub','Defence or weapon type'],['c-base','Base type'],['b-tier','Version'],['m-mod','Add a mod'],['m-tier','Tier'],['m-rem','Remove a mod']].forEach(([id,t])=>enhance(document.getElementById(id),t));
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>

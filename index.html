@@ -230,6 +230,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <select id="gd-base"></select>
   <label for="gd-ilvl">Item level</label>
   <input id="gd-ilvl" type="number" inputmode="numeric" min="1" max="100" value="82">
+  <div id="gd-runerow" hidden><label for="gd-rune">Rune that unlocks mods</label><select id="gd-rune"></select></div>
   <div id="gd-out"></div>
   <h3 style="margin-top:26px">Crafts that sell right now</h3>
   <p style="margin:2px 0 0" class="note">Ready-made crafts, priced live: what each costs to finish vs what it sells for.</p>
@@ -273,6 +274,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <div style="display:flex;gap:8px"><select id="c-base" style="flex:1"></select><button class="star" id="c-fav" aria-label="Save as favourite">☆</button></div>
   <label for="c-ilvl">Item level</label>
   <input type="number" id="c-ilvl" inputmode="numeric" min="1" max="100" value="82">
+  <div id="c-runerow" hidden><label for="c-rune">Rune that unlocks mods</label><select id="c-rune"></select></div>
   <details id="c-defbox" class="grp" style="margin-top:14px"><summary><h3>Defence target <span id="d-base"></span></h3></summary>
     <div style="padding:4px 12px 12px">
       <p class="note">Type the armour, evasion or energy shield you want on this item. The app works out the cheapest set of defence prefixes that guarantees it, even with minimum rolls, and adds them to your mods. Runes count too: set how many sockets you'll fill (Artificer's Orb adds them) and with what.</p>
@@ -722,6 +724,13 @@ function rollTier(base,line){
   let n2=0;const vals=[val,val2];const clean=part.replace(SL,(mm)=>{const v=vals[n2++];return v==null||isNaN(v)?mm:String(v)});
   return {bp,line:clean,raw:line.trim(),mod:best,tier:hit<0?null:hit+1,of:tiers.length,val,tiers,adv,exact,score:bs+(fits(val)?1:0)-(ai<0?.05:0)-(repaired?.3:0)+(exact?.5:0),fit:fits(val)};
 }
+// Runes like Kolr's Hunt let an item roll an extra mod group. Spot one by its "Can roll … modifiers" line, or by a mod that only that rune allows.
+const RUNETAG={Gloves:['marksman','decay'],Boots:['chronomancy'],Helmet:['berserking'],'Body Armour':['soul']};
+function runeBase(base,lines){
+  if(!base)return base;const L=lines.map(norm),own=new Set(modsFor(base).flatMap(m=>m.text.split(' / ').map(norm)));
+  const n=(RUNETAG[base.cls]||(WEAP(base.cls)&&!CASTER(base.cls)?['destruction']:[])).map(t=>{const T=new Set(G.mods.filter(m=>m.wk.includes(t)).flatMap(m=>m.text.split(' / ').map(norm)).filter(x=>!own.has(x)));
+    return [t,L.some(l=>new RegExp('can roll '+t).test(l))?99:L.filter(l=>[...T].some(x=>x===l||x.length>12&&sim(l,x)>.92)).length]}).sort((a,b)=>b[1]-a[1])[0];
+  return n&&n[1]?{...base,tags:new Set([...base.tags,n[0]])}:base}
 const NOTMOD=/^(item level|requires|quality|armour:|evasion|energy shield:|level|str|dex|int|sockets|stack|physical damage:|critical|attacks per|reload|spirit:|block chance)/i;
 function tierCls(t){return t===1?'t1':t===2?'t2':t===3?'t3':'tl'}
 function analyse(){
@@ -748,6 +757,7 @@ function analyse(){
   }
   // Runes, soul cores and enchants sit between "Requires" and the implicit, and use the same wording as explicit mods.
   // Per OCR pass: anything above the base's implicit line, or a rune-worded line whose value isn't a real explicit roll, is set aside.
+  base=runeBase(base,lines);
   if(!RUNES)RUNES=G.runes.map(t=>norm(t));
   const isRune=l=>{const t=norm(l).split(' ').filter(w=>VOCAB?.has(w)||w==='#').join(' ');return t.length>6&&RUNES.some(r=>sim(t,r)>.85)};
   const IMPS=base?.imp?base.imp.split('\n').map(norm).filter(Boolean):[],impl=IMPS[0]||null;
@@ -1107,12 +1117,13 @@ function gdFill(){if(GDB||!window.CRAFT_BASES)return;let L;try{L=CRAFT_BASES()}c
 function gdSub(w){const subs=Object.keys(GDB[$('gd-slot').value]||{});$('gd-sub').innerHTML=subs.map(s=>`<option value="${esc(s)}">${esc(s==='—'?'Any':s)}</option>`).join('');$('gd-sub').disabled=subs.length<2;if(w&&subs.includes(w))$('gd-sub').value=w}
 function gdBase(w){const l=GDB[$('gd-slot').value]?.[$('gd-sub').value]||[];$('gd-base').innerHTML=l.map(b=>`<option value="${esc(b.name)}">${esc(b.name)}${b.req?' (lvl '+b.req+')':''}</option>`).join('');if(w&&l.some(b=>b.name===w))$('gd-base').value=w;gdTiers()}
 const GDL={S:'Sells the item',A:'Strong',B:'Nice extra',C:'Filler',F:'Wasted slot'};
-function gdTiers(keep){const name=$('gd-base').value,il=Math.max(1,Math.min(100,+$('gd-ilvl').value||82));store.set('gd',{base:name,ilvl:il});
+function gdTiers(keep){{const l=window.CRAFT_RUNES?CRAFT_RUNES($('gd-base').value):[],el=$('gd-rune'),c=el.value||GDS.rune;$('gd-runerow').hidden=!l.length;if(keep!=='rune'){el.innerHTML='<option value="">None</option>'+l.map(([r,n])=>`<option value="${esc(r)}">${esc(r)}: ${esc(n)} mods</option>`).join('');el.value=l.some(x=>x[0]===c)?c:''}GDS.rune=el.value}
+  const name=$('gd-base').value,il=Math.max(1,Math.min(100,+$('gd-ilvl').value||82));store.set('gd',{base:name,ilvl:il,rune:$('gd-rune').value});
   if(!name){$('gd-out').innerHTML='';return}
-  const T=CRAFT_TIERS(name,il);if(!T){$('gd-out').innerHTML='<p class="note">Base not found.</p>';return}
+  const T=CRAFT_TIERS(name,il,$('gd-rune').value);if(!T){$('gd-out').innerHTML='<p class="note">Base not found.</p>';return}
   const pr=k=>window.prio?prio(k.slice(k.indexOf('|')+1)):0;T.sort((a,b)=>'SABCF'.indexOf(a.letter)-'SABCF'.indexOf(b.letter)||pr(b.k)-pr(a.k)||b.w-a.w);
   const st={};
-  if(keep&&GD&&GD.name===name){for(const x of T)if(GD.st[x.k])st[x.k]=GD.st[x.k]}
+  if(keep===true&&GD&&GD.name===name){for(const x of T)if(GD.st[x.k])st[x.k]=GD.st[x.k]}
   else{const S=T.filter(x=>x.letter==='S'),tw={P:0,S:0};T.forEach(x=>tw[x.side]+=x.w);const m0=S.find(x=>x.w/Math.max(1,tw[x.side])>=.04)||S[0];S.forEach(x=>st[x.k]=x===m0?'must':'nice');T.filter(x=>x.letter==='A').forEach(x=>st[x.k]='nice')}
   GD={name,il,T,st,n:GD?.name===name?GD.n:2};gdDraw()}
 function gdDraw(){const {T,st}=GD,tot={P:0,S:0};T.forEach(x=>tot[x.side]+=x.w);
@@ -1134,7 +1145,7 @@ function gdDraw(){const {T,st}=GD,tot={P:0,S:0};T.forEach(x=>tot[x.side]+=x.w);
   $('gd-go').onclick=gdBuild}
 function gdBuild(){const {T,st}=GD,must=T.filter(x=>st[x.k]==='must').map(x=>x.k),nice=T.filter(x=>st[x.k]==='nice').map(x=>x.k),n=+$('gd-n').value;GD.n=n;
   const box=$('gd-plan'),btn=$('gd-go');btn.disabled=true;btn.textContent='Working it out…';
-  setTimeout(()=>{let g;try{g=CRAFT_GUIDE(GD.name,GD.il,must,nice,n)}catch(e){console.error(e);g=null}btn.disabled=false;btn.textContent='Build my guide';
+  setTimeout(()=>{let g;try{g=CRAFT_GUIDE(GD.name,GD.il,must,nice,n,$('gd-rune').value)}catch(e){console.error(e);g=null}btn.disabled=false;btn.textContent='Build my guide';
     if(!g||(!g.scr&&!g.buy)){box.innerHTML='<p class="note" style="margin-top:12px">No plan finishes this often enough. Mark fewer mods as Must, or lower the count above.</p>';return}
     const nm=k=>esc(T.find(x=>x.k===k)?.name||k),junk=T.filter(x=>x.letter==='F').map(x=>x.name).slice(0,3),pct=p=>p>=.1?Math.round(p*100)+'%':(p*100).toFixed(1)+'%';
     const card=(x,which,title)=>{if(!x)return'';const per=x.cost/Math.max(x.p,1e-6),tries=Math.max(1,Math.round(1/Math.max(x.p,1e-6)));
@@ -1157,7 +1168,7 @@ function gdBuild(){const {T,st}=GD,must=T.filter(x=>st[x.k]==='must').map(x=>x.k
       <p class="note">Opens trade. Look at instant buyouts: the 3rd to 5th cheapest is a fair price. One listed for hours without selling is priced too high.</p></div>`;
     box.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{if(CRAFT_GUIDESTART(b.dataset.run)){show('craft');setTimeout(()=>$('g-box')?.scrollIntoView({behavior:'smooth',block:'start'}),80)}else b.textContent='Couldn\'t open it'});
     box.firstElementChild?.scrollIntoView({behavior:'smooth',block:'start'})},30)}
-$('gd-slot').onchange=()=>{gdSub();gdBase()};$('gd-sub').onchange=()=>gdBase();$('gd-base').onchange=()=>gdTiers();$('gd-ilvl').onchange=()=>gdTiers(true);
+$('gd-slot').onchange=()=>{gdSub();gdBase()};$('gd-sub').onchange=()=>gdBase();$('gd-base').onchange=()=>gdTiers();$('gd-ilvl').onchange=()=>gdTiers(true);$('gd-rune').onchange=()=>gdTiers('rune');
 async function pfLoad(){const g=f=>fetch('data/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);[PFR,PFP]=await Promise.all([g('recipes2.json'),g('craftprices2.json')])}
 // value ladder: fair price of [must only, +1, +2, +3 nice-to-haves], never going down as more land
 // levels with under 15 listings are hopeful asking prices, so they don't raise the value

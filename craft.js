@@ -301,8 +301,13 @@ function crOmen(it, e) { const s = side(e.key), o = s === 'P' ? 'S' : 'P', junk 
 const hitsN = it => Object.keys(TGT).filter(k => hasT(it, k)).length;
 // Flexible crafts (Craft for profit): MUST mods are required; NEED_OVR = how many targets in total count as done
 let MUST = null, NEED_OVR = null, EVV = null;
-const NEEDN = () => { if (NEED_OVR != null) return NEED_OVR; const n = Object.keys(TGT).length, v = document.getElementById('c-need')?.value; return v === '1' ? Math.max(1, n - 1) : n };
-const done = it => hitsN(it) >= NEEDN() && (!MUST || MUST.every(k => hasT(it, k)));
+// In the planner, picked mods are must-haves unless tapped to "nice to have" (NICE)
+let NICE = new Set();
+const mustKeys = () => MUST || (NICE.size ? Object.keys(TGT).filter(k => !NICE.has(k)) : null);
+const niceN = () => { const v = document.getElementById('c-need')?.value || ''; return v[0] === 'n' ? Math.min(+v.slice(1) || 1, NICE.size) : 1 };
+const NEEDN = () => { if (NEED_OVR != null) return NEED_OVR; const n = Object.keys(TGT).length, v = document.getElementById('c-need')?.value;
+  if (NICE.size) return (n - NICE.size) + niceN(); return v === '1' ? Math.max(1, n - 1) : n };
+const done = it => { const m = mustKeys(); return hitsN(it) >= NEEDN() && (!m || m.every(k => hasT(it, k))) };
 // What a finished item sells for: needs every must-have, then the value ladder by how many nice-to-haves it has
 const valueOf = (it, V = EVV) => { if (!V || it.corr && !V.corrOk) return 0; if (!V.must.every(k => hasT(it, k))) return 0; const n = V.good.filter(k => hasT(it, k)).length; return V.L[Math.min(n, V.L.length - 1)] || 0 };
 const goodN = (it, V = EVV) => V ? V.good.filter(k => hasT(it, k)).length : 0;
@@ -422,6 +427,18 @@ function sellUrl() {
   const q = { query: { status: { option: 'any' }, type: B.name, stats: [{ type: 'and', filters: f }], filters: { type_filters: { filters: { rarity: { option: 'nonunique' } } } } }, sort: { price: 'asc' } };
   return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(EL.LG?.league || 'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
 }
+// trade search for the must-haves plus at least n of the nice-to-haves
+const fltOf = k => { const m = tiersOf(k)[TGT[k]], t = m?.text || '', min = +((t.match(/\((-?[\d.]+)-/) || t.match(/(-?[\d.]+)/) || [])[1]); return m?.hash ? { id: 'explicit.stat_' + m.hash, value: isNaN(min) ? {} : { min } } : null };
+function ladUrl(n) { const must = mustKeys().map(fltOf).filter(Boolean), nice = [...NICE].map(fltOf).filter(Boolean);
+  const q = { query: { status: { option: 'any' }, type: B.name, stats: [{ type: 'and', filters: must }, ...(n ? [{ type: 'count', value: { min: n }, filters: nice }] : [])], filters: { type_filters: { filters: { rarity: { option: 'nonunique' } } } } }, sort: { price: 'asc' } };
+  return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(EL.LG?.league || 'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}` }
+const ladKey = () => 'lad:' + B.name + '|' + JSON.stringify(Object.entries(TGT).sort()) + '|' + [...NICE].sort().join(',');
+// sale values [must only, +1, +2 …] from what the user typed, never going down; null when nothing is entered
+const ladVals = () => { const a = store.get(ladKey(), []); if (!a.some(v => v > 0)) return null; let m = 0; return Array.from({ length: Math.min(NICE.size, 5) + 1 }, (_, i) => (m = Math.max(m, +a[i] || 0))) };
+// the guide gives sell / keep going / throw away advice once sale prices are in
+function ladEV(rt) { const L = ladVals(); if (!NICE.size || !L) { EVV = null; return }
+  const bp = rt.cfg?.buy ? +store.get('bp:' + B.name + '|' + rt.cfg.buy, 0) || 0 : 0; EVV = { must: mustKeys(), good: [...NICE], L, bp };
+  const f = simEV(rt, 600, EVV, bp); EVV.fresh = f.ev - f.cost }
 // live odds and cost for a ready-made recipe (Craft for profit), without touching the planner's own settings
 window.CRAFT_EVAL = (rec, N = 500) => {
   const base = G.bases.find(x => x.name === rec.base); if (!base) return null;
@@ -451,10 +468,10 @@ window.CRAFT_EVGUIDE = (rec, L, bp, cfg) => { if (!window.CRAFT_OPEN(rec)) retur
   const rt = evPlan(cfg, rec), d = simulate(rt, 300), f = simEV(rt, 800, EVV, EVV.bp); EVV.fresh = f.ev - f.cost; renderMods(); startGuide({ rt, p: d.p, cost: d.cost }); return true };
 const evClear = () => { MUST = null; NEED_OVR = null; EVV = null };
 // open a ready-made recipe in the planner
-window.CRAFT_OPEN = r => { for (const sl in BY) for (const su in BY[sl]) if (BY[sl][su].some(b => b.name === r.base)) { if ($('c-frombench')) $('c-frombench').checked = false; if ($('c-need')) $('c-need').value = 'all'; evClear(); return window.CRAFT_LOAD({ slot: sl, sub: su, ilvl: r.ilvl, base: r.base, tgt: r.t || { ...r.must, ...r.good } }) } return false };
+window.CRAFT_OPEN = r => { for (const sl in BY) for (const su in BY[sl]) if (BY[sl][su].some(b => b.name === r.base)) { if ($('c-frombench')) $('c-frombench').checked = false; if ($('c-need')) $('c-need').value = 'all'; evClear(); return window.CRAFT_LOAD({ slot: sl, sub: su, ilvl: r.ilvl, base: r.base, tgt: r.t || { ...r.must, ...r.good }, nice: r.good ? Object.keys(r.good) : [] }) } return false };
 // open a saved craft in the planner
 window.CRAFT_LOAD = e => { $('c-slot').value = e.slot; fillSub(e.sub); $('c-ilvl').value = e.ilvl; fillBase(e.base); if (B?.name !== e.base) return false;
-  TGT = {}; for (const [k, t] of Object.entries(e.tgt)) if (tiersOf(k).length) TGT[k] = Math.min(t, tiersOf(k).length - 1); AUTO = new Set(); save(); renderMods(); return true };
+  TGT = {}; for (const [k, t] of Object.entries(e.tgt)) if (tiersOf(k).length) TGT[k] = Math.min(t, tiersOf(k).length - 1); AUTO = new Set(); NICE = new Set((e.nice || []).filter(k => k in TGT)); save(); renderMods(); return true };
 // Value-aware simulation: average spend, average sale value, and how the tries end
 function simEV(rt, N, V, bp = 0) {
   let spend = 0, val = 0, pay = 0; const dist = [0, 0, 0, 0, 0, 0, 0];
@@ -490,7 +507,7 @@ function fillSub(want) { const subs = Object.keys(BY[$('c-slot').value] || {}); 
 function fillBase(want) { const l = [...(BY[$('c-slot').value]?.[$('c-sub').value] || [])].sort((a, b) => b.req - a.req); $('c-base').innerHTML = l.map(b => `<option value="${esc(b.name)}">${esc(b.name)}${b.req ? ' (lvl ' + b.req + ')' : ''}</option>`).join(''); if (want && l.some(b => b.name === want)) $('c-base').value = want; onBase() }
 const curBase = () => G.byName[$('c-base').value.toLowerCase()];
 const save = () => store.set('craft', { slot: $('c-slot').value, sub: $('c-sub').value, base: $('c-base').value, ilvl: $('c-ilvl').value });
-function onBase() { const b = curBase(); if (!b) return; setup(b); TGT = {}; AUTO = new Set(); defUI(); $('c-fav').textContent = store.get('favs', []).some(f => f.base === b.name) ? '★' : '☆'; save(); renderMods(); resetBench() }
+function onBase() { const b = curBase(); if (!b) return; setup(b); TGT = {}; AUTO = new Set(); NICE = new Set(); evClear(); defUI(); $('c-fav').textContent = store.get('favs', []).some(f => f.base === b.name) ? '★' : '☆'; save(); renderMods(); resetBench() }
 $('c-slot').onchange = () => { fillSub(); fillBase() };
 $('c-sub').onchange = () => fillBase(); $('c-base').onchange = onBase;
 $('c-ilvl').oninput = () => { save(); renderMods(); renderBench(); $('d-res').innerHTML = '' };
@@ -510,24 +527,34 @@ function renderMods() {
     const picked = Object.keys(TGT).filter(k => k[0] === (src === DG ? 'D' : src === EG ? 'E' : src === BG ? 'B' : 'N') && side(k) === s).length;
     return ks.length ? `<details class="grp" ${q || picked ? 'open' : ''}><summary><h3>${title} <span>${picked ? picked + ' picked' : ks.length + (ks.length > 1 ? ' mods' : ' mod')}</span></h3></summary>${ks.map(row).join('')}</details>` : '' };
   $('c-mods').innerHTML = sec('Prefixes', NG, 'P') + sec('Suffixes', NG, 'S') + sec('Essence-only prefixes', EG, 'P') + sec('Essence-only suffixes', EG, 'S') + sec('Desecrated prefixes', DG, 'P') + sec('Desecrated suffixes', DG, 'S') + sec('Bloodforged suffixes (Bloodvial)', BG, 'S');
-  $('c-picked').innerHTML = Object.keys(TGT).map(k => `<b>${k[0] === 'D' ? 'Desecrated: ' : k[0] === 'B' ? 'Bloodforged: ' : ''}${esc(label(k))} · T${TGT[k] + 1}+</b>`).join('');
+  const ks = Object.keys(TGT).sort((a, b) => NICE.has(a) - NICE.has(b));
+  $('c-picked').innerHTML = ks.length ? ks.map(k => `<b data-nice="${esc(k)}" class="${NICE.has(k) ? 'nice' : ''}" role="button">${NICE.has(k) ? 'Nice: ' : 'Must: '}${k[0] === 'D' ? 'Desecrated ' : k[0] === 'B' ? 'Bloodforged ' : ''}${esc(label(k))} T${TGT[k] + 1}+</b>`).join('') + '<div class="note" style="width:100%;margin:2px 0 0">Tap a mod to switch must / nice to have.</div>' : '';
+  needUI();
   $('go-craft').disabled = !Object.keys(TGT).length;
 }
 $('c-mods').addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.k) { const k = t.dataset.k;
     if (t.checked) {
-      const nS = Object.keys(TGT).filter(x => side(x) === side(k)).length;
-      if (nS >= 3) { t.checked = false; return flash(`You already picked 3 ${side(k) === 'P' ? 'prefixes' : 'suffixes'}.`) }
+      const nS = Object.keys(TGT).filter(x => side(x) === side(k) && !NICE.has(x)).length;
+      if (nS >= 3) { NICE.add(k); flash(`Added as nice to have: there's only room for 3 ${side(k) === 'P' ? 'prefixes' : 'suffixes'}.`) }
       if (k[0] === 'D' && Object.keys(TGT).some(x => x[0] === 'D')) { t.checked = false; return flash('Only one desecrated mod fits on an item.') }
       if (k[0] === 'B' && Object.keys(TGT).some(x => x[0] === 'B')) { t.checked = false; return flash('Only one Bloodforged mod fits on an item.') }
       if (Object.keys(TGT).some(x => groupOf(x) === groupOf(k))) { t.checked = false; return flash('That mod shares a group with one you already picked.') }
       const il = ILVL(), ts = tiersOf(k), i = ts.findIndex(m => m.lvl <= il); TGT[k] = Math.min(ts.length - 1, i + Math.min(2, ts.filter(m => m.lvl <= il).length - 1));
-    } else { delete TGT[k]; AUTO.delete(k) }
+    } else { delete TGT[k]; AUTO.delete(k); NICE.delete(k) }
     renderMods(); renderBench();
   }
   if (t.dataset.t) { TGT[t.dataset.t] = +t.value; renderMods(); renderBench() }
 });
+// "Count it done when": with nice-to-haves, it's every must-have plus N of them
+function needUI() { const el = $('c-need'); if (!el) return; const cur = el.value, n = Math.min(NICE.size, 5);
+  const want = n ? Array.from({ length: n }, (_, i) => [`n${i + 1}`, `Must-haves + ${i + 1} nice to have${i ? 's' : ''}`]) : [['all', 'Every mod I picked has landed'], ['1', 'All but one have landed']];
+  if (el.dataset.k !== want.map(w => w[0]).join()) { el.innerHTML = want.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join(''); el.dataset.k = want.map(w => w[0]).join(); el.value = want.some(w => w[0] === cur) ? cur : want[0][0] } }
+$('c-picked').addEventListener('click', e => { const b = e.target.closest('[data-nice]'); if (!b) return; const k = b.dataset.nice;
+  if (NICE.has(k)) { if (Object.keys(TGT).filter(x => side(x) === side(k) && !NICE.has(x)).length >= 3) return flash(`Only 3 ${side(k) === 'P' ? 'prefixes' : 'suffixes'} can be must-haves.`); NICE.delete(k) }
+  else { if (Object.keys(TGT).filter(x => !NICE.has(x)).length <= 1) return flash('Keep at least one must-have.'); NICE.add(k) }
+  renderMods(); renderBench() });
 function flash(msg) { const n = $('c-flash'); n.textContent = msg; n.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => n.hidden = true, 3500) }
 
 // ---------- Defence target solver
@@ -644,7 +671,13 @@ $('go-craft').onclick = async () => { evClear();
         ${r.rt.buyUrl ? '<p class="note" style="margin:6px 0 0">Plus the base, every try.</p>' : ''}
         <ol style="margin-top:10px">${r.rt.steps().map(s => `<li>${esc(s)}</li>`).join('')}</ol>
         <div class="row" style="margin-top:10px">${r.rt.buyUrl ? `<a class="btn alt" href="${esc(r.rt.buyUrl())}" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;text-decoration:none">Find the base</a>` : ''}<button class="btn" data-guide="${R.length + FEAT.indexOf(r)}" style="flex:1">Step by step</button></div></div>${r.alt ? '</details>' : ''}`).join('')}
-      ${FEAT.length && hasPx ? `<div class="plan" id="c-pf" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px"><h3 style="margin:0 0 8px">Selling it?</h3><div>
+      ${FEAT.length && hasPx && NICE.size ? `<div class="plan" id="c-lad" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px"><h3 style="margin:0 0 4px">Selling it?</h3>
+        <p class="note" style="margin:0 0 6px">Price by how many nice to haves land. Check each and type the cheapest you'd match.</p>
+        ${Array.from({ length: Math.min(NICE.size, 5) + 1 }, (_, i) => `<div class="row" style="align-items:center;gap:8px;margin-top:6px"><span style="flex:1">${i ? `+${i} nice` : 'Must only'}</span><a class="copy" href="${esc(ladUrl(i))}" target="_blank" rel="noopener" style="text-decoration:none">Check</a><input data-lad="${i}" type="number" inputmode="decimal" min="0" step="any" placeholder="Price" style="flex:0 0 90px"></div>`).join('')}
+        <div class="row" style="align-items:center;gap:8px;margin-top:6px"><span style="flex:1">Prices in</span><select id="c-lad-u" style="flex:0 0 90px"><option value="div">div</option><option value="ex">ex</option></select></div>
+        <div class="row" id="c-lad-bprow" style="align-items:center;gap:8px;margin-top:6px" hidden><span style="flex:1">Base price (ex)</span><input id="c-lad-bp" type="number" inputmode="decimal" min="0" step="any" style="flex:0 0 90px"></div>
+        <div id="c-lad-out" style="margin-top:10px"></div></div>` : ''}
+      ${FEAT.length && hasPx && !NICE.size ? `<div class="plan" id="c-pf" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px"><h3 style="margin:0 0 8px">Selling it?</h3><div>
         <a class="btn alt" href="${esc(sellUrl())}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">See what it sells for</a>
         <p class="note" style="margin:6px 0 0">Go by the cheapest few listings.</p>
         <div class="row" style="margin-top:8px;align-items:flex-end">
@@ -682,9 +715,25 @@ $('go-craft').onclick = async () => { evClear();
     const pfCost = g => { const o = FEAT.find(r => r.grp === g && !r.alt); return o && o.p > 0 ? exp(o) : null };
     const pfOut = () => { const u = $('c-pf-u').value, c = toEx(+$('c-pf-cost').value || 0, u), sv = $('c-pf-sell').value, s2 = toEx(+sv || 0, u);
       $('c-pf-out').innerHTML = sv === '' || !c ? '' : `<div style="font-size:20px;font-weight:700;color:${s2 >= c ? 'var(--good)' : 'var(--bad)'}">${s2 >= c ? '+' : '−'}${esc(EL.exDiv(Math.abs(s2 - c)))} ${s2 >= c ? 'profit' : 'loss'} per item</div><div class="note">${Math.round((s2 / c - 1) * 100)}% on what you spend</div>` };
-    const pfGrp = g => { if (!$('c-pf')) return; pfG = g; const c = pfCost(g), u = $('c-pf-u').value;
+    const pfGrp = g => { pfG = g; ladOut(); if (!$('c-pf')) return; const c = pfCost(g), u = $('c-pf-u').value;
       if (!$('c-pf-cost').dataset.ed) $('c-pf-cost').value = c == null ? '' : r2(fromEx(c, u));
       $('c-pf-note').textContent = c == null ? 'No plan finished it. Enter your own cost.' : g ? 'Cheapest plan if you buy the base. Add what the base costs.' : 'Cheapest plan, from scratch.'; pfOut() };
+    // nice-to-have ladder: expected profit per try for the plan shown
+    function ladOut() { const box = $('c-lad-out'); if (!box) return; const o = FEAT.find(r => r.grp === pfG && !r.alt), rt = o?.rt, L = ladVals();
+      const bk = rt?.cfg?.buy ? 'bp:' + B.name + '|' + rt.cfg.buy : ''; $('c-lad-bprow').hidden = !bk; if (bk) $('c-lad-bp').value = store.get(bk, '') || '';
+      if (!rt || !L) { box.innerHTML = ''; return }
+      const bp = bk ? +store.get(bk, 0) || 0 : 0, s2 = simEV(rt, 400, { must: mustKeys(), good: [...NICE], L }, bp), pr = s2.ev - s2.cost, pc2 = p => p >= .1 ? Math.round(p * 100) + '%' : +(p * 100).toFixed(1) + '%';
+      const ends = ['Junk', 'Must-haves only', '+1', '+2', '+3', '+4', '+5'].map((t, i) => s2.dist[i] >= .005 ? `${t} ${pc2(s2.dist[i])}` : '').filter(Boolean).join(' · ');
+      box.innerHTML = `<div style="font-size:20px;font-weight:700;color:${pr > 0 ? 'var(--good)' : 'var(--bad)'}">${pr > 0 ? '+' : '−'}${esc(EL.exDiv(Math.abs(pr)))} per try on average</div>
+        <p class="note" style="margin:4px 0 0">Costs ${esc(EL.exDiv(s2.cost))} a try${bk && !bp ? ' plus the base' : ''} · pays off on ${pc2(s2.pay)} of tries</p><p class="note" style="margin:2px 0 0">How tries end: ${ends}</p>
+        <p class="note" style="margin:4px 0 0">Step by step now tells you when to sell, keep going or throw it away.</p>` }
+    if ($('c-lad')) { const D = () => EL.LG?.divine || 0, u = () => $('c-lad-u').value, a = store.get(ladKey(), []);
+      $('c-lad-u').value = store.get('pfU', 'div');
+      const fill = () => el.querySelectorAll('[data-lad]').forEach(n => { const v = +store.get(ladKey(), [])[+n.dataset.lad] || 0; n.value = v ? +(u() === 'div' && D() ? v / D() : v).toFixed(u() === 'div' ? 2 : 1) : '' });
+      fill(); el.querySelectorAll('[data-lad]').forEach(n => n.onchange = () => { const b2 = store.get(ladKey(), []); b2[+n.dataset.lad] = n.value === '' ? 0 : (+n.value) * (u() === 'div' ? D() : 1); store.set(ladKey(), b2); ladOut() });
+      $('c-lad-u').onchange = () => { store.set('pfU', u()); fill() };
+      $('c-lad-bp').onchange = () => { const o = FEAT.find(r => r.grp === pfG && !r.alt); if (o?.rt?.cfg?.buy) store.set('bp:' + B.name + '|' + o.rt.cfg.buy, +$('c-lad-bp').value || 0); ladOut() };
+      ladOut() }
     if ($('c-pf')) {
       const c0 = pfCost(pfG); $('c-pf-u').value = store.get('pfU', c0 != null && D() && c0 < D() * .5 ? 'ex' : 'div');
       $('c-pf-u').onchange = () => { const u = $('c-pf-u').value, o = u === 'div' ? 'ex' : 'div'; store.set('pfU', u);
@@ -698,7 +747,7 @@ $('go-craft').onclick = async () => { evClear();
           cost: c, buy: pfG ? label(pfG) : '', sell: sv === '' ? (old?.sell ?? null) : toEx(+sv, u), u, url: sellUrl(), t: Date.now() };
         store.set('profit', [e, ...L.filter(x => x.sig !== sig)].slice(0, 40)); window.pfRender?.(); $('c-pf-save').textContent = old ? 'Updated ✓' : 'Saved ✓' };
     }
-    LASTR = [...R, ...FEAT]; el.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => startGuide(LASTR[+b.dataset.guide]));
+    LASTR = [...R, ...FEAT]; el.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => { const r = LASTR[+b.dataset.guide]; ladEV(r.rt); startGuide(r) });
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 };
@@ -774,7 +823,7 @@ function renderGuide() {
   else if (cont) verdict = `${KEEP}${pc(cont.p)} chance to finish from here.`;
   if (EVV && d && GUIDE.log.length) { // sell now, keep going (expected sale value minus what's left to spend), or throw away
     const now = valueOf(it), c = playOutEV(rt, it, GUIDE.st, 500, EVV), net = c.ev - c.cost, fresh = Math.max(0, EVV.fresh || 0); stop = false;
-    const worth = `<p class="note" style="margin:0 0 6px">Now worth: ${now > 0 ? `<b style="color:var(--ink)">${esc(EL.exDiv(now))}</b> (${goodN(it)} nice-to-have${goodN(it) === 1 ? '' : 's'})` : 'nothing yet (needs ' + MUST.filter(k => !hasT(it, k)).map(k => esc(label(k))).join(', ') + ')'}</p>`;
+    const worth = `<p class="note" style="margin:0 0 6px">Now worth: ${now > 0 ? `<b style="color:var(--ink)">${esc(EL.exDiv(now))}</b> (${goodN(it)} nice-to-have${goodN(it) === 1 ? '' : 's'})` : 'nothing yet (needs ' + mustKeys().filter(k => !hasT(it, k)).map(k => esc(label(k))).join(', ') + ')'}</p>`;
     if (now > 0 && now >= net) { stop = true; verdict = `${worth}<b style="color:var(--good)">Sell it now.</b> Going on is worth less on average (${esc(EL.exDiv(Math.max(0, net)))}).` }
     else if (net <= fresh) { stop = true; verdict = `${worth}<b style="color:var(--bad)">Throw it away.</b> ${fresh > 0 ? 'A new base is worth more on average.' : "From here it costs more than it's likely to sell for."}` }
     else verdict = `${worth}<b style="color:var(--good)">Keep going.</b> Worth about ${esc(EL.exDiv(net))} on average after costs.` }

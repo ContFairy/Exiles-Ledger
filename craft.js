@@ -84,11 +84,36 @@ function setup(base, rune = base.rune || '') {
   }
 }
 const groupOf = k => k.slice(k.indexOf('|') + 1);
-const tiersOf = k => (k[0] === 'D' ? DG : k[0] === 'E' ? EG : k[0] === 'B' ? BG : NG)[k] || [];
+// "Total elemental resistance": any mix of fire, cold, lightning and all-res mods that adds up to a number.
+// It takes n suffix slots, so it is n targets named NS|~R<total>.<i>.<n>. Slot i counts once i mods are in that still leave the total
+// reachable with the slots left; all of them count as soon as the total is there. Every roll counts at the middle of its tier.
+const VK = {}, isV = k => k[3] === '~', vk = k => VK[k] ||= (([a, i, n]) => ({ tot: +a, i: +i, n: +n }))(k.slice(5).split('.'));
+const RV = {}, resText = t => { let r = t.match(/^\+\((\d+)-(\d+)\)% to (Fire|Cold|Lightning)( and Chaos)? Resistances?$/), x = 1; if (!r) { r = t.match(/^\+\((\d+)-(\d+)\)% to all Elemental Resistances$/); x = 3 } return r ? (+r[1] + +r[2]) / 2 * x : 0 };
+const resVal = x => { const c = x.k + '|' + x.lvl; return RV[c] ??= resText(tiersOf(x.k).find(m => m.lvl === x.lvl)?.text || '') };
+let RT = {};
+// the best value each kind of resistance mod can reach on this base and item level, highest first: [[key, mod level, value], ...]
+const resTop = () => { const c = B.name + '|' + (B.rune || '') + '|' + ILVL(); return RT[c] ||= Object.keys(NG).filter(k => k[0] === 'N').map(k => { const m = NG[k].find(m => m.lvl <= ILVL()); return m ? [k, m.lvl, resVal({ k, lvl: m.lvl })] : [k, 0, 0] }).filter(x => x[2]).sort((a, b) => b[2] - a[2]) };
+const resSum = n => resTop().slice(0, n).reduce((a, x) => a + x[2], 0);
+const resKeys = tot => { let n = 1; while (n < 3 && resSum(n) < tot) n++; return Array.from({ length: n }, (_, i) => `NS|~R${tot}.${i + 1}.${n}`) };
+const resT = () => { for (const k in TGT) if (isV(k)) return vk(k); return null };
+// the mods that count toward the total right now
+function resOn(it, v) { const l = it.mods.filter(x => resVal(x)).sort((a, b) => resVal(b) - resVal(a)); let sum = 0, tot = l.reduce((a, x) => a + resVal(x), 0); const on = [];
+  if (tot >= v.tot) { for (const x of l) { if (sum >= v.tot) break; on.push(x); sum += resVal(x) } return { on, hits: v.n } }
+  for (const x of l) { if (on.length >= v.n - 1 || sum + resVal(x) + resSum(v.n - on.length - 1) < v.tot) break; on.push(x); sum += resVal(x) }
+  return { on, hits: on.length } }
+const isHit = (it, x) => { if (TGT[x.k] != null && hasT(it, x.k)) return true; const v = resVal(x) && resT(); return !!v && resOn(it, v).on.includes(x) };
+// would this mod bring the item closer?
+const wants = (it, [k, lvl]) => { if (TGT[k] != null && lvl >= need(k)) return true; const v = resVal({ k, lvl }) && resT(); return !!v && resOn({ mods: [...it.mods, { k, lvl }] }, v).hits > resOn(it, v).hits };
+// a real mod standing in for a target
+const asMods = (ks, has = []) => { const out = [], T0 = resTop(); for (const k of ks) { if (!isV(k)) { out.push({ k, lvl: need(k) }); continue } const t = T0.find(x => ![...has, ...out].some(m => groupOf(m.k) === groupOf(x[0]))); if (t) out.push({ k: t[0], lvl: t[1] }) } return out };
+const uniq = (x, i, a) => a.indexOf(x) === i;
+const lt = k => isV(k) ? vk(k).n > 1 && vk(k).i < vk(k).n ? 'any elemental resistance' : `${vk(k).tot}% total elemental resistance` : `${label(k)} T${TGT[k] + 1}+`, lb = k => isV(k) ? `${vk(k).tot}% total elemental resistance` : label(k);
+const vTiers = k => VK[k + '#'] ||= [{ lvl: 1, text: `+(${vk(k).tot}-${vk(k).tot})% total elemental resistance`, w: 1000, hash: '', tags: (NG['NS|FireResistance']?.[0].tags || []).filter(t => t !== 'fire') }];
+const tiersOf = k => isV(k) ? vTiers(k) : (k[0] === 'D' ? DG : k[0] === 'E' ? EG : k[0] === 'B' ? BG : NG)[k] || [];
 const RNG = /\(\s*-?[\d.]+\s*-\s*-?[\d.]+\s*\)/g, NUM = /\d+(?:\.\d+)?/g;
 // Label for a mod group: ranges become #, and fixed numbers that change between tiers (like +1/+2/+3 skill levels) become # too.
 const LBL = {};
-const label = k => { if (LBL[k]) return LBL[k]; if (k[0] === 'R') return 'everything but ' + label(k.slice(3)); const ts = tiersOf(k); if (!ts[0]) return groupOf(k);
+const label = k => { if (isV(k)) return vk(k).i < vk(k).n ? `Elemental resistance (${vk(k).i} of ${vk(k).n})` : `${vk(k).tot}% total elemental resistance`; if (LBL[k]) return LBL[k]; if (k[0] === 'R') return 'everything but ' + (isV(k.slice(3)) ? 'one resistance' : label(k.slice(3))); const ts = tiersOf(k); if (!ts[0]) return groupOf(k);
   const base = ts[0].text.replace(RNG, '#'), nums = ts.map(m => m.text.replace(RNG, '#').match(NUM) || []);
   let j = 0; const out = base.replace(NUM, n => { const i = j++; return nums.some(a => a[i] !== n) ? '#' : n });
   return (LBL[k] = cleanMod(out)) };
@@ -227,20 +252,21 @@ function drawReveal({ lord, rest, fac }) {
 function applyReveal(it, opt) { it.hid = null; it.mods.push({ k: opt[0], lvl: opt[1], d: 1 }); if (it.hidQ?.length) it.hid = it.hidQ.shift(); else delete it.hidQ }
 // in simulations, pick a target if offered (with one Abyssal Echoes reroll), else the highest-level option
 function autoReveal(it) {
-  const want = o => TGT[o[0]] != null && o[1] >= need(o[0]);
+  const want = o => wants(it, o);
   let opts = revealOptions(it); let hit = opts.find(want);
   if (!hit && it.hid.echo) { opts = revealOptions(it); hit = opts.find(want) }
   const tg = new Set(Object.keys(TGT).map(groupOf)), safe = opts.filter(o => !tg.has(groupOf(o[0])));
   applyReveal(it, hit || (safe.length ? safe : opts).sort((a, b) => b[1] - a[1])[0]);
 }
 const need = k => tiersOf(k)[TGT[k]]?.lvl ?? 0;
-const hasT = (it, k) => it.mods.some(x => x.k === k && x.lvl >= need(k)) || it.mods.some(x => groupOf(x.k) === groupOf(k) && x.k[0] === k[0] && x.lvl >= need(k));
+const hasT = (it, k) => isV(k) ? resOn(it, vk(k)).hits >= vk(k).i : it.mods.some(x => x.k === k && x.lvl >= need(k)) || it.mods.some(x => groupOf(x.k) === groupOf(k) && x.k[0] === k[0] && x.lvl >= need(k));
 const missing = it => Object.keys(TGT).filter(k => !hasT(it, k));
 
+const resEss = v => ESS.filter(e => e.key && !e.perfect && !e.corrupted && e.mlvl <= ILVL() && px(e.name) != null && resOn({ mods: [{ k: e.key, lvl: e.mlvl }] }, v).hits).sort((a, b) => resVal({ k: b.key, lvl: b.mlvl }) - resVal({ k: a.key, lvl: a.mlvl }) || px(a.name) - px(b.name)).slice(0, 1);
 // ---------- planner routes
 function routes() {
   const T = Object.keys(TGT), nT = T.filter(k => k[0] !== 'D' && k[0] !== 'B'), dT = T.filter(k => k[0] === 'D');
-  const essT = nT.map(k => ESS.filter(e => e.key && groupOf(e.key) === groupOf(k) && e.key[1] === k[1] && e.mlvl >= need(k) && e.mlvl <= ILVL() && !e.perfect && !e.corrupted).sort((a, b) => a.lvl - b.lvl)[0]).filter(Boolean);
+  const essT = nT.flatMap(k => isV(k) ? vk(k).i === 1 ? resEss(vk(k)) : [] : ESS.filter(e => e.key && groupOf(e.key) === groupOf(k) && e.key[1] === k[1] && e.mlvl >= need(k) && e.mlvl <= ILVL() && !e.perfect && !e.corrupted).sort((a, b) => a.lvl - b.lvl).slice(0, 1));
   const R = [];
   const slam = (it, t, omens, sp, stopAt = 6) => {
     while (it.r === 'r' && it.mods.length + (it.hid ? 1 : 0) < stopAt && (open(it, 'P') || open(it, 'S'))) {
@@ -292,14 +318,14 @@ function routes() {
     R.push({ name: 'High + Reforging Bench', short: 'Reforge', desc: 'Re-roll junk mods into fractured ones',
       next: (it, st) => withoutT(bT, () => baseNext(it, 2, true, stop)) || (() => { if (st.forged || it.mods.some(x => x.f)) return null; st.forged = 1;
           const marks = {}; let bl = !bT.length;
-          it.mods.forEach((x, i) => { if (x.d) return; if (TGT[x.k] != null && hasT(it, x.k)) return; if (!bl && side(x.k) === 'S') { marks[i] = 'blood'; bl = true } else marks[i] = 'forge' });
+          it.mods.forEach((x, i) => { if (x.d) return; if (isHit(it, x)) return; if (!bl && side(x.k) === 'S') { marks[i] = 'blood'; bl = true } else marks[i] = 'forge' });
           return Object.keys(marks).length ? { a: 'forge', t: 2, om: { marks } } : null })() || desNext(it, st),
       run: (it, sp) => {
         const save = { ...TGT }; for (const k of bT) delete TGT[k];
         base(2, true, stop)(it, sp); Object.assign(TGT, save);
         if (it.mods.some(x => x.f)) return finishDes(it, sp);
         const marks = {}; let bl = !bT.length;
-        it.mods.forEach((x, i) => { if (x.d) return; const good = TGT[x.k] != null && hasT(it, x.k); if (good) return;
+        it.mods.forEach((x, i) => { if (x.d) return; const good = isHit(it, x); if (good) return;
           if (!bl && side(x.k) === 'S') { marks[i] = 'blood'; bl = true } else marks[i] = 'forge' });
         if (!bl) { const i = it.mods.findIndex(x => side(x.k) === 'S' && !x.d && !(TGT[x.k] != null)); if (i >= 0) { marks[i] = 'blood'; bl = true } }
         if (Object.keys(marks).length) { const r = ACT.forge.run(it, 2, { marks }); if (r) sp.push(...r) }
@@ -309,18 +335,18 @@ function routes() {
   if (nT.length >= 2) {
     R.push({ short: 'Fracture', name: 'High + fracture and repair', repairs: 1, desc: 'Lock a hit in, then annul and re-slam misses',
       next: (it, st) => (!st.fr ? baseNext(it, 2, true, stop) : null) || (() => {
-          if (!st.fr) { st.fr = 1; if (it.mods.length >= 4 && it.mods.some(x => TGT[x.k] != null && hasT(it, x.k)) && ACT.frac.need(it) === true) return { a: 'frac' } }
+          if (!st.fr) { st.fr = 1; if (it.mods.length >= 4 && it.mods.some(x => isHit(it, x)) && ACT.frac.need(it) === true) return { a: 'frac' } }
           if ((st.rep || 0) < 2) { const m = missing(it).filter(k => k[0] === 'N')[0]; if (m) { const s = side(m);
-            if (!open(it, s)) { if (it.mods.some(x => side(x.k) === s && !x.f && TGT[x.k] == null)) return { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } } }
+            if (!open(it, s)) { if (it.mods.some(x => side(x.k) === s && !x.f && (TGT[x.k] == null && !isHit(it, x)))) return { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } } }
             else { st.rep = (st.rep || 0) + 1; return { a: 'exalt', t: 2, om: { [s === 'P' ? 'sinEx' : 'dexEx']: 1 } } } } }
           return null })() || desNext(it, st),
       run: (it, sp) => {
         base(2, true, stop)(it, sp);
-        const hit = it.mods.filter(x => TGT[x.k] != null && hasT(it, x.k));
+        const hit = it.mods.filter(x => isHit(it, x));
         if (it.mods.length >= 4 && hit.length) sp.push(...ACT.frac.run(it));
         for (let i = 0; i < 2 && missing(it).some(k => k[0] === 'N'); i++) {
           const m = missing(it).filter(k => k[0] === 'N')[0], s = side(m);
-          if (!open(it, s)) { const junk = it.mods.filter(x => side(x.k) === s && !x.f && TGT[x.k] == null); if (!junk.length) break; sp.push(...ACT.annul.run(it, 0, { [s === 'P' ? 'sinAn' : 'dexAn']: 1 })) }
+          if (!open(it, s)) { const junk = it.mods.filter(x => side(x.k) === s && !x.f && (TGT[x.k] == null && !isHit(it, x))); if (!junk.length) break; sp.push(...ACT.annul.run(it, 0, { [s === 'P' ? 'sinAn' : 'dexAn']: 1 })) }
           sp.push(...ACT.exalt.run(it, 2, { [s === 'P' ? 'sinEx' : 'dexEx']: 1 }));
         }
         finishDes(it, sp);
@@ -335,7 +361,7 @@ function routes() {
 // aimed by side omens, fish missing mods with desecration (Omen of Light to retry), then fix leftovers with Forgemarks,
 // a Fracturing Orb + repairs, or a Perfect Essence. plans() builds every sensible combination; the UI simulates them all.
 // which side a Perfect Essence should remove from: the other side when the essence's side has room (protects your hits there)
-function crOmen(it, e) { const s = side(e.key), o = s === 'P' ? 'S' : 'P', junk = x => !(TGT[x.k] != null && hasT(it, x.k)) && !x.f;
+function crOmen(it, e) { const s = side(e.key), o = s === 'P' ? 'S' : 'P', junk = x => !(isHit(it, x)) && !x.f;
   const rem = t => it.mods.filter(x => side(x.k) === t && !x.f), use = open(it, s) && rem(o).length && (rem(o).some(junk) || !rem(s).some(junk)) ? o : s;
   return use === 'P' ? 'sinCr' : 'dexCr' }
 const hitsN = it => Object.keys(TGT).filter(k => hasT(it, k)).length;
@@ -360,7 +386,7 @@ function smartPlan(cfg) {
   const bt = cfg.des === 2 ? 2 : ILVL() <= 64 ? 0 : 1;
   const sideOf = (it, wantOpen) => { const m = missing(it).filter(k => k[0] === 'N' || k[0] === 'D'); const ok = m.filter(k => !wantOpen || open(it, side(k)));
     if (!ok.length) return null; const p = ok.filter(k => side(k) === 'P').length, q = ok.length - p; return p > q || (p === q && cnt(it, 'P') <= cnt(it, 'S')) ? 'P' : 'S' };
-  const useless = (it, x) => !(TGT[x.k] != null && hasT(it, x.k)) && !x.f;
+  const useless = (it, x) => !(isHit(it, x)) && !x.f;
   // what it would cost to rebuild the item to this point: repairs that cost more than that are worse than a fresh base
   const actCost = d => stepName(d).all.reduce((a, n) => a + cost(n), 0) + (d.om?.echoes ? (d.om.echoes - 1) * cost(OMEN.echo) : 0);
   const next = (it, st) => { const d = decide(it, st); if (d && !st.desStarted && d.a !== 'bone') st.build = (st.build || 0) + actCost(d); if (d?.a === 'bone') st.desStarted = 1; return d };
@@ -368,8 +394,8 @@ function smartPlan(cfg) {
   // Lock and reroll on side cfg.cs: fracture 2 mods there, then bone -> missed? essence or alloy over it -> bone again, until it lands
   const cs = cfg.cs, FT = ILVL() <= 64 ? 0 : 1;
   const cycWant = it => { const kept = it.mods.filter(x => side(x.k) !== cs || x.f || !useless(it, x)), base = { ...it, mods: kept };
-    return missing(it).filter(k => side(k) === cs && (k[0] === 'N' || k[0] === 'D') && !kept.some(x => groupOf(x.k) === groupOf(k)) && done({ ...base, mods: [...kept, { k, lvl: need(k) }] })) };
-  const cycEss = it => ESS.filter(x => (x.perfect || x.corrupted) && x.key && side(x.key) === cs && x.name !== 'Essence of the Breach' && x.mlvl <= ILVL() && px(x.name) != null && TGT[x.key] == null
+    return missing(it).filter(k => side(k) === cs && (k[0] === 'N' || k[0] === 'D') && !kept.some(x => groupOf(x.k) === groupOf(k)) && done({ ...base, mods: [...kept, ...asMods([k], kept)] })) };
+  const cycEss = it => ESS.filter(x => (x.perfect || x.corrupted) && x.key && side(x.key) === cs && x.name !== 'Essence of the Breach' && x.mlvl <= ILVL() && px(x.name) != null && TGT[x.key] == null && !(resT() && resVal({ k: x.key, lvl: x.mlvl }))
     && !(it && it.mods.some(m => !m.d && groupOf(m.k) === groupOf(x.key)))).sort((a, b) => px(a.name) - px(b.name))[0];
   const cycBone = k => { const f = k && k[0] === 'D' ? tiersOf(k).find(m => m.fac)?.fac : ''; return { a: 'bone', t: bt, cyc: 1, om: { [cs === 'P' ? 'sinNe' : 'dexNe']: 1, ...(f ? { [FACOMEN[f]]: 1 } : {}) } } };
   const cycNext = (it, st) => {
@@ -384,7 +410,7 @@ function smartPlan(cfg) {
     for (const x of on.filter(x => useless(it, x)).sort((a, b) => (TGT[b.k] != null) - (TGT[a.k] != null))) if (Object.keys(marks).length < 2) marks[it.mods.indexOf(x)] = 'forge';
     return Object.keys(marks).length === 2 ? { a: 'forge', t: FT, om: { marks }, cyc: 1 } : null };
   // cfg.build: start from a cheap hit on the other side, lock 2 junk mods on side cs, Chaos the other side until it's right, then reroll cs
-  const os = cs === 'P' ? 'S' : 'P', hitOn = (it, sd) => it.mods.some(x => side(x.k) === sd && !useless(it, x)), fill = () => ESS.filter(x => x.key && !x.perfect && !x.corrupted && side(x.key) === cs && x.mlvl <= ILVL() && px(x.name) != null && !Object.keys(TGT).some(k => groupOf(k) === groupOf(x.key))).sort((a, b) => px(a.name) - px(b.name))[0];
+  const os = cs === 'P' ? 'S' : 'P', hitOn = (it, sd) => it.mods.some(x => side(x.k) === sd && !useless(it, x)), fill = () => ESS.filter(x => x.key && !x.perfect && !x.corrupted && side(x.key) === cs && x.mlvl <= ILVL() && px(x.name) != null && !(resT() && resVal({ k: x.key, lvl: x.mlvl })) && !Object.keys(TGT).some(k => groupOf(k) === groupOf(x.key))).sort((a, b) => px(a.name) - px(b.name))[0];
   const buildNext = (it, st) => {
     if (it.r === 'n') return { a: 'trans', t };
     if (it.r === 'm') { if (!hitOn(it, os)) return it.mods.length < 2 && open(it, os) ? { a: 'aug', t } : (px('Orb of Annulment') || 0) > 1 + (B.rune ? cost(B.rune) : 0) ? { a: 'scrap' } : { a: 'annul', t: 0, om: {} };
@@ -451,7 +477,7 @@ function smartPlan(cfg) {
         if (junk && (st.fx || 0) < (cfg.n || 3) && worth(st, actCost(cfg.fin === 'chaos' ? { a: 'chaos', t: 2, om: { [s === 'P' ? 'sinEr' : 'dexEr']: 1 } } : { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } }) + actCost({ a: 'exalt', t: 2, om: { sinEx: 1 } }))) { st.fx = (st.fx || 0) + 1; return cfg.fin === 'chaos' ? { a: 'chaos', t: 2, om: { [s === 'P' ? 'sinEr' : 'dexEr']: 1 } } : { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } } } }
     }
     if (cfg.fin === 'frac') {
-      if (!st.fr) { st.fr = 1; if (ACT.frac.need(it) === true && it.mods.some(x => !x.d && TGT[x.k] != null && hasT(it, x.k))) return { a: 'frac' } }
+      if (!st.fr) { st.fr = 1; if (ACT.frac.need(it) === true && it.mods.some(x => !x.d && isHit(it, x))) return { a: 'frac' } }
       if ((st.rep || 0) < 2) { const m = missing(it).filter(k => k[0] === 'N')[0]; if (m) { const s = side(m);
         if (!open(it, s)) { if (it.mods.some(x => side(x.k) === s && !x.f && !x.d && useless(it, x)) && worth(st, actCost({ a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } }) + actCost({ a: 'exalt', t: 2, om: { sinEx: 1 } }))) { st.rep = (st.rep || 0) + 1; return { a: 'annul', t: 0, om: { [s === 'P' ? 'sinAn' : 'dexAn']: 1 } } } }
         else return { a: 'exalt', t: 2, om: { [s === 'P' ? 'sinEx' : 'dexEx']: 1 } } } }
@@ -466,17 +492,17 @@ function smartPlan(cfg) {
   const cw = cs === 'P' ? 'prefix' : 'suffix', cT = T.filter(k => side(k) === cs), cT1 = cfg.buy?.[0] === 'R' ? cfg.buy.slice(3) : cT.length === 1 ? cT[0] : '', nn = d => stepName(d).all, sum = l => EL.exDiv(l.reduce((a, n) => a + cost(n), 0));
   const cycSteps = () => { const x = cycEss(), b = nn(cycBone(cT1 || cT[0])), up = cT.length > 1; return [
     `Reforging Bench: put ${FK.mark[FT]} (${EL.exDiv(px(FK.mark[FT]))} each) on 2 ${cw}es you don't need${up ? `, or ${FK.up} on one you want to keep` : ''}. Reforge once. Both are now locked`,
-    `${b.join(' + ')}, then reveal at the Well of Souls${cT1 ? `. Take ${label(cT1)} T${TGT[cT1] + 1}+` : ''}`,
+    `${b.join(' + ')}, then reveal at the Well of Souls${cT1 ? `. Take ${lt(cT1)}` : ''}`,
     ...(x ? [`Missed? ${x.name} (${EL.exDiv(px(x.name))}). It can only replace the missed mod. Then repeat the last step: ${sum([x.name, ...b])} a retry${px(OMEN.light) && px('Orb of Annulment') ? `, against ${sum([OMEN.light, 'Orb of Annulment', ...b])} with Omen of Light` : ''}`] : [])] };
-  const cwO = cs === 'P' ? 'suffix' : 'prefix', oT = T.filter(k => side(k) !== cs).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ');
+  const cwO = cs === 'P' ? 'suffix' : 'prefix', oT = T.filter(k => side(k) !== cs).map(lt).filter(uniq).join(', ');
   const buildSteps = () => { const e = fill(), mk = FK.mark[FT], C = cycSteps(); return [
     `${B.rune ? `Socket ${B.rune} first, it can't be taken out. ` : ''}${NAMES.trans[t]} + ${NAMES.aug[t]} on a white base until you hit one of: ${oT}`,
     `${e ? `${e.name} to make it rare` : `${NAMES.regal[0]}`}, then ${NAMES.exalt[0]} + ${OMEN[cs === 'P' ? 'sinEx' : 'dexEx']} until it has ${cfg.orb ? 3 : 2} ${cw}es. They're meant to be junk`,
     cfg.orb ? `Put ${mk} (${EL.exDiv(px(mk))} each) on 2 junk ${cw}es but don't reforge yet. Use a Fracturing Orb (${EL.exDiv(px('Fracturing Orb'))}): 1 in 4 to lock your good ${cwO}. Then reforge` : `Reforging Bench: ${mk} (${EL.exDiv(px(mk))} each) on 2 junk ${cw}es, then reforge once. Both are now locked`,
     `${NAMES.chaos[cfg.ct || 0]} until the ${cwO}es are right, and ${NAMES.exalt[1]} + ${OMEN[os === 'P' ? 'sinEx' : 'dexEx']} whenever a ${cwO} slot is open`, ...C.slice(1), 'Stop when the guide says done'] };
-  const steps = () => cfg.build ? buildSteps() : cfg.buy?.[0] === 'R' ? [`Buy a rare ${B.name} with ${B.rune ? `${B.rune} socketed, ` : ''}${(cfg.has || []).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}, and 2 or 3 ${cw}es. Skip any with crafted, desecrated or fractured mods`, `Only 2 ${cw}es? Slam ${NAMES.exalt[1]} + ${OMEN[cs === 'P' ? 'sinEx' : 'dexEx']} first: it's a cheap extra shot`, ...cycSteps(), 'Stop when the guide says done'] : [
+  const steps = () => cfg.build ? buildSteps() : cfg.buy?.[0] === 'R' ? [`Buy a rare ${B.name} with ${B.rune ? `${B.rune} socketed, ` : ''}${(cfg.has || []).map(lt).filter(uniq).join(', ')}, and 2 or 3 ${cw}es. Skip any with crafted, desecrated or fractured mods`, `Only 2 ${cw}es? Slam ${NAMES.exalt[1]} + ${OMEN[cs === 'P' ? 'sinEx' : 'dexEx']} first: it's a cheap extra shot`, ...cycSteps(), 'Stop when the guide says done'] : [
     ...(B.rune && !cfg.buy ? [`Socket ${B.rune} (${EL.exDiv(px(B.rune))}) first. It can't be taken out`] : []),
-    ...(cfg.buy ? [`Buy a ${B.name}${B.rune ? ` with ${B.rune}` : ''}, item level ${Math.min(ILVL(), 82)}+, with ${label(cfg.buy)} T${TGT[cfg.buy] + 1}+`, `${NAMES.regal[t]} to make it rare${cfg.fin === 'pess' && pe ? ` + ${side(pe.key) === 'P' ? OMEN.dexCor : OMEN.sinCor}` : ''}`] : [e && cfg.fish ? `${NAMES.trans[t]}, then ${NAMES.aug[t]} if it missed. No hit on ${T.filter(k => k !== e.key).map(label).join(' or ')}? Start on a new white base` : `${NAMES.trans[e ? 0 : t]} on a white base`]),
+    ...(cfg.buy ? [`Buy a ${B.name}${B.rune ? ` with ${B.rune}` : ''}, item level ${Math.min(ILVL(), 82)}+, with ${lt(cfg.buy)}`, `${NAMES.regal[t]} to make it rare${cfg.fin === 'pess' && pe ? ` + ${side(pe.key) === 'P' ? OMEN.dexCor : OMEN.sinCor}` : ''}`] : [e && cfg.fish ? `${NAMES.trans[t]}, then ${NAMES.aug[t]} if it missed. No hit on ${T.filter(k => k !== e.key).map(lb).filter(uniq).join(' or ')}? Start on a new white base` : `${NAMES.trans[e ? 0 : t]} on a white base`]),
     ...(cfg.buy ? [] : [cfg.start === 'alch' && !e ? `Orb of Alchemy + ${OP('Al')}` : e ? `${e.name} (${EL.exDiv(px(e.name))}): makes it rare and adds ${label(e.key)}` : `${NAMES.aug[t]}, then ${NAMES.regal[t]} + ${OP('Cor')}`]),
     `${NAMES.exalt[t]} + ${OP('Ex')}, on the side still missing a mod${cfg.hom ? `. Homogenising omen when it shares a type` : ''}${cfg.gr ? `. Greater omen when that side needs 2` : ''}${cfg.des && cfg.fin !== 'cycle' ? '. Leave one slot open' : ''}`,
     ...(cfg.fin === 'cycle' ? cycSteps() : []),
@@ -492,7 +518,7 @@ function smartPlan(cfg) {
 }
 function plans() {
   const T = Object.keys(TGT), nT = T.filter(k => k[0] === 'N' || k[0] === 'E');
-  const essT = nT.map(k => ESS.filter(e => e.key && groupOf(e.key) === groupOf(k) && e.key[1] === k[1] && e.mlvl >= need(k) && e.mlvl <= ILVL() && !e.perfect && !e.corrupted).sort((a, b) => a.lvl - b.lvl)[0]).filter(Boolean).slice(0, 2);
+  const essT = nT.flatMap(k => isV(k) ? vk(k).i === 1 ? resEss(vk(k)) : [] : ESS.filter(e => e.key && groupOf(e.key) === groupOf(k) && e.key[1] === k[1] && e.mlvl >= need(k) && e.mlvl <= ILVL() && !e.perfect && !e.corrupted).sort((a, b) => a.lvl - b.lvl).slice(0, 1)).slice(0, 2);
   const perT = nT.map(k => ESS.filter(e => e.key && (e.perfect || e.corrupted) && groupOf(e.key) === groupOf(k) && e.key[1] === k[1] && e.mlvl >= need(k) && e.mlvl <= ILVL())[0]).filter(Boolean);
   const out = [];
   const fins = [{ fin: 'none' }, { fin: 'forge' }, { fin: 'frac' }, { fin: 'chaos', n: 5 }, { fin: 'chaos', n: 12 }, { fin: 'repair', n: 3 }, ...(perT.length ? [{ fin: 'pess' }] : [])];
@@ -512,9 +538,9 @@ function plans() {
       if (FROMBENCH()) continue;
       const all = mustKeys() || T, share = k => tiersOf(k).filter(m => m.lvl >= need(k)).reduce((a, m) => a + (m.w ?? 1), 0);
       for (const k of here.slice().sort((a, b) => (b[0] === 'D') - (a[0] === 'D') || share(a) - share(b)).slice(0, 2)) {
-        const has = all.filter(x => x !== k), up = x => tiersOf(x).filter(m => m.lvl <= ILVL()).findIndex(m => m.lvl === need(x)) > 0;
+        const has = all.filter(x => x !== k), up = x => !isV(x) && tiersOf(x).filter(m => m.lvl <= ILVL()).findIndex(m => m.lvl === need(x)) > 0;
         for (const x of NICE) if (x !== k && x[0] === 'N' && has.length < NEEDN() - 1) has.push(x); if (has.some(x => side(x) === cs && !up(x))) continue; if (!has.length || has.some(x => x[0] !== 'N') || has.filter(x => side(x) === cs).length > 2) continue;
-        const mods = has.map(x => ({ k: x, lvl: need(x) })), junk = Object.keys(NG).filter(x => side(x) === cs && TGT[x] == null && !mods.some(m => groupOf(m.k) === groupOf(x)) && groupOf(x) !== groupOf(k)).sort((a, b) => /IncreasedMana$/.test(b) - /IncreasedMana$/.test(a));
+        const mods = asMods(has), junk = Object.keys(NG).filter(x => side(x) === cs && !(resT() && resVal({ k: x, lvl: NG[x][0].lvl })) && TGT[x] == null && !mods.some(m => groupOf(m.k) === groupOf(x)) && groupOf(x) !== groupOf(k)).sort((a, b) => /IncreasedMana$/.test(b) - /IncreasedMana$/.test(a));
         while (mods.filter(m => side(m.k) === cs).length < 2 && junk.length) { const j = junk.shift(), ok = tiersOf(j).filter(m => m.lvl <= ILVL()); if (ok.length) mods.push({ k: j, lvl: ok[ok.length - 1].lvl }) }
         const rt = smartPlan({ t: 1, e: null, pe: null, fin: 'cycle', cs, des, has, buy: 'R' + cs + '|' + k }); rt.start = { r: 'r', mods, hid: null }; out.push(rt);
       }
@@ -522,7 +548,7 @@ function plans() {
   }
   // buy a base that already has one target (cheapest listings are usually magic), then do the rest
   if (!FROMBENCH()) {
-    const mk = mustKeys(), buyable = mk ? mk.filter(k => k[0] === 'N').slice(0, 2) : T.filter(k => k[0] === 'N').sort((a, b) => (tiersOf(a).filter(m => m.lvl >= need(a)).reduce((x, m) => x + (m.w ?? 1), 0) / tiersOf(a).reduce((x, m) => x + (m.w ?? 1), 0)) - (tiersOf(b).filter(m => m.lvl >= need(b)).reduce((x, m) => x + (m.w ?? 1), 0) / tiersOf(b).reduce((x, m) => x + (m.w ?? 1), 0))).slice(0, 2);
+    const mk = mustKeys(), buyable = mk ? mk.filter(k => k[0] === 'N' && !isV(k)).slice(0, 2) : T.filter(k => k[0] === 'N' && !isV(k)).sort((a, b) => (tiersOf(a).filter(m => m.lvl >= need(a)).reduce((x, m) => x + (m.w ?? 1), 0) / tiersOf(a).reduce((x, m) => x + (m.w ?? 1), 0)) - (tiersOf(b).filter(m => m.lvl >= need(b)).reduce((x, m) => x + (m.w ?? 1), 0) / tiersOf(b).reduce((x, m) => x + (m.w ?? 1), 0))).slice(0, 2);
     for (const k of buyable) {
       const start = { r: 'm', mods: [{ k, lvl: need(k) }], hid: null };
       for (const t of [1, 2]) for (const d of [{}, { des: 1 }, { des: 2, echo: 1, retry: 2 }]) for (const f of [{ fin: 'none' }, { fin: 'chaos', n: 5 }, ...(perT.length ? [{ fin: 'pess' }] : [])]) {
@@ -543,13 +569,13 @@ function buyUrl(k, has) {
 }
 // trade search for the finished item: this base with every target mod at its minimum tier or better
 function sellUrl() {
-  const f = Object.keys(TGT).map(k => { const m = tiersOf(k)[TGT[k]], t = m?.text || '', min = +((t.match(/\((-?[\d.]+)-/) || t.match(/(-?[\d.]+)/) || [])[1]);
+  const f = Object.keys(TGT).map(k => { if (isV(k)) return fltOf(k); const m = tiersOf(k)[TGT[k]], t = m?.text || '', min = +((t.match(/\((-?[\d.]+)-/) || t.match(/(-?[\d.]+)/) || [])[1]);
     return m?.hash ? { id: 'explicit.stat_' + m.hash, value: isNaN(min) ? {} : { min } } : null }).filter(Boolean);
   const q = { query: { status: { option: 'any' }, type: B.name, stats: [{ type: 'and', filters: f }], filters: { type_filters: { filters: { rarity: { option: 'nonunique' } } } } }, sort: { price: 'asc' } };
   return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(EL.LG?.league || 'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}`;
 }
 // trade search for the must-haves plus at least n of the nice-to-haves
-const fltOf = k => { const m = tiersOf(k)[TGT[k]], t = m?.text || '', min = +((t.match(/\((-?[\d.]+)-/) || t.match(/(-?[\d.]+)/) || [])[1]); return m?.hash ? { id: 'explicit.stat_' + m.hash, value: isNaN(min) ? {} : { min } } : null };
+const fltOf = k => { if (isV(k)) return vk(k).i === 1 ? { id: 'pseudo.pseudo_total_elemental_resistance', value: { min: vk(k).tot } } : null; const m = tiersOf(k)[TGT[k]], t = m?.text || '', min = +((t.match(/\((-?[\d.]+)-/) || t.match(/(-?[\d.]+)/) || [])[1]); return m?.hash ? { id: 'explicit.stat_' + m.hash, value: isNaN(min) ? {} : { min } } : null };
 function ladUrl(n) { const must = mustKeys().map(fltOf).filter(Boolean), nice = [...NICE].map(fltOf).filter(Boolean);
   const q = { query: { status: { option: 'any' }, type: B.name, stats: [{ type: 'and', filters: must }, ...(n ? [{ type: 'count', value: { min: n }, filters: nice }] : [])], filters: { type_filters: { filters: { rarity: { option: 'nonunique' } } } } }, sort: { price: 'asc' } };
   return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(EL.LG?.league || 'Standard')}?q=${encodeURIComponent(JSON.stringify(q))}` }
@@ -710,7 +736,7 @@ let WANTRUNE = null;
 function onBase() { const b = curBase(); if (!b) return; fillRune(b, WANTRUNE ?? uiRune()); setup(b, uiRune()); if (GUIDE) { GUIDE = null; renderGuide() } TGT = {}; AUTO = new Set(); NICE = new Set(); evClear(); defUI(); $('c-fav').textContent = store.get('favs', []).some(f => f.base === b.name) ? '★' : '☆'; save(); renderMods(); resetBench() }
 $('c-slot').onchange = () => { fillSub(); fillBase() };
 $('c-sub').onchange = () => fillBase(); $('c-base').onchange = onBase;
-$('c-ilvl').oninput = () => { save(); renderMods(); renderBench(); $('d-res').innerHTML = '' };
+$('c-ilvl').oninput = () => { const v0 = resT(); if (v0) setRes(v0.tot); save(); renderMods(); renderBench(); $('d-res').innerHTML = '' };
 $('c-rune').onchange = () => { const b = curBase(), t = TGT, n = NICE; onBase(); for (const k in t) if (tiersOf(k).length) { TGT[k] = t[k]; if (n.has(k)) NICE.add(k) } renderMods(); renderBench() };
 $('c-q').oninput = renderMods;
 $('c-fav').onclick = () => { const b = curBase(); if (!b) return; let f = store.get('favs', []); if (f.some(x => x.base === b.name)) f = f.filter(x => x.base !== b.name); else f.push({ slot: $('c-slot').value, sub: $('c-sub').value, base: b.name, ilvl: $('c-ilvl').value }); store.set('favs', f); $('c-fav').textContent = f.some(x => x.base === b.name) ? '★' : '☆'; renderFavs() };
@@ -727,16 +753,17 @@ function renderMods() {
   const chip = k => { const on = k in TGT, f = tiersOf(k).find(m => m.fac)?.fac;
     return `<button type="button" class="mc ${on ? NICE.has(k) ? 'nice' : 'must' : ''}" data-k="${esc(k)}">${esc(label(k))}${on ? `<small>T${TGT[k] + 1}+</small>` : f ? `<small>${FAC[f]}</small>` : ''}</button>` };
   const n = sd => Object.keys(TGT).filter(k => side(k) === sd && !NICE.has(k)).length;
-  const sec = (title, ks, sd) => ks.length ? `<h4 class="mh"><span>${title}</span>${sd && n(sd) ? `<span>${n(sd)} of 3</span>` : ''}</h4><div class="mcs">${ks.map(chip).join('')}</div>` : '';
+  const v = resT(), resChip = (!q || 'total elemental resistance'.includes(q)) && resTop().length > 1 ? `<button type="button" class="mc ${v ? 'must' : ''}" data-res="1">Total elemental resistance${v ? `<small>${v.tot}%+</small>` : ''}</button>` : '';
+  const sec = (title, ks, sd) => ks.length || sd === 'S' && resChip ? `<h4 class="mh"><span>${title}</span>${sd && n(sd) ? `<span>${n(sd)} of 3</span>` : ''}</h4><div class="mcs">${sd === 'S' ? resChip : ''}${ks.map(chip).join('')}</div>` : '';
   const keys = (src, sd) => Object.keys(src).filter(k => side(k) === sd && ok(src, k)).sort((a, b) => label(a).localeCompare(label(b)));
   const pr = k => window.prio ? window.prio(groupOf(k)) : 0, rank = k => 'SABCF'.indexOf(tierLetter(k));
   const top = sd => { const l = keys(NG, sd).filter(k => k[0] === 'N').sort((a, b) => rank(a) - rank(b) || pr(b) - pr(a)); const best = l.filter(k => rank(k) < 2), out = (best.length >= 4 ? best : l).slice(0, 6);
-    return out.concat(Object.keys(TGT).filter(k => side(k) === sd && !out.includes(k))) };
+    return out.concat(Object.keys(TGT).filter(k => side(k) === sd && !isV(k) && !out.includes(k))) };
   const spec = () => sec('Essence and alloy prefixes', keys(EG, 'P')) + sec('Essence and alloy suffixes', keys(EG, 'S')) + sec('Desecrated prefixes', keys(DG, 'P')) + sec('Desecrated suffixes', keys(DG, 'S')) + sec('Bloodforged suffixes (Bloodvial)', keys(BG, 'S'));
   $('c-tabs').innerHTML = TABS.map(([v, t]) => `<button data-t="${v}" aria-selected="${v === MTAB}">${t}</button>`).join(''); $('c-tabs').classList.toggle('on', !q);
   const html = q ? sec('Prefixes', keys(NG, 'P'), 'P') + sec('Suffixes', keys(NG, 'S'), 'S') + spec() : MTAB === 'top' ? sec('Prefixes', top('P'), 'P') + sec('Suffixes', top('S'), 'S') : MTAB === 'x' ? spec() : sec(MTAB === 'P' ? 'Prefixes' : 'Suffixes', keys(NG, MTAB), MTAB);
   $('c-mods').innerHTML = html || '<p class="lead">No mods here.</p>';
-  const ks = Object.keys(TGT), nn = ks.filter(k => NICE.has(k)).length;
+  const ks = Object.keys(TGT).filter(k => !isV(k) || vk(k).i === 1), nn = ks.filter(k => NICE.has(k)).length;
   $('c-picked').innerHTML = ks.length ? `<button id="c-tiers"><span>${ks.length - nn} must have${nn ? `, ${nn} nice to have` : ''}</span><span>Edit tiers</span></button>` : '';
   if ($('c-tiers')) $('c-tiers').onclick = () => { drawPicked(); $('sh-pick').classList.add('on') };
   if ($('sh-pick').classList.contains('on')) drawPicked();
@@ -744,7 +771,20 @@ function renderMods() {
 }
 $('c-tabs').onclick = e => { const b = e.target.closest('button'); if (b) { MTAB = b.dataset.t; renderMods() } };
 const sideFull = k => Object.keys(TGT).filter(x => x !== k && side(x) === side(k) && !NICE.has(x)).length >= 3;
+function setRes(tot) { for (const k in TGT) if (isV(k)) delete TGT[k]; if (!tot) return true; const ks = resKeys(tot), left = 3 - Object.keys(TGT).filter(x => side(x) === 'S' && !NICE.has(x)).length;
+  if (resSum(3) < tot) { flash(`The most this base can roll is about ${Math.floor(resSum(3))}%.`); return false }
+  if (ks.length > left) { flash(`${tot}% needs ${ks.length} suffixes. Drop another suffix or lower it.`); return false }
+  for (const k of ks) TGT[k] = 0; return true }
+function openRes() { const v = resT(), max = Math.floor(resSum(3) / 5) * 5; $('rs-n').value = v?.tot || 70; $('rs-n').max = max; $('rs-off').hidden = !v;
+  $('rs-q').innerHTML = [40, 70, 80, 100].filter(x => x <= max).map(x => `<button data-n="${x}">${x}%</button>`).join(''); resHint(); $('sh-res').classList.add('on') }
+const resHint = () => { const t = +$('rs-n').value || 0, n = resKeys(t).length; $('rs-q').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', +b.dataset.n === t)); $('rs-h').textContent = t && resSum(3) >= t ? `Uses ${n} suffix${n > 1 ? 'es' : ''}. Any mix of fire, cold, lightning or all resistances counts.` : t ? `The most this base can roll is about ${Math.floor(resSum(3))}%.` : '' };
+$('rs-n').oninput = resHint; $('rs-q').onclick = e => { const b = e.target.closest('button'); if (b) { $('rs-n').value = b.dataset.n; resHint() } };
+$('rs-ok').onclick = () => { const old = Object.keys(TGT).filter(isV), t = Math.round(+$('rs-n').value || 0);
+  if (t) for (const k of Object.keys(TGT)) if (!isV(k) && resVal({ k, lvl: tiersOf(k)[0]?.lvl })) dropMod(k); // the total replaces single resistances
+  if (setRes(t)) $('sh-res').classList.remove('on'); else for (const k of old) TGT[k] = 0; renderMods(); renderBench() };
+$('rs-off').onclick = () => { setRes(0); $('sh-res').classList.remove('on'); renderMods(); renderBench() };
 function addMod(k) {
+  if (resT() && resVal({ k, lvl: tiersOf(k)[0]?.lvl })) return flash('Your resistance total already covers this.');
   if (k[0] === 'D' && Object.keys(TGT).some(x => x[0] === 'D')) return flash('Only one desecrated mod fits on an item.');
   if (k[0] === 'B' && Object.keys(TGT).some(x => x[0] === 'B')) return flash('Only one Bloodforged mod fits on an item.');
   if (Object.keys(TGT).some(x => groupOf(x) === groupOf(k))) return flash('That mod shares a group with one you already picked.');
@@ -752,14 +792,15 @@ function addMod(k) {
   const il = ILVL(), ts = tiersOf(k), i = ts.findIndex(m => m.lvl <= il); TGT[k] = Math.min(ts.length - 1, i + Math.min(2, ts.filter(m => m.lvl <= il).length - 1)) }
 const dropMod = k => { delete TGT[k]; AUTO.delete(k); NICE.delete(k) };
 // tap once: must have, twice: nice to have, three times: off
-$('c-mods').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
+$('c-mods').addEventListener('click', e => { if (e.target.closest('[data-res]')) return openRes(); const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
   if (!(k in TGT)) addMod(k); else if (NICE.has(k)) dropMod(k); else NICE.add(k);
   renderMods(); renderBench() });
 function drawPicked() { const il = ILVL(), ks = Object.keys(TGT).sort((a, b) => NICE.has(a) - NICE.has(b));
-  $('pk-list').innerHTML = ks.map(k => `<div class="pk"><b>${k[0] === 'D' ? 'Desecrated: ' : k[0] === 'B' ? 'Bloodforged: ' : ''}${esc(label(k))}</b><div class="r"><button class="${NICE.has(k) ? 'nice' : 'must'}" data-nice="${esc(k)}">${NICE.has(k) ? 'Nice' : 'Must'}</button>
-    <select data-t="${esc(k)}" aria-label="Lowest tier you want">${tiersOf(k).map((m, i) => `<option value="${i}" ${m.lvl > il ? 'disabled' : ''} ${TGT[k] === i ? 'selected' : ''}>T${i + 1}+ ${m.lvl > il ? '(ilvl ' + m.lvl + ') ' : ''}${esc(tierVal(m))}</option>`).join('')}</select><button data-rm="${esc(k)}" aria-label="Remove ${esc(label(k))}">✕</button></div></div>`).join('') || '<p class="note">Nothing picked.</p>' }
+  const v = resT();
+  $('pk-list').innerHTML = (v ? `<div class="pk"><b>Total elemental resistance</b><div class="r" style="grid-template-columns:minmax(0,1fr) 48px"><button data-res="1" style="min-height:50px">${v.tot}% or more</button><button data-rres="1" aria-label="Remove total resistance">✕</button></div></div>` : '') + ks.filter(k => !isV(k)).map(k => `<div class="pk"><b>${k[0] === 'D' ? 'Desecrated: ' : k[0] === 'B' ? 'Bloodforged: ' : ''}${esc(label(k))}</b><div class="r"><button class="${NICE.has(k) ? 'nice' : 'must'}" data-nice="${esc(k)}">${NICE.has(k) ? 'Nice' : 'Must'}</button>
+    <select data-t="${esc(k)}" aria-label="Lowest tier you want">${tiersOf(k).map((m, i) => `<option value="${i}" ${m.lvl > il ? 'disabled' : ''} ${TGT[k] === i ? 'selected' : ''}>T${i + 1}+ ${m.lvl > il ? '(ilvl ' + m.lvl + ') ' : ''}${esc(tierVal(m))}</option>`).join('')}</select><button data-rm="${esc(k)}" aria-label="Remove ${esc(label(k))}">✕</button></div></div>`).join('') || (v ? '' : '<p class="note">Nothing picked.</p>') }
 $('pk-list').addEventListener('change', e => { const t = e.target; if (t.dataset.t) { TGT[t.dataset.t] = +t.value; renderMods(); renderBench() } });
-$('pk-list').addEventListener('click', e => { const n = e.target.closest('[data-nice]'), x = e.target.closest('[data-rm]'); if (!n && !x) return;
+$('pk-list').addEventListener('click', e => { if (e.target.closest('[data-rres]')) { setRes(0); renderMods(); renderBench(); return } if (e.target.closest('[data-res]')) { $('sh-pick').classList.remove('on'); return openRes() } const n = e.target.closest('[data-nice]'), x = e.target.closest('[data-rm]'); if (!n && !x) return;
   if (x) dropMod(x.dataset.rm); else { const k = n.dataset.nice; if (!NICE.has(k)) NICE.add(k); else if (sideFull(k)) return flash(`Only 3 ${side(k) === 'P' ? 'prefixes' : 'suffixes'} can be must-haves.`); else NICE.delete(k) }
   renderMods(); renderBench() });
 // "Count it done when": with nice-to-haves, it's every must-have plus N of them
@@ -899,7 +940,7 @@ $('go-craft').onclick = async () => { evClear();
     const card = (r, i) => `<button class="pc" data-pc="${i}"${i > 2 ? ' hidden' : ''}><span><b>${r.alt ? 'Better odds: ' + esc(gName(r.grp).replace(/^./, c => c.toLowerCase())) : esc(gName(r.grp))}</b><small>Works ${odds(r.p)}${hasPx ? `, ${esc(EL.exDiv(r.cost))} a try` : ''}${r.rt.buyUrl ? ', plus the base' : ''}</small></span><span class="cost">${tot(r)}</span></button>`;
     el.innerHTML = `${CARDS.length ? `<div class="pcs">${CARDS.map(card).join('')}</div>${CARDS.length > 3 ? `<button class="btn alt" id="pc-more" style="width:100%;margin-top:10px">Show ${CARDS.length - 3} more</button>` : ''}<div id="pl-d"></div>`
       : (() => { const hard = T.map(k => [k, Math.max(...R.map(r => r.per[k]))]).sort((a, b) => a[1] - b[1]).slice(0, 2);
-        return `<div class="err" style="margin-top:0"><b>Almost no chance to hit all of these.</b><br>Hardest: ${hard.map(([k, p]) => `${esc(label(k))} T${TGT[k] + 1}+ (${pc(p)})`).join(', ')}. Drop a mod, lower a tier, or buy a base that already has it.</div>` })()}
+        return `<div class="err" style="margin-top:0"><b>Almost no chance to hit all of these.</b><br>Hardest: ${hard.map(([k, p]) => `${esc(lt(k))} (${pc(p)})`).join(', ')}. Drop a mod, lower a tier, or buy a base that already has it.</div>` })()}
       ${FEAT.length && hasPx && NICE.size ? `<details class="fold" id="c-lad"><summary>Selling it?</summary>
         <p class="note" style="margin:0 0 6px">Price by how many nice to haves land. Check each and type the cheapest you'd match.</p>
         ${Array.from({ length: Math.min(NICE.size, 5) + 1 }, (_, i) => `<div class="row" style="align-items:center;gap:8px;margin-top:6px"><span style="flex:1">${i ? `+${i} nice` : 'Must only'}</span><a class="copy" href="${esc(ladUrl(i))}" target="_blank" rel="noopener" style="text-decoration:none">Check</a><input data-lad="${i}" type="number" inputmode="decimal" min="0" step="any" placeholder="Price" style="flex:0 0 90px"></div>`).join('')}
@@ -924,7 +965,7 @@ $('go-craft').onclick = async () => { evClear();
         ${r.rt.next ? `<button class="btn" data-guide="${R.indexOf(r)}" style="width:100%;margin-top:10px">Step by step</button>` : ''}</div>`).join('')}
       ${hidden && R.every(r => r.p > 0) ? `<p class="note">${hidden} route${hidden > 1 ? 's' : ''} that can't make this item ${hidden > 1 ? 'are' : 'is'} hidden.</p>` : ''}
       <h3>Chance of each mod</h3>
-      <div class="bars">${T.map(k => `<div><div style="font-weight:700;color:var(--magic)">${k[0] === 'D' ? 'Desecrated: ' : ''}${esc(label(k))} <span style="color:var(--dim);font-weight:500">T${TGT[k] + 1}+</span></div>
+      <div class="bars">${T.map(k => `<div><div style="font-weight:700;color:var(--magic)">${k[0] === 'D' ? 'Desecrated: ' : ''}${esc(label(k))} <span style="color:var(--dim);font-weight:500">${isV(k) ? '' : `T${TGT[k] + 1}+`}</span></div>
         ${R.map((r, i) => `<div class="b"><span>${esc(r.rt.short)} ${pc(r.per[k])}</span><i style="width:${Math.max(.5, r.per[k] * 100)}%;background:${col[i % col.length]}"></i></div>`).join('')}</div>`).join('')}</div>
       <h3>Notes</h3>
       <ul class="pl">
@@ -969,7 +1010,7 @@ $('go-craft').onclick = async () => { evClear();
       $('c-pf-save').onclick = () => { const u = $('c-pf-u').value, c = toEx(+$('c-pf-cost').value || 0, u), sv = $('c-pf-sell').value;
         if (!c) { $('c-pf-note').textContent = 'Enter what it costs to make first.'; return }
         const tgt = { ...TGT }, sig = B.name + '|' + JSON.stringify(Object.entries(tgt).sort()), L = store.get('profit', []), old = L.find(x => x.sig === sig);
-        const e = { sig, base: B.name, slot: $('c-slot').value, sub: $('c-sub').value, ilvl: $('c-ilvl').value, rune: B.rune || '', tgt, mods: Object.keys(tgt).map(k => `${k[0] === 'D' ? 'Desecrated ' : ''}${label(k)} T${tgt[k] + 1}+`),
+        const e = { sig, base: B.name, slot: $('c-slot').value, sub: $('c-sub').value, ilvl: $('c-ilvl').value, rune: B.rune || '', tgt, mods: Object.keys(tgt).map(k => isV(k) ? lb(k) : `${k[0] === 'D' ? 'Desecrated ' : ''}${label(k)} T${tgt[k] + 1}+`).filter(uniq),
           cost: c, buy: pfG ? label(pfG) : '', sell: sv === '' ? (old?.sell ?? null) : toEx(+sv, u), u, url: sellUrl(), t: Date.now() };
         store.set('profit', [e, ...L.filter(x => x.sig !== sig)].slice(0, 40)); window.pfRender?.(); $('c-pf-save').textContent = old ? 'Updated ✓' : 'Saved ✓' };
     }
@@ -998,7 +1039,7 @@ function playOutEV(rt, it0, st0, N, V, opened = 2) { let val = 0, spent = 0;
 // why this item can't finish any more on this route (or '' if it still can)
 function deadEnd(rt, it) { if (rt.repairs) return ''; const miss = missing(it).filter(k => k[0] === 'N');
   const blk = miss.find(k => it.mods.some(x => groupOf(x.k) === groupOf(k) && !x.e)); if (blk) return `it rolled ${label(blk)} below T${TGT[blk] + 1}, and this route has no way to take it off`;
-  for (const s of ['P', 'S']) { const n = miss.filter(k => side(k) === s).length, free = 3 - cnt(it, s); if (n > free) return `there's no ${s === 'P' ? 'prefix' : 'suffix'} room left for ${miss.filter(k => side(k) === s).map(label).join(' and ')}` }
+  for (const s of ['P', 'S']) { const n = miss.filter(k => side(k) === s).length, free = 3 - cnt(it, s); if (n > free) return `there's no ${s === 'P' ? 'prefix' : 'suffix'} room left for ${miss.filter(k => side(k) === s).map(lb).filter(uniq).join(' and ')}` }
   return '' }
 function stepName(d) {
   const om = Object.keys(d.om || {}).filter(k => k !== 'marks' && k !== 'echoes' && d.om[k]).map(k => OMEN[k]).concat(d.om?.echoes ? [`${d.om.echoes} ${OMEN.echo} (one per reveal)`] : []);
@@ -1014,18 +1055,18 @@ function lookFor(d, it) {
   if (d.cyc && d.a === 'ess') return 'It can only replace the mod you missed: everything else on that side is locked. The next bone removes it again.';
   if (d.a === 'ess') return `It adds ${label(d.e.key)}${d.e.perfect || d.e.corrupted ? ` and removes a random ${d.om?.sinCr ? 'prefix' : d.om?.dexCr ? 'suffix' : 'mod'}` : ''}.`;
   if (d.a === 'regal' && GUIDE?.rt?.cfg?.fin === 'pess' && (d.om?.sinCor || d.om?.dexCor)) return `It makes the item rare. The new ${d.om.sinCor ? 'prefix' : 'suffix'} doesn't matter: it's what the Perfect Essence will remove later.`;
-  if (d.a === 'alch') return `It makes the item rare with 4 mods: 3 ${d.om?.sinAl ? 'prefixes' : 'suffixes'} and 1 ${d.om?.sinAl ? 'suffix' : 'prefix'}. Looking for: ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}. `;
-  if (d.a === 'chaos') return `It removes a random ${d.om?.sinEr ? 'prefix' : d.om?.dexEr ? 'suffix' : 'mod'} (it can take a good one) and adds a random mod${d.t ? `, level ${MINL.chaos[d.t]}+` : ''}. Looking for: ${missing(it).filter(k => k[0] === 'N').map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}.`;
+  if (d.a === 'alch') return `It makes the item rare with 4 mods: 3 ${d.om?.sinAl ? 'prefixes' : 'suffixes'} and 1 ${d.om?.sinAl ? 'suffix' : 'prefix'}. Looking for: ${missing(it).map(lt).filter(uniq).join(', ')}. `;
+  if (d.a === 'chaos') return `It removes a random ${d.om?.sinEr ? 'prefix' : d.om?.dexEr ? 'suffix' : 'mod'} (it can take a good one) and adds a random mod${d.t ? `, level ${MINL.chaos[d.t]}+` : ''}. Looking for: ${missing(it).filter(k => k[0] === 'N').map(lt).filter(uniq).join(', ')}.`;
   if (d.a === 'scrap') return `Nothing worth keeping yet. A new white base (about 1 ex) is cheaper than an Orb of Annulment (${EL.exDiv(px('Orb of Annulment'))}).`;
   if (d.a === 'annul' && d.om?.light) return 'It removes only the desecrated mod, so you can desecrate again.';
   if (d.a === 'annul') return `It removes a random ${d.om?.sinAn ? 'prefix' : d.om?.dexAn ? 'suffix' : 'mod'} that isn't fractured. You want it to take a mod you don't need.`;
-  if (d.a === 'frac') return `It locks one random mod in for good. You want it to land on ${it.mods.filter(x => TGT[x.k] != null && hasT(it, x.k)).map(x => label(x.k)).join(' or ')}.`;
+  if (d.a === 'frac') return `It locks one random mod in for good. You want it to land on ${it.mods.filter(x => isHit(it, x)).map(x => label(x.k)).join(' or ')}.`;
   if (d.a === 'forge') return 'Every marked mod becomes a random fractured mod on the same side.';
   if (d.a === 'bone') return `Then reveal it at the Well of Souls and pick ${dTlabel(d, it)}.`;
   if (GUIDE?.rt?.putre && d.a !== 'putre') return 'Only to make it rare (or buy any cheap rare instead): every mod gets replaced in the next step.';
-  if (d.a === 'putre') return `Every mod becomes hidden and the item is corrupted. At the Well of Souls reveal all 6: take ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ') || 'your targets'} when offered, otherwise anything that doesn't take a target's slot. `;
-  const w = want(s), rn = B.rune && it.r === 'n' ? `Socket ${B.rune} first (${EL.exDiv(px(B.rune))}). ` : ''; return rn + (w.length ? `Looking for: ${w.map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}` : 'Just filling a slot.') }
-function dTlabel(d, it) { const s = d?.om?.sinNe ? 'P' : d?.om?.dexNe ? 'S' : null, m = it ? missing(it).filter(k => (k[0] === 'N' || k[0] === 'D') && (!s || side(k) === s)) : []; if (m.length) return m.map(k => `${label(k)} T${TGT[k] + 1}+`).join(' or '); const k = Object.keys(TGT).find(k => k[0] === 'D'); return k ? label(k) : 'your desecrated mod' }
+  if (d.a === 'putre') return `Every mod becomes hidden and the item is corrupted. At the Well of Souls reveal all 6: take ${missing(it).map(lt).filter(uniq).join(', ') || 'your targets'} when offered, otherwise anything that doesn't take a target's slot. `;
+  const w = want(s), rn = B.rune && it.r === 'n' ? `Socket ${B.rune} first (${EL.exDiv(px(B.rune))}). ` : ''; return rn + (w.length ? `Looking for: ${w.map(lt).filter(uniq).join(', ')}` : 'Just filling a slot.') }
+function dTlabel(d, it) { const s = d?.om?.sinNe ? 'P' : d?.om?.dexNe ? 'S' : null, m = it ? missing(it).filter(k => (k[0] === 'N' || k[0] === 'D') && (!s || side(k) === s)) : []; if (m.length) return m.map(lt).filter(uniq).join(' or '); const k = Object.keys(TGT).find(k => k[0] === 'D'); return k ? label(k) : 'your desecrated mod' }
 function stepOdds(d, it) { if (GUIDE?.rt?.putre && d.a !== 'putre') return null; if (!['trans', 'aug', 'regal', 'exalt', 'ess', 'frac', 'chaos', 'alch', 'bone'].includes(d.a) || d.cyc && d.a !== 'bone') return null; const N = 1500, before = new Set(Object.keys(TGT).filter(k => hasT(it, k))); let g = 0;
   for (let i = 0; i < N; i++) { const x = clone(it); if (!ACT[d.a].run(x, d.t || 0, d.om || {}, d.e)) continue; if (d.a === 'bone') autoReveal(x); if (Object.keys(TGT).some(k => hasT(x, k) && !before.has(k))) g++ }
   return g / N }
@@ -1040,7 +1081,7 @@ function renderGuide() {
   // a bought base isn't free: restarting means buying another, so its price counts toward starting over
   const bpKey = rt.cfg?.buy && !EVV ? 'bp:' + B.name + '|' + rt.cfg.buy : '', bp = bpKey ? +store.get(bpKey, 0) || 0 : 0;
   setTimeout(craftMode);
-  const L = GUIDE.log, on = it.mods.length ? `<div class="has-mods">${it.mods.map(x => { const ok = TGT[x.k] != null && hasT(it, x.k); return `<span class="${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${esc(label(x.k))} T${tierNo(x.k, x.lvl)}${x.f ? ' locked' : ''}</span>` }).join('')}</div>` : '';
+  const L = GUIDE.log, on = it.mods.length ? `<div class="has-mods">${it.mods.map(x => { const ok = isHit(it, x); return `<span class="${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${esc(label(x.k))} T${tierNo(x.k, x.lvl)}${x.f ? ' locked' : ''}</span>` }).join('')}</div>` : '';
   const head = `<div class="gtop"><span>Try ${GUIDE.tries}${GUIDE.p > 0 ? ` · ${pc(GUIDE.p)} per full try` : ''}${SPENT ? ` · spent ${esc(EL.exDiv(SPENT))}` : ''}</span><button class="copy" id="g-stop">Stop</button></div>`;
   const foot = `<div class="row">${GUIDE.stack.length ? '<button class="btn alt" id="g-undo">Undo</button>' : ''}__R__</div>
     ${bpKey ? `<div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap"><label for="g-bp" style="margin:0;flex:1">What the base costs, so it knows when to start over</label><input id="g-bp" type="number" inputmode="decimal" min="0" step="any" value="${bp || ''}" style="flex:0 0 90px"><span class="note" style="margin:0">ex</span></div>` : ''}
@@ -1049,19 +1090,19 @@ function renderGuide() {
   const end = (html, again = restartBtn) => { box.innerHTML = head + html + on + again + foot.replace('__R__', ''); bindGuide() };
   if (EVV) { const now = valueOf(it); if (allHit(it) || !rt.next(clone(it), { ...GUIDE.st })) {
       return end(now > 0 ? `<div class="loot" data-r="5" style="--rc:#ff9a1f"><div class="rw">Sell it</div><div class="sub">Worth about ${esc(EL.exDiv(now))}</div></div><p>${goodN(it)} of the nice-to-haves landed. Spent ${esc(EL.exDiv(SPENT + (EVV.bp || 0)))}${EVV.bp ? ' with the base' : ''}.</p>` : `<p class="adv"><b style="color:var(--bad)">Throw it away.</b> It's missing a must-have, so it won't sell.</p>`) } }
-  if (allHit(it)) return end(`<div class="loot" data-r="5" style="--rc:#ff9a1f"><div class="rw">Done!</div><div class="sub">Every target hit</div></div><p>Stop here.${GUIDE.tries > 1 ? ` Took ${GUIDE.tries} tries.` : ''}</p>${it.mods.some(x => !x.f && /^S\|(Fire|Cold|Lightning)Resistance$/.test(x.k.slice(1))) && px('Blazing Flux') ? `<p class="note">Low resistance roll? A Blazing, Chilling or Crackling Flux rerolls it as another element for about ${esc(EL.exDiv(px('Blazing Flux')))}. A Divine costs ${esc(EL.exDiv(EL.LG?.divine))}.</p>` : ''}`, restartBtn);
+  if (allHit(it)) return end(`<div class="loot" data-r="5" style="--rc:#ff9a1f"><div class="rw">Done!</div><div class="sub">Every target hit</div></div><p>${resT() ? `Add up your real resistances first: they should come to about ${resT().tot}%.` : 'Stop here.'}${GUIDE.tries > 1 ? ` Took ${GUIDE.tries} tries.` : ''}</p>${it.mods.some(x => !x.f && /^S\|(Fire|Cold|Lightning)Resistance$/.test(x.k.slice(1))) && px('Blazing Flux') ? `<p class="note">Low resistance roll? A Blazing, Chilling or Crackling Flux rerolls it as another element for about ${esc(EL.exDiv(px('Blazing Flux')))}. A Divine costs ${esc(EL.exDiv(EL.LG?.divine))}.</p>` : ''}`, restartBtn);
   const s2 = { ...GUIDE.st }, d = rt.next(clone(it), s2);
   const N = 400, dead = GUIDE.log.length && d ? deadEnd(rt, it) : '', cont = d && !dead && GUIDE.log.length && !EVV ? playOut(rt, it, GUIDE.st, N) : null, fresh = GUIDE.p > 0 && (!bpKey || bp) ? (GUIDE.cost + bp) / GUIDE.p : Infinity;
   const CALL = '<b style="color:var(--bad)">Start over.</b> ', KEEP = '<b style="color:var(--good)">Keep going.</b> ';
   let verdict = '', stop = false;
-  if (!d) { stop = true; verdict = `${CALL}Nothing left to try. Still missing ${missing(it).map(k => esc(label(k))).join(', ')}.` }
+  if (!d) { stop = true; verdict = `${CALL}Nothing left to try. Still missing ${missing(it).map(k => esc(lb(k))).filter(uniq).join(', ')}.` }
   else if (dead) { stop = true; verdict = `${CALL}It can't finish: ${esc(dead)}.` }
   else if (cont && cont.p === 0) { if (GUIDE.p > 2 / N) { stop = true; verdict = `${CALL}A new base has better odds.` } else verdict = `${KEEP}Long shot, but a new base is no better.` }
   else if (cont && isFinite(fresh) && cont.cost > 1.15 * cont.p * fresh) { stop = true; verdict = `${CALL}Starting over is cheaper on average.` }
   else if (cont) verdict = `${KEEP}${pc(cont.p)} chance to finish from here.`;
   if (EVV && d && GUIDE.log.length) { // sell now, keep going (expected sale value minus what's left to spend), or throw away
     const now = valueOf(it), c = playOutEV(rt, it, GUIDE.st, 500, EVV, GUIDE.log.length), net = c.ev - c.cost, fresh = Math.max(0, EVV.fresh || 0); stop = false;
-    const worth = `<p class="note" style="margin:0 0 6px">Now worth: ${now > 0 ? `<b style="color:var(--ink)">${esc(EL.exDiv(now))}</b> (${goodN(it)} nice-to-have${goodN(it) === 1 ? '' : 's'})` : 'nothing yet (needs ' + mustKeys().filter(k => !hasT(it, k)).map(k => esc(label(k))).join(', ') + ')'}</p>`;
+    const worth = `<p class="note" style="margin:0 0 6px">Now worth: ${now > 0 ? `<b style="color:var(--ink)">${esc(EL.exDiv(now))}</b> (${goodN(it)} nice-to-have${goodN(it) === 1 ? '' : 's'})` : 'nothing yet (needs ' + mustKeys().filter(k => !hasT(it, k)).map(k => esc(lb(k))).filter(uniq).join(', ') + ')'}</p>`;
     if (now > 0 && now >= net) { stop = true; verdict = `${worth}<b style="color:var(--good)">Sell it now.</b> Going on is worth less on average (${esc(EL.exDiv(Math.max(0, net)))}).` }
     else if (net <= fresh) { stop = true; verdict = `${worth}<b style="color:var(--bad)">Throw it away.</b> ${fresh > 0 ? 'A new base is worth more on average.' : "From here it costs more than it's likely to sell for."}` }
     else verdict = `${worth}<b style="color:var(--good)">Keep going.</b> Worth about ${esc(EL.exDiv(net))} on average after costs.` }
@@ -1072,8 +1113,8 @@ function renderGuide() {
   let ask = 'What did you get?', ans = '';
   if (['trans', 'aug', 'regal', 'exalt'].includes(d.a)) {
     const sd = d.om?.sinEx || d.om?.sinCor ? 'P' : d.om?.dexEx || d.om?.dexCor ? 'S' : null, x0 = clone(it); if (d.a === 'trans') x0.r = 'm'; if (d.a === 'regal') x0.r = 'r';
-    const can = new Set(pool(x0, { side: sd }).map(p => p[0])), w = missing(it).filter(k => k[0] === 'N' && can.has(k));
-    ans = w.map(k => `<button class="btn" data-got="${esc(k)}">${esc(label(k))} T${TGT[k] + 1}${TGT[k] ? '+' : ''}</button>`).join('') + `<button class="btn alt" id="g-did">${w.length ? 'Something else' : 'Enter the mod'}</button>` }
+    const can = new Set(pool(x0, { side: sd }).map(p => p[0])), w = missing(it).filter(k => k[0] === 'N' && can.has(k)), rs = resT() ? [...can].filter(k => TGT[k] == null && tiersOf(k).some(m => m.lvl <= ILVL() && wants(it, [k, m.lvl]))) : [];
+    ans = w.map(k => `<button class="btn" data-got="${esc(k)}">${esc(label(k))} T${TGT[k] + 1}${TGT[k] ? '+' : ''}</button>`).join('') + rs.map(k => `<button class="btn" data-res="${esc(k)}">${esc(label(k))} ${tiersOf(k).filter(m => m.lvl <= ILVL() && wants(it, [k, m.lvl])).pop().text.match(/\d+/)[0]}%+</button>`).join('') + `<button class="btn alt" id="g-did">${w.length || rs.length ? 'Something else' : 'Enter the mod'}</button>` }
   else if (whichStep(d)) { ask = d.a === 'frac' ? 'Which mod did it lock?' : 'Which mod did it remove?'; ans = whichMods(d, it).map(([m, i]) => `<button class="btn alt" data-gone="${i}">${esc(label(m.k))} T${tierNo(m.k, m.lvl)}</button>`).join('') }
   else if (sureStep(d)) { ask = ''; ans = '<button class="btn" id="g-did">Done</button>' }
   else { ask = ''; ans = '<button class="btn" id="g-did">Enter the result</button>' }
@@ -1081,7 +1122,7 @@ function renderGuide() {
     ${stop ? `<button id="g-restart" data-main="1" hidden></button><details class="fold"><summary>Keep going anyway</summary><div>` : ''}
     <div class="sc"><div class="n"><span>Step ${L.length + 1}</span><span>${price ? esc(EL.exDiv(price)) : ''}</span></div>
       <div class="u">${d.a === 'scrap' ? 'Start over on ' : ''}${esc(nm.main)}${nm.om.length ? ` + ${nm.om.map(esc).join(' + ')}` : ''}</div>
-      ${marks}<p>${esc(ans.includes('data-got') ? lookFor(d, it).replace(/Looking for:.*$/, '') : shortList(lookFor(d, it)).trim())}${od != null && od < .995 ? ` <b>${pc(od)}</b> chance to hit one you want.` : ''}</p>${on}</div>
+      ${marks}<p>${esc(/data-(got|res)/.test(ans) ? lookFor(d, it).replace(/Looking for:.*$/, '') : shortList(lookFor(d, it)).trim())}${od != null && od < .995 ? ` <b>${pc(od)}</b> chance to hit one you want.` : ''}</p>${on}${resT() && it.mods.length ? `<p class="note" style="margin-top:8px">Resistance: about ${Math.round(it.mods.reduce((a, x) => a + resVal(x), 0))}% of ${resT().tot}%</p>` : ''}</div>
     ${ask ? `<div class="ask">${ask}</div>` : '<div style="height:12px"></div>'}<div class="ans">${ans}</div><div id="g-entry"></div><button class="btn alt" id="g-sim" ${stop ? 'style="width:100%;margin-top:9px"' : 'hidden'}>Practice roll</button>${stop ? '</div></details>' : ''}
     ${foot.replace('__R__', !stop && L.length ? '<button class="btn alt" id="g-restart">Start over</button>' : '')}`;
   bindGuide(d, s2);
@@ -1099,6 +1140,7 @@ function bindGuide(d, s2) {
   if (!d) return;
   const box0 = $('g-box');
   box0.querySelectorAll('[data-got]').forEach(b => b.onclick = () => { const k = b.dataset.got, x = clone(ITEM), lvl = tiersOf(k)[TGT[k]].lvl; if (d.a === 'trans') x.r = 'm'; if (d.a === 'regal') x.r = 'r'; x.mods.push({ k, lvl }); guideCommit(x, d, s2, `+ ${label(k)} T${tierNo(k, lvl)}`) });
+  box0.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { $('g-did').click(); $('g-mod').value = b.dataset.res; $('g-mod').onchange(); $('g-entry').scrollIntoView({ behavior: 'smooth', block: 'center' }) });
   box0.querySelectorAll('[data-gone]').forEach(b => b.onclick = () => { const i = +b.dataset.gone, x = clone(ITEM), m = x.mods[i];
     if (d.a === 'frac') { m.f = 1; return guideCommit(x, d, s2, `fractured ${label(m.k)}`) }
     x.mods.splice(i, 1); if (d.a === 'ess') x.mods.push({ k: d.e.key, lvl: d.e.mlvl, e: 1 }); guideCommit(x, d, s2, `− ${label(m.k)}${d.a === 'ess' ? `, + ${label(d.e.key)}` : ''}`) });
@@ -1150,11 +1192,12 @@ let NEWK = new Set(), GHOST = [];
 function renderBench() {
   if (!B || !ITEM) return;
   const it = ITEM, rar = { n: 'Normal', m: 'Magic', r: 'Rare' }[it.r];
-  const modLine = x => `<li class="${x.f ? 'fr' : ''}${x.d ? ' de' : ''}${NEWK.has(x.k + '|' + x.lvl) ? ' new' : ''}"><span>${esc(tiersOf(x.k).find(m => m.lvl === x.lvl)?.text || label(x.k))}${x.f ? ' <em>Fractured</em>' : ''}${x.d ? ' <em>Desecrated</em>' : ''}${x.e ? ' <em>Essence</em>' : ''}${x.b ? ' <em>Bloodforged</em>' : ''}</span><b class="${TGT[x.k] != null && x.lvl >= need(x.k) ? 't1' : 'tl'}">${side(x.k)} T${tierNo(x.k, x.lvl)}</b></li>`;
+  const modLine = x => `<li class="${x.f ? 'fr' : ''}${x.d ? ' de' : ''}${NEWK.has(x.k + '|' + x.lvl) ? ' new' : ''}"><span>${esc(tiersOf(x.k).find(m => m.lvl === x.lvl)?.text || label(x.k))}${x.f ? ' <em>Fractured</em>' : ''}${x.d ? ' <em>Desecrated</em>' : ''}${x.e ? ' <em>Essence</em>' : ''}${x.b ? ' <em>Bloodforged</em>' : ''}</span><b class="${isHit(it, x) ? 't1' : 'tl'}">${side(x.k)} T${tierNo(x.k, x.lvl)}</b></li>`;
+  const rv = resT(), rn = rv && it.mods.reduce((a, x) => a + resVal(x), 0);
   $('b-item').innerHTML = `<div class="name" style="color:${it.r === 'r' ? 'var(--rare)' : it.r === 'm' ? 'var(--magic)' : 'var(--ink)'}">${esc(B.name)}</div>
     <div class="note" style="margin:0">${rar} · ilvl ${ILVL()}${SPENT ? ` · spent ${esc(EL.exDiv(SPENT))}` : ''}</div>
     <ul class="mods">${B.imp ? `<li style="opacity:.75"><span>${esc(B.imp)} <em>Implicit</em></span></li>` : ''}${it.mods.map(modLine).join('')}${GHOST.map(t => `<li class="gone"><span>${esc(t)}</span></li>`).join('')}${it.hid ? `<li class="de"><span>Hidden desecrated ${it.hid.s === 'P' ? 'prefix' : 'suffix'}${it.hidQ?.length ? ` · ${it.hidQ.length} more to go` : ''}</span></li>` : ''}${!it.mods.length && !it.hid ? '<li><span style="color:var(--dim)">No mods yet</span></li>' : ''}</ul>
-    <div class="note" style="margin-top:6px">${Object.keys(TGT).length ? (missing(it).length ? `Missing: ${missing(it).map(k => esc(label(k))).join(', ')}` : 'All targets hit!') : ''}</div>${it.hid ? wosHTML() : ''}`;
+    <div class="note" style="margin-top:6px">${Object.keys(TGT).length ? (missing(it).length ? `Missing: ${missing(it).map(k => esc(lb(k))).filter(uniq).join(', ')}` : 'All targets hit!') : ''}${rv ? ` · Resistance about ${Math.round(rn)}% of ${rv.tot}%` : ''}</div>${it.hid ? wosHTML() : ''}`;
   bindWos(); NEWK = new Set(); GHOST = [];
   // while revealing, or once corrupted, the currency controls are hidden: only what you can do now is shown
   const busy = !!it.hid, dead = !it.hid && it.corr; $('b-ctrl').hidden = busy || dead; $('b-state').hidden = !(busy || dead);
@@ -1188,7 +1231,7 @@ function fx(kind, party) { const card = $('b-item').closest('.res'); card.classL
 // Well of Souls, inside the item card: 3 options (Abyssal Echoes: one reroll), pick one
 let WOS = null;
 function wosHTML() { if (!WOS || WOS.hid !== ITEM.hid) WOS = { hid: ITEM.hid, opts: revealOptions(ITEM) };
-  const tg = o => TGT[o[0]] != null && o[1] >= need(o[0]);
+  const tg = o => wants(ITEM, o);
   return `<div class="wos"><b style="color:var(--gold)">Well of Souls: pick one</b>${WOS.opts.map((o, i) => `<button class="opt" data-wos="${i}" style="animation-delay:${i * 90}ms"><span>${esc(tiersOf(o[0]).find(m => m.lvl === o[1])?.text || label(o[0]))}</span>${tg(o) ? '<b class="t1">Target</b>' : `<b class="tl">T${tierNo(o[0], o[1])}</b>`}</button>`).join('')}${ITEM.hid.echo ? '<button class="btn alt" id="b-echo" style="margin-top:8px;width:100%">Abyssal Echoes: reroll once</button>' : ''}</div>` }
 function bindWos() { document.querySelectorAll('#b-item [data-wos]').forEach(b => b.onclick = () => { HIST.push([clone(ITEM), SPENT]); const o = WOS.opts[+b.dataset.wos]; applyReveal(ITEM, o); WOS = null;
     const done0 = Object.keys(TGT).length && !missing(HIST[HIST.length - 1][0]).length; NEWK = new Set([o[0] + '|' + o[1]]);
@@ -1212,7 +1255,7 @@ function odds() {
   }
   if (args.a === 'bone') { // chance the reveal offers each desecrated target
     const N = 3000, hits = {}; for (const k of T) hits[k] = 0;
-    for (let i = 0; i < N; i++) { const it = clone(ITEM); ACT.bone.run(it, args.t, args.om); let o = revealOptions(it); let got = new Set(o.filter(x => TGT[x[0]] != null && x[1] >= need(x[0])).map(x => x[0])); if (!got.size && it.hid.echo) { o = revealOptions(it); got = new Set(o.filter(x => TGT[x[0]] != null && x[1] >= need(x[0])).map(x => x[0])) } got.forEach(k => hits[k]++) }
+    for (let i = 0; i < N; i++) { const it = clone(ITEM); ACT.bone.run(it, args.t, args.om); let o = revealOptions(it); let got = new Set(o.filter(x => wants(it, x)).map(x => x[0])); if (!got.size && it.hid.echo) { o = revealOptions(it); got = new Set(o.filter(x => wants(it, x)).map(x => x[0])) } got.forEach(k => hits[k]++) }
     const dT = T.filter(k => k[0] === 'D');
     el.innerHTML = dT.length ? `<ul class="odds">${dT.map(k => `<li><span>Offered ${esc(label(k))}</span><b>${pc(hits[k] / N)}</b></li>`).join('')}</ul>` : '<p class="note">Pick a desecrated mod to see reveal odds.</p>'; return;
   }
@@ -1255,7 +1298,7 @@ $('b-reset').onclick = resetBench;
 function reveal() { let opts = revealOptions(ITEM); showReveal(opts, ITEM.hid.echo) }
 function showReveal(opts, canEcho) {
   $('b-revealbox').hidden = false;
-  $('b-revealbox').innerHTML = `<h3>Well of Souls: pick one</h3>${opts.map((o, i) => `<button class="opt" data-i="${i}"><span>${esc(tiersOf(o[0]).find(m => m.lvl === o[1])?.text || label(o[0]))}</span>${TGT[o[0]] != null && o[1] >= need(o[0]) ? '<b class="t1">Target</b>' : ''}</button>`).join('')}${canEcho ? '<button class="btn alt" id="b-echo" style="margin-top:8px">Use Abyssal Echoes (reroll once)</button>' : ''}`;
+  $('b-revealbox').innerHTML = `<h3>Well of Souls: pick one</h3>${opts.map((o, i) => `<button class="opt" data-i="${i}"><span>${esc(tiersOf(o[0]).find(m => m.lvl === o[1])?.text || label(o[0]))}</span>${wants(ITEM, o) ? '<b class="t1">Target</b>' : ''}</button>`).join('')}${canEcho ? '<button class="btn alt" id="b-echo" style="margin-top:8px">Use Abyssal Echoes (reroll once)</button>' : ''}`;
   $('b-revealbox').onclick = e => { const b = e.target.closest('.opt'); if (b) { HIST.push([clone(ITEM), SPENT]); applyReveal(ITEM, opts[+b.dataset.i]); $('b-revealbox').hidden = true; renderBench() } if (e.target.id === 'b-echo') { ITEM.hid.echo = false; showReveal(revealOptions(ITEM), false) } };
 }
 // manual mode: make the bench match what actually happened in game

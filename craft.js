@@ -719,13 +719,16 @@ function guideCommit(newItem, d, s2, note) {
 function renderGuide() {
   const box = $('g-box'); if (!GUIDE) { box.innerHTML = ''; return }
   const rt = GUIDE.rt, it = ITEM;
+  // a bought base isn't free: restarting means buying another, so its price counts toward starting over
+  const bpKey = rt.cfg?.buy ? 'bp:' + B.name + '|' + rt.cfg.buy : '', bp = bpKey ? +store.get(bpKey, 0) || 0 : 0;
   const head = `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 style="margin:0">Step by step</h3><button class="copy" id="g-stop">Stop</button></div>
-    <p class="note" style="margin:2px 0 8px">Try ${GUIDE.tries}${GUIDE.p > 0 ? ` · ${pc(GUIDE.p)} chance to finish` : ''}${SPENT ? ` · spent ${esc(EL.exDiv(SPENT))}` : ''}</p>
+    <p class="note" style="margin:2px 0 8px">Try ${GUIDE.tries}${GUIDE.p > 0 ? ` · ${pc(GUIDE.p)} per full try` : ''}${SPENT ? ` · spent ${esc(EL.exDiv(SPENT))}` : ''}</p>
+    ${bpKey ? `<div class="row" style="align-items:center;margin:0 0 8px;gap:8px"><label for="g-bp" style="margin:0;flex:1;font-weight:500">Base price</label><input id="g-bp" type="number" inputmode="decimal" min="0" step="any" value="${bp || ''}" style="flex:0 0 90px"><span class="note" style="margin:0">ex</span></div>${bp ? '' : '<p class="note" style="margin:-4px 0 8px">Add it so the guide knows when to start over.</p>'}` : ''}
     ${GUIDE.log.length ? `<ol class="pl" style="margin:0 0 8px;color:var(--dim)">${GUIDE.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol>` : ''}`;
   const restartBtn = `<button class="btn" id="g-restart" style="width:100%;margin-top:8px">New base</button>`;
   if (allHit(it)) { box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}<div class="loot" data-r="5" style="--rc:#ff9a1f"><div class="rw">Done!</div><div class="sub">Every target hit</div></div><p>Stop here.${GUIDE.tries > 1 ? ` Took ${GUIDE.tries} tries.` : ''}</p></div></div>`; bindGuide(); return }
   const s2 = { ...GUIDE.st }, d = rt.next(clone(it), s2);
-  const N = 400, dead = GUIDE.log.length && d ? deadEnd(rt, it) : '', cont = d && !dead && GUIDE.log.length ? playOut(rt, it, GUIDE.st, N) : null, fresh = GUIDE.p > 0 ? GUIDE.cost / GUIDE.p : Infinity;
+  const N = 400, dead = GUIDE.log.length && d ? deadEnd(rt, it) : '', cont = d && !dead && GUIDE.log.length ? playOut(rt, it, GUIDE.st, N) : null, fresh = GUIDE.p > 0 && (!bpKey || bp) ? (GUIDE.cost + bp) / GUIDE.p : Infinity;
   const CALL = '<b style="color:var(--bad)">Start over.</b> ', KEEP = '<b style="color:var(--good)">Keep going.</b> ';
   let verdict = '', stop = false;
   if (!d) { stop = true; verdict = `${CALL}Nothing left to try. Still missing ${missing(it).map(k => esc(label(k))).join(', ')}.` }
@@ -755,6 +758,7 @@ function renderGuide() {
 function bindGuide(d, s2) {
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
   on('g-stop', () => { GUIDE = null; renderGuide() });
+  const bpi = $('g-bp'); if (bpi && GUIDE?.rt?.cfg?.buy) bpi.onchange = () => { store.set('bp:' + B.name + '|' + GUIDE.rt.cfg.buy, +bpi.value || 0); renderGuide() };
   on('g-restart', () => { GUIDE.tries++; GUIDE.st = {}; GUIDE.log = []; GUIDE.stack = []; resetBench(); if (GUIDE.start) { ITEM = clone(GUIDE.start); renderBench() } renderGuide() });
   on('g-undo', () => { const h = GUIDE.stack.pop(); if (!h) return; ITEM = h.item; SPENT = h.spent; GUIDE.st = h.st; GUIDE.log.length = h.log; renderBench(); renderGuide() });
   if (!d) return;

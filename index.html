@@ -33,6 +33,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Cinzel,serif;line-height:1.1;margin:0;color:var(--gold)}
+h3{font-family:'Alegreya Sans',sans-serif;font-weight:700;font-size:19px;line-height:1.2}
 button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -89,7 +90,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 57 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 58 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -277,20 +278,20 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
       <div id="d-res"></div>
     </div>
   </details>
-  <label for="c-q">Mods you want (up to 3 prefixes, 3 suffixes, 1 desecrated)</label>
+  <label for="c-q">Mods you want</label>
   <input type="search" id="c-q" placeholder="Filter, e.g. life, resistance, spell">
   <div id="c-picked"></div>
   <div id="c-flash" class="err" hidden></div>
   <div id="c-mods"></div>
   <label for="c-need">Count the craft as done when</label>
   <select id="c-need"><option value="all">Every mod I picked has landed</option><option value="1">All but one have landed</option></select>
-  <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="c-frombench" style="width:22px;height:22px"> Start from the item on the bench (a base you bought with mods already on it: copy it there with “Match my item” first)</label>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="c-frombench" style="width:22px;height:22px;flex:none"> Start from the item on the bench</label>
   <div class="row" style="position:sticky;bottom:0;background:var(--bg);padding:8px 0;z-index:3"><button class="btn" id="go-craft" disabled>Find the best way to craft it</button></div>
   <div id="r-craft"></div>
 
   <div id="bench">
     <h2 style="font-size:24px;margin-top:28px">Craft bench</h2>
-    <p class="note">Apply any currency, omen, essence, bone or fracture, and see your odds before each click. Roll it to practise, or use “Match my item” to copy what happened in game.</p>
+    <p class="note">Try currency on your item and see the odds first.</p>
     <div id="g-box"></div>
     <div class="res" style="margin-top:10px"><div class="top" id="b-item"></div>
     <div class="body">
@@ -386,7 +387,7 @@ ul.odds{list-style:none;padding:0;margin:10px 0 0}ul.odds li{display:flex;justif
 .plan{border:1px solid var(--line);border-radius:12px;margin-top:14px;overflow:hidden}
 .plan .ph{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 14px;background:var(--p2)}
 .plan .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 14px}
-.plan .kv div{font-size:13px;color:var(--dim)}.plan .kv b{display:block;font-size:20px;color:var(--ink);font-family:Cinzel,serif}
+.plan .kv div{font-size:13px;color:var(--dim)}.plan .kv b{display:block;font-size:21px;color:var(--ink);font-weight:700}
 .plan ol{margin:0;padding:10px 14px 12px 34px;border-top:1px solid var(--line)}
 .plan li{margin:4px 0}
 .bars>div{margin-top:12px}
@@ -1056,14 +1057,14 @@ function pfDraw(){
     return `<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-family:Cinzel,serif;color:var(--rare);font-size:17px">${esc(r.name)}</b><span style="color:${rc};font-size:13px;font-weight:700;white-space:nowrap">${rk}</span></div>
       <div class="note" style="margin:2px 0 0">${esc(r.why)}</div>
-      <div class="note" style="margin:4px 0 0;color:var(--ink)">${esc(r.base)} · ${r.mods.map(esc).join(' · ')}</div>
-      <div class="big" style="font-size:22px;margin-top:8px;color:${x.profit==null?'var(--dim)':pos?'var(--good)':'var(--bad)'}">${x.profit==null?'Sell price unknown':(pos?'+':'−')+esc(exDiv(Math.abs(x.profit)))+(pos?' profit each':' loss each')}</div>
+      <div class="note" style="margin:4px 0 0;color:var(--ink)">${esc(r.base)} · ${r.mods.map(m=>esc(window.cleanMod?cleanMod(m):m)).join(' · ')}</div>
+      <div style="font-size:22px;font-weight:700;margin-top:8px;color:${x.profit==null?'var(--dim)':pos?'var(--good)':'var(--bad)'}">${x.profit==null?'Sell price unknown':(pos?'+':'−')+esc(exDiv(Math.abs(x.profit)))+(pos?' profit each':' loss each')}</div>
       <div class="row" style="margin-top:6px;gap:14px;flex-wrap:wrap">
         <div><div class="note" style="margin:0">Cost to finish</div><b>${esc(exDiv(b.total))}</b></div>
         <div><div class="note" style="margin:0">Sells for</div><b>${x.sell!=null?esc(exDiv(x.sell)):'?'}</b></div>
         <div><div class="note" style="margin:0">Works per try</div><b>${b.p>=.1?Math.round(b.p*100):(b.p*100).toFixed(1)}%</b></div>
       </div>
-      <p class="note" style="margin:6px 0 0">About ${tries} tr${tries>1?'ies':'y'} on average. Unlucky (1 in 10): ${esc(exDiv(bad(b)))} spent.${x.n!=null?` ${x.n} listed${x.n<5?', so the price is a guess':x.n>200?', lots of competition':''}.`:''}</p>
+      <p class="note" style="margin:6px 0 0">About ${tries} tr${tries>1?'ies':'y'} · bad luck: ${esc(exDiv(bad(b)))}${x.n!=null?` · ${x.n} listed${x.n<5?' (price is a guess)':''}`:''}</p>
       <details style="margin-top:6px"><summary class="note" style="margin:0;color:var(--gold)">How to craft it</summary>
         ${b.buy?`<p class="note" style="margin:6px 0 0;color:var(--ink)">Buy a magic base with ${esc(b.buyName)} (about ${esc(exDiv(b.bp))}), then:</p>`:''}
         <ol class="pl" style="margin-top:6px">${(b.buy?b.steps.slice(1):b.steps).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
@@ -1089,7 +1090,7 @@ function pfRender(){
   $('pf-list').innerHTML=S.map(({e,i})=>{const p=pr(e),has=e.sell!=null,u=e.u||'div';
     return `<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px">
       <div style="font-family:Cinzel,serif;color:var(--rare);font-size:17px">${esc(e.base)} <span class="note">ilvl ${esc(e.ilvl)}</span></div>
-      <div class="note" style="margin-top:2px">${e.mods.map(esc).join(' · ')}</div>
+      <div class="note" style="margin-top:2px">${e.mods.map(m=>esc(window.cleanMod?cleanMod(m):m)).join(' · ')}</div>
       <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap">
         <div><div class="note" style="margin:0">Cost${e.buy?' + base':''}</div><b>${esc(exDiv(e.cost))}</b></div>
         <div><div class="note" style="margin:0">Sells for</div><b>${has?esc(exDiv(e.sell)):'?'}</b></div>

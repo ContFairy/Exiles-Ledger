@@ -616,7 +616,7 @@ let GPLANS = null;
 window.CRAFT_GUIDE = (name, ilvl, must, nice, n, rune) => withBase(name, ilvl, base => {
   TGT = {}; for (const k of [...must, ...nice]) { const a = availIdx(k); TGT[k] = a[Math.min(1, a.length - 1)] } MUST = must.slice(); NICE = new Set(nice); NEED_OVR = must.length + Math.min(n, nice.length);
   const P = plans(), xp = x => x.cost / Math.max(x.p, 1e-6), pick = (list, k) => list.map(rt => ({ rt, ...simulate(rt, 60) })).filter(x => x.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, k)
-    .map(x => { const s2 = simulate(x.rt, 600); return { rt: x.rt, ...s2 } }).filter(x => x.p > 0).sort((a, b) => xp(a) - xp(b))[0];
+    .map(x => { const s2 = simulate(x.rt, 2000); return { rt: x.rt, ...s2 } }).filter(x => x.p > 0).sort((a, b) => xp(a) - xp(b))[0];
   const scr = pick(P.filter(rt => !rt.start), 3), buy = pick(P.filter(rt => rt.start), 2);
   const f = k => fltOf(k), mf = must.map(f).filter(Boolean).concat(runeFlt()), nf = nice.map(f).filter(Boolean);
   const url = nn => `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(EL.LG?.league || 'Standard')}?q=${encodeURIComponent(JSON.stringify({ query: { status: { option: 'any' }, type: base.name, stats: [{ type: 'and', filters: mf }, ...(nn ? [{ type: 'count', value: { min: nn }, filters: nf }] : [])], filters: { type_filters: { filters: { rarity: { option: 'nonunique' } } } } }, sort: { price: 'asc' } }))}`;
@@ -627,7 +627,7 @@ window.CRAFT_GUIDE = (name, ilvl, must, nice, n, rune) => withBase(name, ilvl, b
 window.CRAFT_GUIDESTART = which => { const g = GPLANS, rt = g && g[which]; if (!rt) return false;
   for (const sl in BY) for (const su in BY[sl]) if (BY[sl][su].some(b => b.name === g.name)) { evClear(); window.CRAFT_LOAD({ rune: g.rune, slot: sl, sub: su, ilvl: g.ilvl, base: g.name, tgt: g.tgt, nice: g.nice });
     MUST = g.must.slice(); NEED_OVR = g.must.length + g.n; const el = $('c-need'); if (el) { needUI(); el.value = 'n' + g.n }
-    const d = simulate(rt, 300); startGuide({ rt, p: d.p, cost: d.cost }); return true }
+    const d = simulate(rt, 2000); startGuide({ rt, p: d.p, cost: d.cost }); return true }
   return false };
 // open a ready-made recipe in the planner
 window.CRAFT_OPEN = r => { for (const sl in BY) for (const su in BY[sl]) if (BY[sl][su].some(b => b.name === r.base)) { if ($('c-frombench')) $('c-frombench').checked = false; if ($('c-need')) $('c-need').value = 'all'; evClear(); return window.CRAFT_LOAD({ slot: sl, sub: su, ilvl: r.ilvl, base: r.base, tgt: r.t || { ...r.must, ...r.good }, nice: r.good ? Object.keys(r.good) : [] }) } return false };
@@ -681,56 +681,88 @@ const uiRune = () => $('c-rune')?.value || '';
 function fillRune(b, want) { const l = runesFor(b.cls), el = $('c-rune'); $('c-runerow').hidden = !l.length; el.innerHTML = '<option value="">None</option>' + l.map(r => `<option value="${esc(r)}">${esc(r)}: ${RUNES[r][1]} mods</option>`).join(''); el.value = l.includes(want) ? want : '' }
 const save = () => store.set('craft', { rune: uiRune(), slot: $('c-slot').value, sub: $('c-sub').value, base: $('c-base').value, ilvl: $('c-ilvl').value });
 let WANTRUNE = null;
-function onBase() { const b = curBase(); if (!b) return; fillRune(b, WANTRUNE ?? uiRune()); setup(b, uiRune()); TGT = {}; AUTO = new Set(); NICE = new Set(); evClear(); defUI(); $('c-fav').textContent = store.get('favs', []).some(f => f.base === b.name) ? '★' : '☆'; save(); renderMods(); resetBench() }
+function onBase() { const b = curBase(); if (!b) return; fillRune(b, WANTRUNE ?? uiRune()); setup(b, uiRune()); if (GUIDE) { GUIDE = null; renderGuide() } TGT = {}; AUTO = new Set(); NICE = new Set(); evClear(); defUI(); $('c-fav').textContent = store.get('favs', []).some(f => f.base === b.name) ? '★' : '☆'; save(); renderMods(); resetBench() }
 $('c-slot').onchange = () => { fillSub(); fillBase() };
 $('c-sub').onchange = () => fillBase(); $('c-base').onchange = onBase;
 $('c-ilvl').oninput = () => { save(); renderMods(); renderBench(); $('d-res').innerHTML = '' };
 $('c-rune').onchange = () => { const b = curBase(), t = TGT, n = NICE; onBase(); for (const k in t) if (tiersOf(k).length) { TGT[k] = t[k]; if (n.has(k)) NICE.add(k) } renderMods(); renderBench() };
 $('c-q').oninput = renderMods;
 $('c-fav').onclick = () => { const b = curBase(); if (!b) return; let f = store.get('favs', []); if (f.some(x => x.base === b.name)) f = f.filter(x => x.base !== b.name); else f.push({ slot: $('c-slot').value, sub: $('c-sub').value, base: b.name, ilvl: $('c-ilvl').value }); store.set('favs', f); $('c-fav').textContent = f.some(x => x.base === b.name) ? '★' : '☆'; renderFavs() };
-function renderFavs() { const f = store.get('favs', []); $('favs').innerHTML = f.length ? `<div style="width:100%;font-weight:700;margin-bottom:2px">Favourites</div>` + f.map((x, i) => `<button data-i="${i}">★ ${esc(x.base)} · ${esc(x.ilvl)}</button>`).join('') : '' }
+function renderFavs() { const f = store.get('favs', []); $('favs').innerHTML = f.length ? f.map((x, i) => `<button data-i="${i}">★ ${esc(x.base)}</button>`).join('') : '' }
 $('favs').onclick = e => { const b = e.target.closest('button'); if (!b) return; const x = store.get('favs', [])[+b.dataset.i]; if (!x) return; $('c-slot').value = x.slot; fillSub(x.sub); $('c-ilvl').value = x.ilvl; fillBase(x.base) };
 
 // ---------- UI: target picker
 const essFor = k => ESS.filter(e => e.key && groupOf(e.key) === groupOf(k) && e.key[1] === k[1]);
+let MTAB = 'top';
+const TABS = [['top', 'Popular'], ['P', 'Prefix'], ['S', 'Suffix'], ['x', 'Special']];
 function renderMods() {
-  if (!B) return; const q = $('c-q').value.toLowerCase().trim(), il = ILVL();
-  const row = k => { const tiers = tiersOf(k), on = k in TGT, f = tiers.find(m => m.fac)?.fac, ess = k[0] !== 'D' && essFor(k).length;
-    return `<div class="mod${on ? ' on' : ''}"><input type="checkbox" data-k="${esc(k)}" ${on ? 'checked' : ''} aria-label="${esc(label(k))}"><span>${esc(label(k))}${f ? ` <em class="fac">${FAC[f]}</em>` : ''}${ess ? ' <em class="essb">Essence</em>' : ''}</span>
-      <select data-t="${esc(k)}" aria-label="Minimum tier">${tiers.map((m, i) => `<option value="${i}" ${m.lvl > il ? 'disabled' : ''} ${TGT[k] === i ? 'selected' : ''}>T${i + 1}${m.lvl > il ? ' (ilvl ' + m.lvl + ')' : ''} ${esc(tierVal(m))}</option>`).join('')}</select></div>` };
-  const sec = (title, src, s) => { const ks = Object.keys(src).filter(k => side(k) === s && src[k].some(m => m.lvl <= il) && (!q || label(k).toLowerCase().includes(q) || k in TGT)).sort((a, b) => label(a).localeCompare(label(b)));
-    const picked = Object.keys(TGT).filter(k => k[0] === (src === DG ? 'D' : src === EG ? 'E' : src === BG ? 'B' : 'N') && side(k) === s).length;
-    return ks.length ? `<details class="grp" ${q || picked ? 'open' : ''}><summary><h3>${title} <span>${picked ? picked + ' picked' : ks.length + (ks.length > 1 ? ' mods' : ' mod')}</span></h3></summary>${ks.map(row).join('')}</details>` : '' };
-  $('c-mods').innerHTML = sec('Prefixes', NG, 'P') + sec('Suffixes', NG, 'S') + sec('Essence and alloy prefixes', EG, 'P') + sec('Essence and alloy suffixes', EG, 'S') + sec('Desecrated prefixes', DG, 'P') + sec('Desecrated suffixes', DG, 'S') + sec('Bloodforged suffixes (Bloodvial)', BG, 'S');
-  const ks = Object.keys(TGT).sort((a, b) => NICE.has(a) - NICE.has(b));
-  $('c-picked').innerHTML = ks.length ? ks.map(k => `<b data-nice="${esc(k)}" class="${NICE.has(k) ? 'nice' : ''}" role="button">${NICE.has(k) ? 'Nice: ' : 'Must: '}${k[0] === 'D' ? 'Desecrated ' : k[0] === 'B' ? 'Bloodforged ' : ''}${esc(label(k))} T${TGT[k] + 1}+</b>`).join('') + '<div class="note" style="width:100%;margin:2px 0 0">Tap a mod to switch must / nice to have.</div>' : '';
-  needUI();
-  $('go-craft').disabled = !Object.keys(TGT).length;
+  if (!B) return; const q = $('c-q').value.toLowerCase().trim(), il = ILVL(), all = [NG, EG, DG, BG];
+  const ok = (src, k) => k in TGT || src[k].some(m => m.lvl <= il) && (!q || label(k).toLowerCase().includes(q));
+  const chip = k => { const on = k in TGT, f = tiersOf(k).find(m => m.fac)?.fac;
+    return `<button type="button" class="mc ${on ? NICE.has(k) ? 'nice' : 'must' : ''}" data-k="${esc(k)}">${esc(label(k))}${on ? `<small>T${TGT[k] + 1}+</small>` : f ? `<small>${FAC[f]}</small>` : ''}</button>` };
+  const n = sd => Object.keys(TGT).filter(k => side(k) === sd && !NICE.has(k)).length;
+  const sec = (title, ks, sd) => ks.length ? `<h4 class="mh"><span>${title}</span>${sd && n(sd) ? `<span>${n(sd)} of 3</span>` : ''}</h4><div class="mcs">${ks.map(chip).join('')}</div>` : '';
+  const keys = (src, sd) => Object.keys(src).filter(k => side(k) === sd && ok(src, k)).sort((a, b) => label(a).localeCompare(label(b)));
+  const pr = k => window.prio ? window.prio(groupOf(k)) : 0, rank = k => 'SABCF'.indexOf(tierLetter(k));
+  const top = sd => { const l = keys(NG, sd).filter(k => k[0] === 'N').sort((a, b) => rank(a) - rank(b) || pr(b) - pr(a)); const best = l.filter(k => rank(k) < 2), out = (best.length >= 4 ? best : l).slice(0, 6);
+    return out.concat(Object.keys(TGT).filter(k => side(k) === sd && !out.includes(k))) };
+  const spec = () => sec('Essence and alloy prefixes', keys(EG, 'P')) + sec('Essence and alloy suffixes', keys(EG, 'S')) + sec('Desecrated prefixes', keys(DG, 'P')) + sec('Desecrated suffixes', keys(DG, 'S')) + sec('Bloodforged suffixes (Bloodvial)', keys(BG, 'S'));
+  $('c-tabs').innerHTML = TABS.map(([v, t]) => `<button data-t="${v}" aria-selected="${v === MTAB}">${t}</button>`).join(''); $('c-tabs').classList.toggle('on', !q);
+  const html = q ? sec('Prefixes', keys(NG, 'P'), 'P') + sec('Suffixes', keys(NG, 'S'), 'S') + spec() : MTAB === 'top' ? sec('Prefixes', top('P'), 'P') + sec('Suffixes', top('S'), 'S') : MTAB === 'x' ? spec() : sec(MTAB === 'P' ? 'Prefixes' : 'Suffixes', keys(NG, MTAB), MTAB);
+  $('c-mods').innerHTML = html || '<p class="lead">No mods here.</p>';
+  const ks = Object.keys(TGT), nn = ks.filter(k => NICE.has(k)).length;
+  $('c-picked').innerHTML = ks.length ? `<button id="c-tiers"><span>${ks.length - nn} must have${nn ? `, ${nn} nice to have` : ''}</span><span>Edit tiers</span></button>` : '';
+  if ($('c-tiers')) $('c-tiers').onclick = () => { drawPicked(); $('sh-pick').classList.add('on') };
+  if ($('sh-pick').classList.contains('on')) drawPicked();
+  needUI(); $('go-craft').disabled = !ks.length; CW?.refresh();
 }
-$('c-mods').addEventListener('change', e => {
-  const t = e.target;
-  if (t.dataset.k) { const k = t.dataset.k;
-    if (t.checked) {
-      const nS = Object.keys(TGT).filter(x => side(x) === side(k) && !NICE.has(x)).length;
-      if (nS >= 3) { NICE.add(k); flash(`Added as nice to have: there's only room for 3 ${side(k) === 'P' ? 'prefixes' : 'suffixes'}.`) }
-      if (k[0] === 'D' && Object.keys(TGT).some(x => x[0] === 'D')) { t.checked = false; return flash('Only one desecrated mod fits on an item.') }
-      if (k[0] === 'B' && Object.keys(TGT).some(x => x[0] === 'B')) { t.checked = false; return flash('Only one Bloodforged mod fits on an item.') }
-      if (Object.keys(TGT).some(x => groupOf(x) === groupOf(k))) { t.checked = false; return flash('That mod shares a group with one you already picked.') }
-      const il = ILVL(), ts = tiersOf(k), i = ts.findIndex(m => m.lvl <= il); TGT[k] = Math.min(ts.length - 1, i + Math.min(2, ts.filter(m => m.lvl <= il).length - 1));
-    } else { delete TGT[k]; AUTO.delete(k); NICE.delete(k) }
-    renderMods(); renderBench();
-  }
-  if (t.dataset.t) { TGT[t.dataset.t] = +t.value; renderMods(); renderBench() }
-});
+$('c-tabs').onclick = e => { const b = e.target.closest('button'); if (b) { MTAB = b.dataset.t; renderMods() } };
+const sideFull = k => Object.keys(TGT).filter(x => x !== k && side(x) === side(k) && !NICE.has(x)).length >= 3;
+function addMod(k) {
+  if (k[0] === 'D' && Object.keys(TGT).some(x => x[0] === 'D')) return flash('Only one desecrated mod fits on an item.');
+  if (k[0] === 'B' && Object.keys(TGT).some(x => x[0] === 'B')) return flash('Only one Bloodforged mod fits on an item.');
+  if (Object.keys(TGT).some(x => groupOf(x) === groupOf(k))) return flash('That mod shares a group with one you already picked.');
+  if (sideFull(k)) { NICE.add(k); flash(`Added as nice to have: there's only room for 3 ${side(k) === 'P' ? 'prefixes' : 'suffixes'}.`) }
+  const il = ILVL(), ts = tiersOf(k), i = ts.findIndex(m => m.lvl <= il); TGT[k] = Math.min(ts.length - 1, i + Math.min(2, ts.filter(m => m.lvl <= il).length - 1)) }
+const dropMod = k => { delete TGT[k]; AUTO.delete(k); NICE.delete(k) };
+// tap once: must have, twice: nice to have, three times: off
+$('c-mods').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
+  if (!(k in TGT)) addMod(k); else if (NICE.has(k)) dropMod(k); else NICE.add(k);
+  renderMods(); renderBench() });
+function drawPicked() { const il = ILVL(), ks = Object.keys(TGT).sort((a, b) => NICE.has(a) - NICE.has(b));
+  $('pk-list').innerHTML = ks.map(k => `<div class="pk"><b>${k[0] === 'D' ? 'Desecrated: ' : k[0] === 'B' ? 'Bloodforged: ' : ''}${esc(label(k))}</b><div class="r"><button class="${NICE.has(k) ? 'nice' : 'must'}" data-nice="${esc(k)}">${NICE.has(k) ? 'Nice' : 'Must'}</button>
+    <select data-t="${esc(k)}" aria-label="Lowest tier you want">${tiersOf(k).map((m, i) => `<option value="${i}" ${m.lvl > il ? 'disabled' : ''} ${TGT[k] === i ? 'selected' : ''}>T${i + 1}+ ${m.lvl > il ? '(ilvl ' + m.lvl + ') ' : ''}${esc(tierVal(m))}</option>`).join('')}</select><button data-rm="${esc(k)}" aria-label="Remove ${esc(label(k))}">✕</button></div></div>`).join('') || '<p class="note">Nothing picked.</p>' }
+$('pk-list').addEventListener('change', e => { const t = e.target; if (t.dataset.t) { TGT[t.dataset.t] = +t.value; renderMods(); renderBench() } });
+$('pk-list').addEventListener('click', e => { const n = e.target.closest('[data-nice]'), x = e.target.closest('[data-rm]'); if (!n && !x) return;
+  if (x) dropMod(x.dataset.rm); else { const k = n.dataset.nice; if (!NICE.has(k)) NICE.add(k); else if (sideFull(k)) return flash(`Only 3 ${side(k) === 'P' ? 'prefixes' : 'suffixes'} can be must-haves.`); else NICE.delete(k) }
+  renderMods(); renderBench() });
 // "Count it done when": with nice-to-haves, it's every must-have plus N of them
 function needUI() { const el = $('c-need'); if (!el) return; const cur = el.value, n = Math.min(NICE.size, 5);
-  const want = n ? Array.from({ length: n }, (_, i) => [`n${i + 1}`, `Must-haves + ${i + 1} nice to have${i ? 's' : ''}`]) : [['all', 'Every mod I picked has landed'], ['1', 'All but one have landed']];
+  const want = n ? Array.from({ length: n }, (_, i) => [`n${i + 1}`, `The must-haves + ${i + 1} nice`]) : [['all', 'Every mod I picked'], ['1', 'All but one']];
+  $('c-needrow').hidden = Object.keys(TGT).length < 2;
   if (el.dataset.k !== want.map(w => w[0]).join()) { el.innerHTML = want.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join(''); el.dataset.k = want.map(w => w[0]).join(); el.value = want.some(w => w[0] === cur) ? cur : want[0][0] } }
-$('c-picked').addEventListener('click', e => { const b = e.target.closest('[data-nice]'); if (!b) return; const k = b.dataset.nice;
-  if (NICE.has(k)) { if (Object.keys(TGT).filter(x => side(x) === side(k) && !NICE.has(x)).length >= 3) return flash(`Only 3 ${side(k) === 'P' ? 'prefixes' : 'suffixes'} can be must-haves.`); NICE.delete(k) }
-  else { if (Object.keys(TGT).filter(x => !NICE.has(x)).length <= 1) return flash('Keep at least one must-have.'); NICE.add(k) }
-  renderMods(); renderBench() });
-function flash(msg) { const n = $('c-flash'); n.textContent = msg; n.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => n.hidden = true, 3500) }
+function flash(msg) { UI.toast(msg) }
+$('c-need').addEventListener('change', () => { if (CW.i === 2) ensurePlans() });
+$('c-from').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('c-frombench').checked = b.dataset.f === '1'; fromUI(); ensurePlans() };
+const fromUI = () => $('c-from').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', (b.dataset.f === '1') === FROMBENCH()));
+$('c-defbox').onclick = () => $('sh-def').classList.add('on');
+UI.slotTiles($('c-slots'), $('c-slot'));
+
+// ---------- the four steps: item, mods, plan, craft
+let CARDS = [], PSEL = 0, PLSIG = '', RUNID = 0, BUSY = false;
+const planSig = () => JSON.stringify([B?.name, uiRune(), ILVL(), Object.entries(TGT).sort(), [...NICE].sort(), $('c-need').value, FROMBENCH() && ITEM, EL.LG?.league, Object.keys(EL.PX).length > 0]);
+function ensurePlans() { if (planSig() !== PLSIG) $('go-craft').click() }
+const hasMust = () => Object.keys(TGT).some(k => !NICE.has(k));
+const CW = UI.wizard($('wz-craft'), ['Item', 'Mods', 'Plan', 'Craft'], {
+  block: i => i === 2 && !hasMust() ? { msg: Object.keys(TGT).length ? 'Pick at least one must have.' : 'Pick a mod first.', to: 1 } : null,
+  enter: i => { if (i === 2) { $('c-from').parentElement.hidden = false; $('c-from').hidden = !ITEM?.mods.length && !FROMBENCH(); fromUI(); ensurePlans() } else if (BUSY) { RUNID++; BUSY = false; PLSIG = ''; $('r-craft').innerHTML = '' }
+    if (i === 3) craftMode() },
+  next: i => i === 0 ? { t: 'Pick mods', off: !B } : i === 1 ? { t: 'Show me plans', off: !hasMust() } : i === 2 ? { t: BUSY ? 'Working it out…' : 'Start crafting', off: BUSY || !CARDS[PSEL]?.rt.next }
+    : GUIDE ? $('g-sim') && !$('g-restart')?.dataset.main ? { t: 'Practice roll' } : { t: 'New base' } : { t: $('b-roll').textContent, off: $('b-roll').disabled || $('b-ctrl').hidden },
+  fwd: i => { if (i < 2) return false; if (i === 2) { const r = CARDS[PSEL]; ladEV(r.rt); startGuide(r) } else (GUIDE ? $('g-restart')?.dataset.main ? $('g-restart') : $('g-sim') || $('g-restart') : $('b-roll'))?.click(); return true } });
+window.CRAFT_STEP = i => CW.go(i);
+// step 4 is the guide when one is running (bench folded under it), otherwise the practice bench
+function craftMode() { document.body.dataset.guide = GUIDE ? 1 : 0; $('g-title').textContent = GUIDE ? B.name : 'Practice bench'; $('bench-d').open = !GUIDE || !!ITEM?.hid; CW.refresh() }
 
 // ---------- Defence target solver
 // Item defence = (base + flat) x (1 + local increased%) x (1 + quality%). Uses minimum rolls so the result is guaranteed.
@@ -796,34 +828,37 @@ $('d-go').onclick = () => {
   $('d-res').innerHTML = `<div class="dres"><b class="big2">${r.picks.length ? `${r.picks.length} mod${r.picks.length > 1 ? 's' : ''} needed` : 'The base already does it'}</b>
     ${r.picks.length ? `<ul class="mods">${r.picks.map(p => `<li><span>${esc(p.t.m.text)}</span><b class="t2">T${tiersOf(p.g.k).indexOf(p.t.m) + 1}+</b></li>`).join('')}</ul>` : ''}
     <p style="margin:10px 0 0">Guaranteed: <b>${fmt(r.d)}</b> even on the worst rolls. Best rolls: ${fmt(r.hi)}. At ${q}% quality${runeTxt() ? `, with ${esc(runeTxt())}` : ', no runes'}.</p>
-    ${r.picks.length ? `<p class="note">Added to your mods as minimum tiers, so a higher tier also counts. It's the combination with the fewest prefixes and the best odds of rolling. Compare routes below to see the cost.</p>` : ''}</div>`;
+    ${r.picks.length ? `<p class="note">Added to your mods as minimum tiers, so a higher tier also counts. It's the combination with the fewest prefixes and the best odds of rolling. </p>` : ''}</div>`;
 };
+CW.go(0);
 ['d-ar', 'd-ev', 'd-es', 'd-q'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('d-go').click() }));
 
 // ---------- UI: planner
 const pc = p => p <= 0 ? '<0.1%' : p < .001 ? '<0.1%' : p < .1 ? +(p * 100).toFixed(1) + '%' : Math.round(p * 100) + '%';
 $('go-craft').onclick = async () => { evClear();
-  const el = $('r-craft'), wait = () => new Promise(r => setTimeout(r, 0));
+  // changing anything while it's still working starts a new run and drops this one
+  const run = ++RUNID, STOP = {}; BUSY = true; CARDS = []; PSEL = 0; PLSIG = planSig(); CW.refresh();
+  const el = $('r-craft'), wait = () => new Promise((r, no) => setTimeout(() => run === RUNID ? r() : no(STOP), 0));
+  try {
   // 1. try every combination of tools quickly, then re-run the most promising ones with many more crafts
   const P = plans(), first = [];
-  for (let i = 0; i < P.length; i++) { if (i % 10 === 0) { el.innerHTML = `<div class="prog" role="status">Trying ${P.length} ways to craft it… ${Math.round(i / P.length * 100)}%</div>`; await wait() } first.push({ rt: P[i], ...simulate(P[i], 120) }) }
+  for (let i = 0; i < P.length; i++) { if (i % 10 === 0) { el.innerHTML = `<div class="prog" role="status">Trying ${P.length} ways to make it… ${Math.round(i / P.length * 100)}%</div>`; await wait() } first.push({ rt: P[i], ...simulate(P[i], 120) }) }
   const xp = r => r.p > 0 ? r.cost / r.p : Infinity;
   // keep "from scratch" and each "buy a base with X" apart, so you can pick either
   const grpOf = r => r.rt.cfg?.buy || '', GROUPS = [...new Set(first.map(grpOf))].sort((a, b) => (a === '' ? -1 : b === '' ? 1 : 0)), FEAT = [];
-  const gName = g => g ? `Buy a base with ${label(g)}` : 'From scratch';
+  const gName = g => g ? `Buy one with ${label(g)}` : FROMBENCH() ? 'From your item' : 'From a white base';
   for (const g of GROUPS) {
     const F = first.filter(r => grpOf(r) === g), n = g ? 3 : 6;
     const top = [...new Set([...F.slice().sort((a, b) => b.p - a.p).slice(0, n), ...F.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, n)])], mid = [];
-    for (let i = 0; i < top.length; i++) { el.innerHTML = `<div class="prog" role="status">${esc(gName(g))}: fine-tuning with extra omens… ${i + 1}/${top.length}</div>`; await wait();
+    for (let i = 0; i < top.length; i++) { el.innerHTML = `<div class="prog" role="status">Fine-tuning the best ones… ${i + 1}/${top.length}</div>`; await wait();
       for (const v of [{}, { hom: 1 }, { gr: 1 }, { hom: 1, gr: 1 }]) { const rt = Object.keys(v).length ? Object.assign(smartPlan({ ...top[i].rt.cfg, ...v }), top[i].rt.start ? { start: top[i].rt.start } : {}) : top[i].rt; mid.push({ rt, ...simulate(rt, 400) }) } }
     const cand = [...new Set([...mid.slice().sort((a, b) => b.p - a.p).slice(0, g ? 3 : 5), ...mid.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b)).slice(0, g ? 3 : 5)])], fin = [];
-    for (let i = 0; i < cand.length; i++) { el.innerHTML = `<div class="prog" role="status">${esc(gName(g))}: checking the best ${cand.length} closely… ${i + 1}/${cand.length}</div>`; await wait(); fin.push({ rt: cand[i].rt, ...simulate(cand[i].rt, 2000) }) }
+    for (let i = 0; i < cand.length; i++) { el.innerHTML = `<div class="prog" role="status">Double-checking the winners… ${i + 1}/${cand.length}</div>`; await wait(); fin.push({ rt: cand[i].rt, ...simulate(cand[i].rt, 2000) }) }
     const bOdds = fin.slice().sort((a, b) => (b.p - a.p) || (a.cost - b.cost))[0], bVal = fin.filter(r => r.p > 0).sort((a, b) => xp(a) - xp(b))[0];
     // cheapest to finish comes first; the highest-odds plan is kept, folded away, only if it's a different plan
     if (bVal) FEAT.push({ ...bVal, tag: 'Cheapest to finish', grp: g });
     if (bOdds && bOdds.p > 0 && bOdds.rt !== bVal?.rt && bOdds.p > (bVal?.p || 0) * 1.1) FEAT.push({ ...bOdds, tag: 'Highest odds per try', grp: g, alt: 1 });
   }
-  const SHOWN = [...new Set(FEAT.map(r => r.grp))];
   el.innerHTML = '<div class="prog" role="status">Comparing single-tool routes…</div>'; await wait();
   {
     let R = FROMBENCH() ? [] : routes().map(rt => ({ rt, ...simulate(rt, 2500) }));
@@ -833,26 +868,19 @@ $('go-craft').onclick = async () => { evClear();
     const best = R.filter(r => r.p > 0).sort((a, b) => exp(a) - exp(b))[0];
     const T = Object.keys(TGT), col = ['var(--magic)', 'var(--rare)', 'var(--gold)', 'var(--good)', 'var(--uniq)'];
     const tot = r => hasPx && r.p > 0 ? esc(EL.exDiv(exp(r))) : '?', odds = p => p >= .1 ? Math.round(p * 100) + '%' : p > 0 ? `1 in ${Math.round(1 / p)}` : '0';
-    el.innerHTML = `<div class="res"><div class="top">
-      <div class="name" style="color:var(--rare);font-size:20px">${esc(B.name)} · ilvl ${ILVL()}</div>
-      ${FEAT.length ? '' : best ? `<p style="margin:6px 0 0">Cheapest: about <b>${tot(best)}</b> each.</p>` : `<p style="margin:6px 0 0">Almost no chance to hit all of these.</p>`}
-      ${NEEDN() < Object.keys(TGT).length ? `<p class="note" style="margin:4px 0 0">Done when ${NEEDN()} of ${Object.keys(TGT).length} mods land.</p>` : ''}
-      ${best || FEAT.length ? '' : (() => { const hard = T.map(k => [k, Math.max(...R.map(r => r.per[k]))]).sort((a, b) => a[1] - b[1]).slice(0, 2);
-        return `<p class="note" style="color:var(--ink)">Hardest: ${hard.map(([k, p]) => `${esc(label(k))} T${TGT[k] + 1}+ (${pc(p)})`).join(', ')}. Drop a mod, lower a tier, or buy a base that already has it.</p>` })()}
-    </div><div class="body">
-      ${SHOWN.length > 1 ? `<div class="note" style="margin:0 0 6px">How do you want to start?</div><div class="row" id="c-grp" style="flex-wrap:wrap;margin:0 0 12px">${SHOWN.map((g, i) => { const o = FEAT.find(r => r.grp === g && !r.alt); return `<button class="btn${i ? ' alt' : ''}" data-grp="${esc(g)}" style="flex:1 1 140px;line-height:1.2;padding:8px 10px">${esc(gName(g))}<br><small style="font-weight:500;opacity:.8">${o ? tot(o) : '?'} each${g ? ' + base' : ''}</small></button>` }).join('')}</div>` : ''}
-      ${FEAT.map(r => `${r.alt ? `<details class="plan" data-g="${esc(r.grp)}" ${r.grp !== SHOWN[0] ? 'hidden' : ''} style="margin:0 0 12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px"><summary class="note" style="margin:0">Better odds, costs more: ${tot(r)} each</summary>` : ''}<div class="plan" data-g="${esc(r.grp)}" ${r.grp !== SHOWN[0] ? 'hidden' : ''} style="border:1px solid ${r.alt ? 'var(--line)' : 'var(--gold)'};border-radius:12px;padding:12px;margin-bottom:12px">
-        <div class="kv" style="margin-top:0"><div>Works<b>${odds(r.p)}</b></div><div>Per try<b>${hasPx ? esc(EL.exDiv(r.cost)) : '?'}</b></div><div>Avg total<b>${tot(r)}</b></div></div>
-        ${r.rt.buyUrl ? '<p class="note" style="margin:6px 0 0">Plus the base, every try.</p>' : ''}
-        <ol style="margin-top:10px">${r.rt.steps().map(s => `<li>${esc(s)}</li>`).join('')}</ol>
-        <div class="row" style="margin-top:10px">${r.rt.buyUrl ? `<a class="btn alt" href="${esc(r.rt.buyUrl())}" target="_blank" rel="noopener" style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;text-decoration:none">Find the base</a>` : ''}<button class="btn" data-guide="${R.length + FEAT.indexOf(r)}" style="flex:1">Step by step</button></div></div>${r.alt ? '</details>' : ''}`).join('')}
-      ${FEAT.length && hasPx && NICE.size ? `<div class="plan" id="c-lad" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px"><h3 style="margin:0 0 4px">Selling it?</h3>
+    // cheapest plan per way of starting first, then the "costs more, fails less" ones
+    CARDS = FEAT.length ? [...FEAT.filter(r => !r.alt).sort((a, b) => (a.grp ? 1 : 0) - (b.grp ? 1 : 0) || exp(a) - exp(b)), ...FEAT.filter(r => r.alt)] : best ? [{ ...best, grp: '' }] : [];
+    const card = (r, i) => `<button class="pc" data-pc="${i}"${i > 2 ? ' hidden' : ''}><span><b>${r.alt ? 'Better odds: ' + esc(gName(r.grp).replace(/^./, c => c.toLowerCase())) : esc(gName(r.grp))}</b><small>Works ${odds(r.p)}${hasPx ? `, ${esc(EL.exDiv(r.cost))} a try` : ''}${r.rt.buyUrl ? ', plus the base' : ''}</small></span><span class="cost">${tot(r)}</span></button>`;
+    el.innerHTML = `${CARDS.length ? `<div class="pcs">${CARDS.map(card).join('')}</div>${CARDS.length > 3 ? `<button class="btn alt" id="pc-more" style="width:100%;margin-top:10px">Show ${CARDS.length - 3} more</button>` : ''}<div id="pl-d"></div>`
+      : (() => { const hard = T.map(k => [k, Math.max(...R.map(r => r.per[k]))]).sort((a, b) => a[1] - b[1]).slice(0, 2);
+        return `<div class="err" style="margin-top:0"><b>Almost no chance to hit all of these.</b><br>Hardest: ${hard.map(([k, p]) => `${esc(label(k))} T${TGT[k] + 1}+ (${pc(p)})`).join(', ')}. Drop a mod, lower a tier, or buy a base that already has it.</div>` })()}
+      ${FEAT.length && hasPx && NICE.size ? `<details class="fold" id="c-lad"><summary>Selling it?</summary>
         <p class="note" style="margin:0 0 6px">Price by how many nice to haves land. Check each and type the cheapest you'd match.</p>
         ${Array.from({ length: Math.min(NICE.size, 5) + 1 }, (_, i) => `<div class="row" style="align-items:center;gap:8px;margin-top:6px"><span style="flex:1">${i ? `+${i} nice` : 'Must only'}</span><a class="copy" href="${esc(ladUrl(i))}" target="_blank" rel="noopener" style="text-decoration:none">Check</a><input data-lad="${i}" type="number" inputmode="decimal" min="0" step="any" placeholder="Price" style="flex:0 0 90px"></div>`).join('')}
         <div class="row" style="align-items:center;gap:8px;margin-top:6px"><span style="flex:1">Prices in</span><select id="c-lad-u" style="flex:0 0 90px"><option value="div">div</option><option value="ex">ex</option></select></div>
         <div class="row" id="c-lad-bprow" style="align-items:center;gap:8px;margin-top:6px" hidden><span style="flex:1">Base price (ex)</span><input id="c-lad-bp" type="number" inputmode="decimal" min="0" step="any" style="flex:0 0 90px"></div>
-        <div id="c-lad-out" style="margin-top:10px"></div></div>` : ''}
-      ${FEAT.length && hasPx && !NICE.size ? `<div class="plan" id="c-pf" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px"><h3 style="margin:0 0 8px">Selling it?</h3><div>
+        <div id="c-lad-out" style="margin-top:10px"></div></details>` : ''}
+      ${FEAT.length && hasPx && !NICE.size ? `<details class="fold" id="c-pf"><summary>Selling it?</summary><div>
         <a class="btn alt" href="${esc(sellUrl())}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">See what it sells for</a>
         <p class="note" style="margin:6px 0 0">Go by the cheapest few listings.</p>
         <div class="row" style="margin-top:8px;align-items:flex-end">
@@ -862,8 +890,8 @@ $('go-craft').onclick = async () => { evClear();
         </div>
         <p class="note" id="c-pf-note" style="margin:6px 0 0"></p>
         <div id="c-pf-out" style="margin-top:6px"></div>
-        <button class="btn" id="c-pf-save" style="width:100%;margin-top:10px">Save to Craft for profit</button></div></div>` : ''}
-      <details style="margin-top:6px"><summary class="note" style="margin:6px 0;color:var(--gold)">More details</summary><h3 style="margin-top:10px">Other ways</h3>
+        <button class="btn" id="c-pf-save" style="width:100%;margin-top:10px">Save it</button></div></details>` : ''}
+      <details class="fold"><summary>More details</summary><div><h3>Other ways</h3>
       ${R.map(r => `<div class="plan"><b>${esc(r.rt.name)}</b>
         <div class="kv"><div>Works<b>${odds(r.p)}</b></div><div>Per try<b>${hasPx ? esc(EL.exDiv(r.cost)) : '?'}</b></div><div>Avg total<b>${tot(r)}</b></div></div>
         <ol>${r.rt.steps().map(s => `<li>${esc(s)}</li>`).join('')}</ol>
@@ -879,12 +907,9 @@ $('go-craft').onclick = async () => { evClear();
         <li>Desecration reveals use community-tested odds: a 50/50 side when both are open, and at item level 65+ at least one Abyssal lord option. Other tools assume more normal mods show up, which would make rerolls cheaper. GGG hasn't confirmed either.</li>
         <li>Catalysts with Omen of Catalysing Exaltation (rings and amulets) aren't modelled, because GGG hasn't published how much they boost the odds. Corruption (Vaal, Architect's, Orb of Sacrifice) happens after the craft and isn't covered either.</li>
         ${hasPx ? '<li>Costs use live prices and don\'t include the base.</li>' : '<li>Prices didn\'t load, so costs are hidden.</li>'}
-      </ul></details>
-      <div class="row">${FEAT.length ? '' : best && best.rt.next ? `<button class="btn" data-guide="${R.indexOf(best)}">Step by step</button>` : ''}</div>
-    </div></div>`;
-    el.querySelectorAll('#c-grp [data-grp]').forEach(b => b.onclick = () => { el.querySelectorAll('#c-grp [data-grp]').forEach(x => x.classList.toggle('alt', x !== b)); el.querySelectorAll('.plan[data-g]').forEach(c => c.hidden = c.dataset.g !== b.dataset.grp); pfGrp(b.dataset.grp) });
+      </ul></div></details>`;
     // craft to sell: cost of the cheapest plan in the chosen group vs the price the user enters
-    let pfG = SHOWN[0] || '';
+    let pfG = CARDS[0]?.grp || '';
     const D = () => EL.LG?.divine || 0, toEx = (v, u) => u === 'div' ? v * D() : v, fromEx = (x, u) => u === 'div' && D() ? x / D() : x;
     const r2 = v => +(v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
     const pfCost = g => { const o = FEAT.find(r => r.grp === g && !r.alt); return o && o.p > 0 ? exp(o) : null };
@@ -901,7 +926,7 @@ $('go-craft').onclick = async () => { evClear();
       const ends = ['Junk', 'Must-haves only', '+1', '+2', '+3', '+4', '+5'].map((t, i) => s2.dist[i] >= .005 ? `${t} ${pc2(s2.dist[i])}` : '').filter(Boolean).join(' · ');
       box.innerHTML = `<div style="font-size:20px;font-weight:700;color:${pr > 0 ? 'var(--good)' : 'var(--bad)'}">${pr > 0 ? '+' : '−'}${esc(EL.exDiv(Math.abs(pr)))} per try on average</div>
         <p class="note" style="margin:4px 0 0">Costs ${esc(EL.exDiv(s2.cost))} a try${bk && !bp ? ' plus the base' : ''} · pays off on ${pc2(s2.pay)} of tries</p><p class="note" style="margin:2px 0 0">How tries end: ${ends}</p>
-        <p class="note" style="margin:4px 0 0">Step by step now tells you when to sell, keep going or throw it away.</p>` }
+        <p class="note" style="margin:4px 0 0">The guide will tell you when to sell, keep going or throw it away.</p>` }
     if ($('c-lad')) { const D = () => EL.LG?.divine || 0, u = () => $('c-lad-u').value, a = store.get(ladKey(), []);
       $('c-lad-u').value = store.get('pfU', 'div');
       const fill = () => el.querySelectorAll('[data-lad]').forEach(n => { const v = +store.get(ladKey(), [])[+n.dataset.lad] || 0; n.value = v ? +(u() === 'div' && D() ? v / D() : v).toFixed(u() === 'div' ? 2 : 1) : '' });
@@ -922,9 +947,15 @@ $('go-craft').onclick = async () => { evClear();
           cost: c, buy: pfG ? label(pfG) : '', sell: sv === '' ? (old?.sell ?? null) : toEx(+sv, u), u, url: sellUrl(), t: Date.now() };
         store.set('profit', [e, ...L.filter(x => x.sig !== sig)].slice(0, 40)); window.pfRender?.(); $('c-pf-save').textContent = old ? 'Updated ✓' : 'Saved ✓' };
     }
+    const pick = i => { PSEL = i; const r = CARDS[i], o = $('pl-d').querySelector('details')?.open; el.querySelectorAll('.pc').forEach(b => b.classList.toggle('on', +b.dataset.pc === i));
+      $('pl-d').innerHTML = `${r.rt.buyUrl ? `<a class="btn alt" href="${esc(r.rt.buyUrl())}" target="_blank" rel="noopener" style="margin-top:10px">Find the base</a>` : ''}<details class="fold" ${o ? 'open' : ''}><summary>See every step</summary><ol class="gstep">${r.rt.steps().map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>`;
+      if (r.grp !== pfG) { if ($('c-pf-cost')) delete $('c-pf-cost').dataset.ed; pfGrp(r.grp) } CW.refresh() };
+    el.querySelectorAll('.pc').forEach(b => b.onclick = () => pick(+b.dataset.pc));
+    if ($('pc-more')) $('pc-more').onclick = e => { e.target.remove(); el.querySelectorAll('.pc').forEach(b => b.hidden = false) };
+    BUSY = false; if (CARDS.length) pick(0); CW.refresh();
     LASTR = [...R, ...FEAT]; el.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => { const r = LASTR[+b.dataset.guide]; ladEV(r.rt); startGuide(r) });
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  } catch (e) { if (e !== STOP) { BUSY = false; PLSIG = ''; CW.refresh(); el.innerHTML = '<div class="err">Something went wrong. Go back and try again.</div>'; throw e } }
 };
 
 // ---------- GUIDED CRAFT: one step at a time on the bench, with keep-going / call-it advice
@@ -957,39 +988,42 @@ function lookFor(d, it) {
   if (d.cyc && d.a === 'ess') return 'It can only replace the mod you missed: everything else on that side is locked. The next bone removes it again.';
   if (d.a === 'ess') return `It adds ${label(d.e.key)}${d.e.perfect || d.e.corrupted ? ` and removes a random ${d.om?.sinCr ? 'prefix' : d.om?.dexCr ? 'suffix' : 'mod'}` : ''}.`;
   if (d.a === 'regal' && GUIDE?.rt?.cfg?.fin === 'pess' && (d.om?.sinCor || d.om?.dexCor)) return `It makes the item rare. The new ${d.om.sinCor ? 'prefix' : 'suffix'} doesn't matter: it's what the Perfect Essence will remove later.`;
-  if (d.a === 'alch') return `It makes the item rare with 4 mods: 3 ${d.om?.sinAl ? 'prefixes' : 'suffixes'} and 1 ${d.om?.sinAl ? 'suffix' : 'prefix'}. Looking for: ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}. Then copy the result with “Match my item”.`;
-  if (d.a === 'chaos') return `It removes a random ${d.om?.sinEr ? 'prefix' : d.om?.dexEr ? 'suffix' : 'mod'} (it can take a good one) and adds a random mod${d.t ? `, level ${MINL.chaos[d.t]}+` : ''}. Looking for: ${missing(it).filter(k => k[0] === 'N').map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}. Copy the result with “Match my item”.`;
-  if (d.a === 'scrap') return `Nothing worth keeping yet. A new white base (about 1 ex) is cheaper than an Orb of Annulment (${EL.exDiv(px('Orb of Annulment'))}). Practise or “I did it” resets the bench to a white base.`;
+  if (d.a === 'alch') return `It makes the item rare with 4 mods: 3 ${d.om?.sinAl ? 'prefixes' : 'suffixes'} and 1 ${d.om?.sinAl ? 'suffix' : 'prefix'}. Looking for: ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}. `;
+  if (d.a === 'chaos') return `It removes a random ${d.om?.sinEr ? 'prefix' : d.om?.dexEr ? 'suffix' : 'mod'} (it can take a good one) and adds a random mod${d.t ? `, level ${MINL.chaos[d.t]}+` : ''}. Looking for: ${missing(it).filter(k => k[0] === 'N').map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}.`;
+  if (d.a === 'scrap') return `Nothing worth keeping yet. A new white base (about 1 ex) is cheaper than an Orb of Annulment (${EL.exDiv(px('Orb of Annulment'))}).`;
   if (d.a === 'annul' && d.om?.light) return 'It removes only the desecrated mod, so you can desecrate again.';
   if (d.a === 'annul') return `It removes a random ${d.om?.sinAn ? 'prefix' : d.om?.dexAn ? 'suffix' : 'mod'} that isn't fractured. You want it to take a mod you don't need.`;
   if (d.a === 'frac') return `It locks one random mod in for good. You want it to land on ${it.mods.filter(x => TGT[x.k] != null && hasT(it, x.k)).map(x => label(x.k)).join(' or ')}.`;
   if (d.a === 'forge') return 'Every marked mod becomes a random fractured mod on the same side.';
   if (d.a === 'bone') return `Then reveal it at the Well of Souls and pick ${dTlabel(d, it)}.`;
   if (GUIDE?.rt?.putre && d.a !== 'putre') return 'Only to make it rare (or buy any cheap rare instead): every mod gets replaced in the next step.';
-  if (d.a === 'putre') return `Every mod becomes hidden and the item is corrupted. At the Well of Souls reveal all 6: take ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ') || 'your targets'} when offered, otherwise anything that doesn't take a target's slot. Then copy the result with “Match my item” below.`;
+  if (d.a === 'putre') return `Every mod becomes hidden and the item is corrupted. At the Well of Souls reveal all 6: take ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ') || 'your targets'} when offered, otherwise anything that doesn't take a target's slot. `;
   const w = want(s), rn = B.rune && it.r === 'n' ? `Socket ${B.rune} first (${EL.exDiv(px(B.rune))}). ` : ''; return rn + (w.length ? `Looking for: ${w.map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}` : 'Just filling a slot.') }
 function dTlabel(d, it) { const s = d?.om?.sinNe ? 'P' : d?.om?.dexNe ? 'S' : null, m = it ? missing(it).filter(k => (k[0] === 'N' || k[0] === 'D') && (!s || side(k) === s)) : []; if (m.length) return m.map(k => `${label(k)} T${TGT[k] + 1}+`).join(' or '); const k = Object.keys(TGT).find(k => k[0] === 'D'); return k ? label(k) : 'your desecrated mod' }
 function stepOdds(d, it) { if (GUIDE?.rt?.putre && d.a !== 'putre') return null; if (!['trans', 'aug', 'regal', 'exalt', 'ess', 'frac', 'chaos', 'alch', 'bone'].includes(d.a) || d.cyc && d.a !== 'bone') return null; const N = 1500, before = new Set(Object.keys(TGT).filter(k => hasT(it, k))); let g = 0;
   for (let i = 0; i < N; i++) { const x = clone(it); if (!ACT[d.a].run(x, d.t || 0, d.om || {}, d.e)) continue; if (d.a === 'bone') autoReveal(x); if (Object.keys(TGT).some(k => hasT(x, k) && !before.has(k))) g++ }
   return g / N }
-function startGuide(r) { const fb = r.rt.start ? clone(r.rt.start) : FROMBENCH() ? clone(ITEM) : null; GUIDE = { rt: r.rt, p: r.p, cost: r.cost, st: {}, log: [], stack: [], tries: 1, start: fb }; resetBench(); if (fb) { ITEM = clone(fb); renderBench() } renderGuide(); $('g-box').scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+function startGuide(r) { const fb = r.rt.start ? clone(r.rt.start) : FROMBENCH() ? clone(ITEM) : null; GUIDE = { rt: r.rt, p: r.p, cost: r.cost, st: {}, log: [], stack: [], tries: 1, start: fb }; resetBench(); if (fb) { ITEM = clone(fb); renderBench() } renderGuide(); CW.go(3) }
 function guideCommit(newItem, d, s2, note) {
   GUIDE.stack.push({ item: clone(ITEM), spent: SPENT, st: { ...GUIDE.st }, log: GUIDE.log.length });
   const sp = ACT[d.a].run(clone(ITEM), d.t || 0, d.om || {}, d.e) || stepName(d).all; SPENT += sp.reduce((a, y) => a + cost(y), 0);
-  ITEM = newItem; GUIDE.st = s2; GUIDE.log.push(`${stepName(d).all.join(' + ')}: ${note}`); renderBench(); renderGuide() }
+  ITEM = newItem; GUIDE.st = s2; GUIDE.log.push(`${stepName(d).all.join(' + ')}: ${note}`); renderBench(); renderGuide(); scrollTo({ top: 0 }) }
 function renderGuide() {
   const box = $('g-box'); if (!GUIDE) { box.innerHTML = ''; return }
   const rt = GUIDE.rt, it = ITEM;
   // a bought base isn't free: restarting means buying another, so its price counts toward starting over
   const bpKey = rt.cfg?.buy && !EVV ? 'bp:' + B.name + '|' + rt.cfg.buy : '', bp = bpKey ? +store.get(bpKey, 0) || 0 : 0;
-  const head = `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 style="margin:0">Step by step</h3><button class="copy" id="g-stop">Stop</button></div>
-    <p class="note" style="margin:2px 0 8px">Try ${GUIDE.tries}${GUIDE.p > 0 ? ` · ${pc(GUIDE.p)} per full try` : ''}${SPENT ? ` · spent ${esc(EL.exDiv(SPENT))}` : ''}</p>
-    ${bpKey ? `<div class="row" style="align-items:center;margin:0 0 8px;gap:8px"><label for="g-bp" style="margin:0;flex:1;font-weight:500">Base price</label><input id="g-bp" type="number" inputmode="decimal" min="0" step="any" value="${bp || ''}" style="flex:0 0 90px"><span class="note" style="margin:0">ex</span></div>${bp ? '' : '<p class="note" style="margin:-4px 0 8px">Add it so the guide knows when to start over.</p>'}` : ''}
-    ${GUIDE.log.length ? `<ol class="pl" style="margin:0 0 8px;color:var(--dim)">${GUIDE.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol>` : ''}`;
-  const restartBtn = `<button class="btn" id="g-restart" style="width:100%;margin-top:8px">New base</button>`;
+  setTimeout(craftMode);
+  const L = GUIDE.log, on = it.mods.length ? `<div class="has-mods">${it.mods.map(x => { const ok = TGT[x.k] != null && hasT(it, x.k); return `<span class="${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${esc(label(x.k))} T${tierNo(x.k, x.lvl)}${x.f ? ' locked' : ''}</span>` }).join('')}</div>` : '';
+  const head = `<div class="gtop"><span>Try ${GUIDE.tries}${GUIDE.p > 0 ? ` · ${pc(GUIDE.p)} per full try` : ''}${SPENT ? ` · spent ${esc(EL.exDiv(SPENT))}` : ''}</span><button class="copy" id="g-stop">Stop</button></div>`;
+  const foot = `<div class="row">${GUIDE.stack.length ? '<button class="btn alt" id="g-undo">Undo</button>' : ''}__R__</div>
+    ${bpKey ? `<div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap"><label for="g-bp" style="margin:0;flex:1">What the base costs, so it knows when to start over</label><input id="g-bp" type="number" inputmode="decimal" min="0" step="any" value="${bp || ''}" style="flex:0 0 90px"><span class="note" style="margin:0">ex</span></div>` : ''}
+    ${L.length ? `<details class="fold"><summary>So far: ${L.length} step${L.length > 1 ? 's' : ''}</summary><ol class="pl">${L.map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>` : ''}`;
+  const restartBtn = `<button class="btn" id="g-restart" hidden>New base</button>`;
+  const end = (html, again = restartBtn) => { box.innerHTML = head + html + on + again + foot.replace('__R__', ''); bindGuide() };
   if (EVV) { const now = valueOf(it); if (allHit(it) || !rt.next(clone(it), { ...GUIDE.st })) {
-      box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}${now > 0 ? `<div class="loot" data-r="5" style="--rc:#ff9a1f"><div class="rw">Sell it</div><div class="sub">Worth about ${esc(EL.exDiv(now))}</div></div><p>${goodN(it)} of the nice-to-haves landed. Spent ${esc(EL.exDiv(SPENT + (EVV.bp || 0)))}${EVV.bp ? ' with the base' : ''}.</p>` : `<p><b style="color:var(--bad)">Throw it away.</b> It's missing a must-have, so it won't sell.</p>`}${restartBtn}</div></div>`; bindGuide(); return } }
-  if (allHit(it)) { box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}<div class="loot" data-r="5" style="--rc:#ff9a1f"><div class="rw">Done!</div><div class="sub">Every target hit</div></div><p>Stop here.${GUIDE.tries > 1 ? ` Took ${GUIDE.tries} tries.` : ''}</p>${it.mods.some(x => !x.f && /^S\|(Fire|Cold|Lightning)Resistance$/.test(x.k.slice(1))) && px('Blazing Flux') ? `<p class="note">Low resistance roll? A Blazing, Chilling or Crackling Flux rerolls it as another element for about ${esc(EL.exDiv(px('Blazing Flux')))}. A Divine costs ${esc(EL.exDiv(EL.LG?.divine))}.</p>` : ''}</div></div>`; bindGuide(); return }
+      return end(now > 0 ? `<div class="loot" data-r="5" style="--rc:#ff9a1f"><div class="rw">Sell it</div><div class="sub">Worth about ${esc(EL.exDiv(now))}</div></div><p>${goodN(it)} of the nice-to-haves landed. Spent ${esc(EL.exDiv(SPENT + (EVV.bp || 0)))}${EVV.bp ? ' with the base' : ''}.</p>` : `<p class="adv"><b style="color:var(--bad)">Throw it away.</b> It's missing a must-have, so it won't sell.</p>`) } }
+  if (allHit(it)) return end(`<div class="loot" data-r="5" style="--rc:#ff9a1f"><div class="rw">Done!</div><div class="sub">Every target hit</div></div><p>Stop here.${GUIDE.tries > 1 ? ` Took ${GUIDE.tries} tries.` : ''}</p>${it.mods.some(x => !x.f && /^S\|(Fire|Cold|Lightning)Resistance$/.test(x.k.slice(1))) && px('Blazing Flux') ? `<p class="note">Low resistance roll? A Blazing, Chilling or Crackling Flux rerolls it as another element for about ${esc(EL.exDiv(px('Blazing Flux')))}. A Divine costs ${esc(EL.exDiv(EL.LG?.divine))}.</p>` : ''}`, restartBtn);
   const s2 = { ...GUIDE.st }, d = rt.next(clone(it), s2);
   const N = 400, dead = GUIDE.log.length && d ? deadEnd(rt, it) : '', cont = d && !dead && GUIDE.log.length && !EVV ? playOut(rt, it, GUIDE.st, N) : null, fresh = GUIDE.p > 0 && (!bpKey || bp) ? (GUIDE.cost + bp) / GUIDE.p : Infinity;
   const CALL = '<b style="color:var(--bad)">Start over.</b> ', KEEP = '<b style="color:var(--good)">Keep going.</b> ';
@@ -1005,32 +1039,43 @@ function renderGuide() {
     if (now > 0 && now >= net) { stop = true; verdict = `${worth}<b style="color:var(--good)">Sell it now.</b> Going on is worth less on average (${esc(EL.exDiv(Math.max(0, net)))}).` }
     else if (net <= fresh) { stop = true; verdict = `${worth}<b style="color:var(--bad)">Throw it away.</b> ${fresh > 0 ? 'A new base is worth more on average.' : "From here it costs more than it's likely to sell for."}` }
     else verdict = `${worth}<b style="color:var(--good)">Keep going.</b> Worth about ${esc(EL.exDiv(net))} on average after costs.` }
-  if (!d) { box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}<p>${verdict}</p>${restartBtn}</div></div>`; bindGuide(); return }
+  if (!d) return end(`<p class="adv">${verdict}</p>`);
   const nm = stepName(d), price = nm.all.reduce((a, n) => a + (px(n) || 0), 0), od = stepOdds(d, it);
   const marks = d.a === 'forge' || d.a === 'mfrac' ? `<ul class="pl">${Object.entries(d.om.marks).map(([i, m]) => `<li>${m === 'blood' ? `${esc(vial())} on` : `${esc(m === 'up' ? FORGE[forgeKind()].up : FORGE[forgeKind()].mark[d.t ?? 2])} on`} ${esc(label(it.mods[i].k))}</li>`).join('')}</ul>` : '';
-  box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}
-    ${verdict ? `<p style="margin:0 0 8px">${verdict}</p>` : ''}
-    ${stop ? `<button class="btn" id="g-restart" style="width:100%">New base</button><details style="margin-top:10px"><summary class="note">Keep going anyway</summary>` : ''}
-    <div style="border:1px solid var(--gold);border-radius:12px;padding:12px;background:#d4af6a12">
-      <div class="note" style="margin:0">Step ${GUIDE.log.length + 1}</div>
-      <div style="font-size:19px;font-weight:700;color:var(--gold);margin-top:2px;line-height:1.25">${d.a === 'scrap' ? 'Start over on' : 'Use'} ${esc(nm.main)}${nm.om.length ? ` + ${nm.om.map(esc).join(' + ')}` : ''}</div>
-      ${marks}
-      <p style="margin:6px 0 0">${esc(lookFor(d, it))}</p>
-      <p class="note" style="margin:4px 0 0">${price ? esc(EL.exDiv(price)) : ''}${od != null ? `${price ? ' · ' : ''}${pc(od)} chance to hit` : ''}</p>
-    </div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="g-did">Enter result</button><button class="btn alt" id="g-sim">Practice roll</button></div>
-    <div id="g-entry"></div>${stop ? '</details>' : ''}
-    <div class="row">${GUIDE.stack.length ? '<button class="btn alt" id="g-undo">Undo</button>' : ''}${!stop && GUIDE.log.length ? '<button class="btn alt" id="g-restart">Start again</button>' : ''}</div>
-  </div></div>`;
+  // one tap for the usual answers: a mod you were after, or which mod went
+  let ask = 'What did you get?', ans = '';
+  if (['trans', 'aug', 'regal', 'exalt'].includes(d.a)) {
+    const sd = d.om?.sinEx || d.om?.sinCor ? 'P' : d.om?.dexEx || d.om?.dexCor ? 'S' : null, x0 = clone(it); if (d.a === 'trans') x0.r = 'm'; if (d.a === 'regal') x0.r = 'r';
+    const can = new Set(pool(x0, { side: sd }).map(p => p[0])), w = missing(it).filter(k => k[0] === 'N' && can.has(k));
+    ans = w.map(k => `<button class="btn" data-got="${esc(k)}">${esc(label(k))} T${TGT[k] + 1}${TGT[k] ? '+' : ''}</button>`).join('') + `<button class="btn alt" id="g-did">${w.length ? 'Something else' : 'Enter the mod'}</button>` }
+  else if (whichStep(d)) { ask = d.a === 'frac' ? 'Which mod did it lock?' : 'Which mod did it remove?'; ans = whichMods(d, it).map(([m, i]) => `<button class="btn alt" data-gone="${i}">${esc(label(m.k))} T${tierNo(m.k, m.lvl)}</button>`).join('') }
+  else if (sureStep(d)) { ask = ''; ans = '<button class="btn" id="g-did">Done</button>' }
+  else { ask = ''; ans = '<button class="btn" id="g-did">Enter the result</button>' }
+  box.innerHTML = `${head}${verdict ? `<div class="adv">${verdict}</div>` : ''}
+    ${stop ? `<button id="g-restart" data-main="1" hidden></button><details class="fold"><summary>Keep going anyway</summary><div>` : ''}
+    <div class="sc"><div class="n"><span>Step ${L.length + 1}</span><span>${price ? esc(EL.exDiv(price)) : ''}</span></div>
+      <div class="u">${d.a === 'scrap' ? 'Start over on ' : ''}${esc(nm.main)}${nm.om.length ? ` + ${nm.om.map(esc).join(' + ')}` : ''}</div>
+      ${marks}<p>${esc(ans.includes('data-got') ? lookFor(d, it).replace(/Looking for:.*$/, '') : shortList(lookFor(d, it)).trim())}${od != null && od < .995 ? ` <b>${pc(od)}</b> chance to hit one you want.` : ''}</p>${on}</div>
+    ${ask ? `<div class="ask">${ask}</div>` : '<div style="height:12px"></div>'}<div class="ans">${ans}</div><div id="g-entry"></div><button class="btn alt" id="g-sim" ${stop ? 'style="width:100%;margin-top:9px"' : 'hidden'}>Practice roll</button>${stop ? '</div></details>' : ''}
+    ${foot.replace('__R__', !stop && L.length ? '<button class="btn alt" id="g-restart">Start over</button>' : '')}`;
   bindGuide(d, s2);
 }
+const shortList = t => t.replace(/Looking for: ([^.]*)/, (_, l) => { const a = l.split(', '); return 'Looking for: ' + (a.length > 4 ? `${a.slice(0, 3).join(', ')} or ${a.length - 3} others` : l) });
+const whichStep = d => !(d.cyc && d.a === 'ess') && !(d.a === 'annul' && d.om?.light) && (d.a === 'annul' || d.a === 'frac' || d.a === 'ess' && !!(d.e.perfect || d.e.corrupted));
+const sureStep = d => d.a === 'scrap' || d.a === 'annul' && !!d.om?.light || d.a === 'ess' && (!(d.e.perfect || d.e.corrupted) || !!d.cyc);
+const whichMods = (d, it) => it.mods.map((m, i) => [m, i]).filter(([m]) => !m.f && (d.a !== 'annul' || !(d.om?.sinAn && side(m.k) !== 'P') && !(d.om?.dexAn && side(m.k) !== 'S')) && (d.a !== 'ess' || !(d.om?.sinCr && side(m.k) !== 'P') && !(d.om?.dexCr && side(m.k) !== 'S')));
 function bindGuide(d, s2) {
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
-  on('g-stop', () => { GUIDE = null; evClear(); renderGuide() });
+  on('g-stop', () => { GUIDE = null; evClear(); renderGuide(); CW.go(CARDS.length ? 2 : 0) });
   const bpi = $('g-bp'); if (bpi && GUIDE?.rt?.cfg?.buy) bpi.onchange = () => { store.set('bp:' + B.name + '|' + GUIDE.rt.cfg.buy, +bpi.value || 0); renderGuide() };
   on('g-restart', () => { GUIDE.tries++; GUIDE.st = {}; GUIDE.log = []; GUIDE.stack = []; resetBench(); if (GUIDE.start) { ITEM = clone(GUIDE.start); renderBench() } renderGuide() });
   on('g-undo', () => { const h = GUIDE.stack.pop(); if (!h) return; ITEM = h.item; SPENT = h.spent; GUIDE.st = h.st; GUIDE.log.length = h.log; renderBench(); renderGuide() });
   if (!d) return;
+  const box0 = $('g-box');
+  box0.querySelectorAll('[data-got]').forEach(b => b.onclick = () => { const k = b.dataset.got, x = clone(ITEM), lvl = tiersOf(k)[TGT[k]].lvl; if (d.a === 'trans') x.r = 'm'; if (d.a === 'regal') x.r = 'r'; x.mods.push({ k, lvl }); guideCommit(x, d, s2, `+ ${label(k)} T${tierNo(k, lvl)}`) });
+  box0.querySelectorAll('[data-gone]').forEach(b => b.onclick = () => { const i = +b.dataset.gone, x = clone(ITEM), m = x.mods[i];
+    if (d.a === 'frac') { m.f = 1; return guideCommit(x, d, s2, `fractured ${label(m.k)}`) }
+    x.mods.splice(i, 1); if (d.a === 'ess') x.mods.push({ k: d.e.key, lvl: d.e.mlvl, e: 1 }); guideCommit(x, d, s2, `− ${label(m.k)}${d.a === 'ess' ? `, + ${label(d.e.key)}` : ''}`) });
   on('g-sim', () => { const x = clone(ITEM), sp = ACT[d.a].run(x, d.t || 0, d.om || {}, d.e); if (!sp) return flash('That step can\'t be done on this item.'); if (d.a === 'bone') autoReveal(x);
     const added = x.mods.filter(m => !ITEM.mods.some(o => o.k === m.k && o.lvl === m.lvl && !!o.f === !!m.f)), gone = ITEM.mods.filter(o => !x.mods.some(m => m.k === o.k && m.lvl === o.lvl));
     guideCommit(x, d, s2, `${added.map(m => `+ ${label(m.k)} T${tierNo(m.k, m.lvl)}`).concat(gone.map(m => `− ${label(m.k)}`)).join(', ') || 'no change'} (practice)`) });
@@ -1049,14 +1094,7 @@ function bindGuide(d, s2) {
       $('g-ok').onclick = () => { const k = $('g-mod').value, lvl = +$('g-tier').value; const x = clone(x0); x.mods.push({ k, lvl }); guideCommit(x, d, s2, `+ ${label(k)} T${tierNo(k, lvl)}`) };
       return }
     if (d.cyc && d.a === 'ess') { const x = clone(it), m = x.mods.find(y => y.d); ACT.ess.run(x, 0, {}, d.e); guideCommit(x, d, s2, `− ${m ? label(m.k) : ''}, + ${label(d.e.key)}`); return }
-    if (d.a === 'annul' || d.a === 'frac' || (d.a === 'ess' && (d.e.perfect || d.e.corrupted))) {
-      const c = it.mods.map((m, i) => [m, i]).filter(([m]) => !m.f && (d.a !== 'annul' || !(d.om?.sinAn && side(m.k) !== 'P') && !(d.om?.dexAn && side(m.k) !== 'S')));
-      box.innerHTML = `<label for="g-which">${d.a === 'frac' ? 'Which mod got fractured?' : 'Which mod was removed?'}</label><select id="g-which">${c.map(([m, i]) => `<option value="${i}">${esc(label(m.k))} T${tierNo(m.k, m.lvl)}</option>`).join('')}</select><div class="row"><button class="btn" id="g-ok">Done</button></div>`;
-      $('g-ok').onclick = () => { const i = +$('g-which').value, x = clone(it), m = x.mods[i];
-        if (d.a === 'frac') { m.f = 1; guideCommit(x, d, s2, `fractured ${label(m.k)}`) }
-        else { x.mods.splice(i, 1); if (d.a === 'ess') x.mods.push({ k: d.e.key, lvl: d.e.mlvl, e: 1 }); guideCommit(x, d, s2, `− ${label(m.k)}${d.a === 'ess' ? `, + ${label(d.e.key)}` : ''}`) } };
-      return }
-    box.innerHTML = `<p class="note">Copy what happened with “Match my item” on the bench below (and the Well of Souls picker for bones), then tap Done.</p><div class="row"><button class="btn" id="g-ok">Done</button></div>`;
+    box.innerHTML = `<p class="note">Copy what happened with “Match my item” on the bench below, then tap Done here.</p><div class="row"><button class="btn" id="g-ok">Done</button></div>`; $('bench-d').open = true; $('b-man').hidden = false; fillManual();
     $('g-ok').onclick = () => guideCommit(clone(ITEM), d, s2, 'entered on the bench') });
 }
 
@@ -1090,12 +1128,12 @@ function renderBench() {
   $('b-item').innerHTML = `<div class="name" style="color:${it.r === 'r' ? 'var(--rare)' : it.r === 'm' ? 'var(--magic)' : 'var(--ink)'}">${esc(B.name)}</div>
     <div class="note" style="margin:0">${rar} · ilvl ${ILVL()}${SPENT ? ` · spent ${esc(EL.exDiv(SPENT))}` : ''}</div>
     <ul class="mods">${B.imp ? `<li style="opacity:.75"><span>${esc(B.imp)} <em>Implicit</em></span></li>` : ''}${it.mods.map(modLine).join('')}${GHOST.map(t => `<li class="gone"><span>${esc(t)}</span></li>`).join('')}${it.hid ? `<li class="de"><span>Hidden desecrated ${it.hid.s === 'P' ? 'prefix' : 'suffix'}${it.hidQ?.length ? ` · ${it.hidQ.length} more to go` : ''}</span></li>` : ''}${!it.mods.length && !it.hid ? '<li><span style="color:var(--dim)">No mods yet</span></li>' : ''}</ul>
-    <div class="note" style="margin-top:6px">${Object.keys(TGT).length ? (missing(it).length ? `Missing: ${missing(it).map(k => esc(label(k))).join(', ')}` : 'All targets hit!') : 'Pick target mods above.'}</div>${it.hid ? wosHTML() : ''}`;
+    <div class="note" style="margin-top:6px">${Object.keys(TGT).length ? (missing(it).length ? `Missing: ${missing(it).map(k => esc(label(k))).join(', ')}` : 'All targets hit!') : ''}</div>${it.hid ? wosHTML() : ''}`;
   bindWos(); NEWK = new Set(); GHOST = [];
   // while revealing, or once corrupted, the currency controls are hidden: only what you can do now is shown
   const busy = !!it.hid, dead = !it.hid && it.corr; $('b-ctrl').hidden = busy || dead; $('b-state').hidden = !(busy || dead);
   $('b-state').innerHTML = busy ? 'Pick a mod in the Well of Souls above to continue.' : dead ? 'Corrupted: this item can\'t be changed. Reset to start a new one.' : '';
-  const a = $('b-act').value, A = ACT[a];
+  const a = $('b-act').value, A = ACT[a]; $('b-omd').hidden = a !== 'forge' && !(A.omens || []).length; $('b-oml').textContent = a === 'forge' ? 'Mark the mods' : 'Omens'; if (a === 'forge') $('b-omd').open = true; setTimeout(() => CW.refresh());
   $('b-tierrow').hidden = !(A.tiers || a === 'bone' || a === 'ess');
   if (a === 'bone') { const keep = $('b-tier').dataset.k === 'bone' ? $('b-tier').value : (ILVL() > 64 ? '1' : '0'); $('b-tier').innerHTML = (boneKind() === 'cra' ? ['Preserved Cranium'] : ['Gnawed', 'Preserved', 'Ancient'].map(x => x + ' ' + BONE[boneKind()])).map((n, i) => `<option value="${boneKind() === 'cra' ? 1 : i}">${esc(n)}${px(n) != null ? ' · ' + esc(EL.exDiv(px(n))) : ''}</option>`).join(''); $('b-tier').value = boneKind() === 'cra' ? '1' : keep }
   else if (a === 'ess') $('b-tier').innerHTML = ESS.filter(e => e.key).sort((x, y) => x.name.localeCompare(y.name)).map(e => `<option value="${esc(e.name)}">${esc(e.name)} → ${esc(label(e.key))}${px(e.name) != null ? ' · ' + esc(EL.exDiv(px(e.name))) : ''}</option>`).join('');
@@ -1119,7 +1157,7 @@ function omDesc() { const on = [...document.querySelectorAll('#b-omens input:che
 // card effects: a coloured pulse (rarity / corruption / gold), a shake when something was only removed, sparks when every target lands
 function fx(kind, party) { const card = $('b-item').closest('.res'); card.classList.remove('pulse', 'pulse-r', 'pulse-m', 'pulse-c', 'pulse-g', 'shake'); void card.offsetWidth;
   card.classList.add(...(kind === 'shake' ? ['shake'] : ['pulse', 'pulse-' + kind])); setTimeout(() => card.classList.remove('pulse', 'shake'), 800);
-  if (party) { const b = document.createElement('div'); b.className = 'burst'; b.innerHTML = Array.from({ length: 18 }, (_, i) => { const an = i / 18 * Math.PI * 2, d = 70 + Math.random() * 60; return `<i style="--dx:${Math.cos(an) * d}px;--dy:${Math.sin(an) * d}px;background:${['#d4af6a', '#f5d76e', '#fff', '#8888ff'][i % 4]}"></i>` }).join('');
+  if (party) { const b = document.createElement('div'); b.className = 'burst'; b.innerHTML = Array.from({ length: 18 }, (_, i) => { const an = i / 18 * Math.PI * 2, d = 70 + Math.random() * 60; return `<i style="--dx:${Math.cos(an) * d}px;--dy:${Math.sin(an) * d}px;background:${['var(--gold)', '#f5d76e', '#fff', '#8888ff'][i % 4]}"></i>` }).join('');
     $('b-item').prepend(b); setTimeout(() => b.remove(), 1300); setTimeout(() => { $('b-last').innerHTML = '<b style="color:var(--gold)">Every target hit!</b> ' + $('b-last').innerHTML }, 50) } }
 // Well of Souls, inside the item card: 3 options (Abyssal Echoes: one reroll), pick one
 let WOS = null;
@@ -1144,13 +1182,13 @@ function odds() {
   if (args.a === 'bone' && args.om.putre) { // Putrefaction: every line revealed, picking a target whenever one is offered
     const N = 1500, hits = {}; let all = 0; for (const k of T) hits[k] = 0;
     for (let i = 0; i < N; i++) { const it = clone(ITEM); ACT.putre.run(it, args.t, { echoes: args.om.echo ? 1 : 0 }); let h = 0; for (const k of T) if (hasT(it, k)) { hits[k]++; h++ } if (h >= NEEDN()) all++ }
-    el.innerHTML = T.length ? `<ul class="odds">${T.map(k => `<li><span>Ends with ${esc(label(k))}</span><b>${pc(hits[k] / N)}</b></li>`).join('')}<li><span><b>Done (${NEEDN()} of your mods)</b></span><b>${pc(all / N)}</b></li></ul><p class="note">If you take a target whenever one is offered.</p>` : '<p class="note">Pick target mods above to see the odds.</p>'; return;
+    el.innerHTML = T.length ? `<ul class="odds">${T.map(k => `<li><span>Ends with ${esc(label(k))}</span><b>${pc(hits[k] / N)}</b></li>`).join('')}<li><span><b>Done (${NEEDN()} of your mods)</b></span><b>${pc(all / N)}</b></li></ul><p class="note">If you take a target whenever one is offered.</p>` : '<p class="note">Pick mods to see the odds.</p>'; return;
   }
   if (args.a === 'bone') { // chance the reveal offers each desecrated target
     const N = 3000, hits = {}; for (const k of T) hits[k] = 0;
     for (let i = 0; i < N; i++) { const it = clone(ITEM); ACT.bone.run(it, args.t, args.om); let o = revealOptions(it); let got = new Set(o.filter(x => TGT[x[0]] != null && x[1] >= need(x[0])).map(x => x[0])); if (!got.size && it.hid.echo) { o = revealOptions(it); got = new Set(o.filter(x => TGT[x[0]] != null && x[1] >= need(x[0])).map(x => x[0])) } got.forEach(k => hits[k]++) }
     const dT = T.filter(k => k[0] === 'D');
-    el.innerHTML = dT.length ? `<ul class="odds">${dT.map(k => `<li><span>Offered ${esc(label(k))}</span><b>${pc(hits[k] / N)}</b></li>`).join('')}</ul>` : '<p class="note">Pick a desecrated target above to see reveal odds.</p>'; return;
+    el.innerHTML = dT.length ? `<ul class="odds">${dT.map(k => `<li><span>Offered ${esc(label(k))}</span><b>${pc(hits[k] / N)}</b></li>`).join('')}</ul>` : '<p class="note">Pick a desecrated mod to see reveal odds.</p>'; return;
   }
   const NT = T.filter(k => k[0] !== 'D'); if (!NT.length) { el.innerHTML = '<p class="note">Your only target is desecrated. Use an Abyssal bone for that one.</p>'; return }
   const N = 4000, gain = Object.fromEntries(T.map(k => [k, 0])), lose = Object.fromEntries(T.map(k => [k, 0])); let any = 0, anyLoss = 0;
@@ -1160,7 +1198,7 @@ function odds() {
   el.innerHTML = `<div class="kv2"><div>Adds a target<b>${pc(any / N)}</b></div><div>Loses a target<b style="color:${anyLoss ? 'var(--bad)' : 'inherit'}">${pc(anyLoss / N)}</b></div></div>${rows.length ? `<ul class="odds">${rows.join('')}</ul>` : ''}`;
 }
 $('b-act').onchange = () => { $('b-omens').innerHTML = ''; renderBench() };
-$('b-tier').onchange = () => { odds(); rollLabel() }; $('b-omens').onchange = () => { omDesc(); odds() };
+$('b-tier').onchange = () => { odds(); rollLabel(); CW.refresh() }; $('b-omens').onchange = () => { omDesc(); odds(); CW.refresh() };
 // search box: type part of any currency, omen-free version, essence (or the mod it adds) or bone, then tap it
 function benchIndex() {
   const out = [];

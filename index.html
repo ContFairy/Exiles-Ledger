@@ -10,12 +10,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#0f0c09">
+<meta name="theme-color" content="#0e0f1c">
+<script>try{const t=JSON.parse(localStorage.getItem("el_theme")||'"violet"');document.documentElement.dataset.theme=t;if(t==="blood")document.querySelector("meta[name=theme-color]").content="#130c0d"}catch{}</script>
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Exile's Ledger">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
 .cs-btn{width:100%;min-height:48px;padding:10px 40px 10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;text-align:left;position:relative;color:var(--ink)}
 .cs-btn::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:translateY(-70%) rotate(45deg)}
 .cs-btn:disabled{opacity:.55}
@@ -29,11 +34,13 @@
 .cs-list .cs-g{padding:10px 12px 4px;color:var(--dim);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
 
 [hidden]{display:none!important}
-:root{color-scheme:dark;--bg:#0f0c09;--panel:#1a1510;--p2:#221b13;--line:#3a2e20;--ink:#e8dcc4;--dim:#a8977a;--gold:#d4af6a;--uniq:#d07a35;--rare:#f2e46a;--magic:#8f97ff;--good:#7fc46a;--bad:#e0604f}
+:root{color-scheme:dark;--fh:"Barlow Condensed",system-ui,sans-serif;--uniq:#ee8f4a;--rare:#f2e46a;--magic:#9fa8ff;--good:#7ed08a;
+--bg:#0e0f1c;--panel:#1b1d33;--p2:#232641;--line:#444979;--soft:#282b49;--sel:#2b2856;--ink:#edeefa;--body:#d2d4ec;--dim:#b3b5d4;--gold:#aca6ff;--ai:#120f33;--nice:#f6e27a;--bad:#ff7d72}
+html[data-theme=blood]{--bg:#130c0d;--panel:#251719;--p2:#332023;--line:#5c383b;--soft:#362023;--sel:#421d20;--ink:#f7ecea;--body:#e0cfcd;--dim:#c4abab;--gold:#f2686a;--ai:#220305;--nice:#f0c987;--bad:#ff9d5c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Cinzel,serif;line-height:1.1;margin:0;color:var(--gold)}
-h3{font-family:'Alegreya Sans',sans-serif;font-weight:700;font-size:19px;line-height:1.2}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--fh);line-height:1.1;margin:0;color:var(--gold)}
+h3{font-family:inherit;font-weight:700;font-size:19px;line-height:1.2}
 button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -43,21 +50,21 @@ button{cursor:pointer}
 <body>
 
 <style>
-.appbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:linear-gradient(#0f0c09f2,#0f0c09e6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:linear-gradient(var(--bg),var(--bg));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .appbar img{width:30px;height:30px;border-radius:8px}
 .appbar h1{font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appbar .gear{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--dim)}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(#15100bee,#0f0c09fa);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
-.tabbar button{flex:1;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;padding:6px 0 2px;background:none;border:0;border-radius:14px;color:var(--dim);font-family:Cinzel,serif;font-size:11px;font-weight:600;letter-spacing:.3px;transition:color .2s,background .2s}
-.tabbar button[aria-selected=true]{color:var(--gold);background:radial-gradient(ellipse at 50% 20%,#d4af6a2e,transparent 70%)}
-.tabbar button[aria-selected=true] svg{filter:drop-shadow(0 0 6px #d4af6a99)}
-.tabbar .scan{flex:0 0 auto;width:64px;height:64px;max-width:none;margin-top:-22px;border-radius:50%;justify-content:center;color:#1a1206;background:radial-gradient(circle at 35% 30%,#f3d595,var(--gold) 55%,#a5803d);border:3px solid var(--bg);box-shadow:0 6px 18px #0009,0 0 18px #d4af6a55}
-.tabbar .scan[aria-selected=true]{color:#1a1206;background:radial-gradient(circle at 35% 30%,#fff0c8,#e9c47c 55%,#b8904a)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(var(--panel),var(--bg));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.tabbar button{flex:1;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;padding:6px 0 2px;background:none;border:0;border-radius:14px;color:var(--dim);font-family:var(--fh);font-size:11px;font-weight:600;letter-spacing:.3px;transition:color .2s,background .2s}
+.tabbar button[aria-selected=true]{color:var(--gold);background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--gold) 18%,transparent),transparent 70%)}
+.tabbar button[aria-selected=true] svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--gold) 60%,transparent))}
+.tabbar .scan{flex:0 0 auto;width:64px;height:64px;max-width:none;margin-top:-22px;border-radius:50%;justify-content:center;color:var(--ai);background:radial-gradient(circle at 35% 30%,var(--gold),var(--gold) 55%,var(--gold));border:3px solid var(--bg);box-shadow:0 6px 18px #0009,0 0 18px color-mix(in srgb,var(--gold) 33%,transparent)}
+.tabbar .scan[aria-selected=true]{color:var(--ai);background:radial-gradient(circle at 35% 30%,var(--gold),var(--gold) 55%,var(--gold))}
 .tabbar .scan span{display:none}
 .seg{display:none;gap:4px;padding:4px;margin:0 0 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .seg.on{display:flex}
-.seg button{flex:1;min-height:42px;border:0;border-radius:10px;background:none;color:var(--dim);font-family:Cinzel,serif;font-weight:600;font-size:14px}
-.seg button[aria-selected=true]{background:var(--gold);color:#1a1206;box-shadow:0 2px 10px #d4af6a44}
+.seg button{flex:1;min-height:42px;border:0;border-radius:10px;background:none;color:var(--dim);font-family:var(--fh);font-weight:600;font-size:14px}
+.seg button[aria-selected=true]{background:var(--gold);color:var(--ai);box-shadow:0 2px 10px color-mix(in srgb,var(--gold) 27%,transparent)}
 .sheet{position:fixed;inset:0;z-index:60;display:none;background:#000a}
 .sheet.on{display:block}
 .sheet .card{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:0 auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 20px);background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;animation:sheetup .25s ease-out}
@@ -66,18 +73,18 @@ button{cursor:pointer}
 section.view.on{animation:viewin .22s ease-out}
 @keyframes viewin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* home */
-.hero{position:relative;overflow:hidden;padding:22px 18px 20px;border-radius:20px;border:1px solid var(--line);background:radial-gradient(ellipse at 85% -10%,#d4af6a33,transparent 60%),radial-gradient(ellipse at 0% 120%,#8f2a1a33,transparent 60%),linear-gradient(160deg,#241a10,#120d08)}
+.hero{position:relative;overflow:hidden;padding:22px 18px 20px;border-radius:20px;border:1px solid var(--line);background:radial-gradient(ellipse at 85% -10%,color-mix(in srgb,var(--gold) 20%,transparent),transparent 60%),radial-gradient(ellipse at 0% 120%,#8f2a1a33,transparent 60%),linear-gradient(160deg,var(--panel),var(--bg))}
 .hero h2{font-size:28px;font-weight:800}
 .hero .chip{display:inline-flex;gap:6px;align-items:center;margin-top:10px;padding:6px 12px;border-radius:999px;background:#0006;border:1px solid var(--line);color:var(--ink);font-size:14px}
-.bigscan{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:16px;border-radius:16px;border:0;text-align:left;color:#1a1206;background:linear-gradient(135deg,#f3d595,var(--gold) 50%,#b58e48);box-shadow:0 8px 24px #0008,0 0 24px #d4af6a33}
-.bigscan b{display:block;font-family:Cinzel,serif;font-size:19px}
+.bigscan{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:16px;border-radius:16px;border:0;text-align:left;color:var(--ai);background:linear-gradient(135deg,var(--gold),var(--gold) 50%,var(--gold));box-shadow:0 8px 24px #0008,0 0 24px color-mix(in srgb,var(--gold) 20%,transparent)}
+.bigscan b{display:block;font-family:var(--fh);font-size:19px}
 .bigscan small{font-size:14px;opacity:.8}
-.bigscan .ic{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:14px;background:#1a120622}
+.bigscan .ic{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:14px;background:#0002}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .tile{position:relative;overflow:hidden;min-height:118px;padding:14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,var(--p2),var(--panel));text-align:left;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
 .tile::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--tc);opacity:.16;filter:blur(8px)}
 .tile .ti{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--tc);background:color-mix(in srgb,var(--tc) 18%,transparent)}
-.tile b{font-family:Cinzel,serif;font-size:16px;color:var(--ink)}
+.tile b{font-family:var(--fh);font-size:16px;color:var(--ink)}
 .tile small{color:var(--dim);font-size:13px;line-height:1.3}
 .movers{margin-top:14px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
 .movers li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff0d}
@@ -89,8 +96,10 @@ section.view.on{animation:viewin .22s ease-out}
   <h2 style="font-size:22px">Settings</h2>
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
+  <label>Colors</label>
+  <div class="themes" id="themes"><button data-th="violet"><i style="background:#0e0f1c"></i><i style="background:#1b1d33"></i><i style="background:#aca6ff"></i><span>Violet</span></button><button data-th="blood"><i style="background:#130c0d"></i><i style="background:#251719"></i><i style="background:#f2686a"></i><span>Blood red</span></button></div>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 71 · Dec 23 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 72 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -98,12 +107,12 @@ section.view.on{animation:viewin .22s ease-out}
 <style>
 
 /* ---------- loot reveal ---------- */
-.loot{position:relative;margin:10px -4px 4px;padding:18px 14px 16px;border-radius:14px;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rc) 30%,transparent),transparent 70%),#120e0a;border:1px solid color-mix(in srgb,var(--rc) 60%,transparent);box-shadow:0 0 0 1px #0006 inset,0 0 26px color-mix(in srgb,var(--rc) 35%,transparent)}
-.loot .rw{font-family:Cinzel,serif;font-weight:800;font-size:40px;line-height:1;letter-spacing:2px;color:var(--rc);text-shadow:0 0 12px color-mix(in srgb,var(--rc) 80%,transparent),0 2px 0 #000;text-transform:uppercase}
-.loot .sub{margin-top:6px;font-family:Cinzel,serif;font-weight:700;font-size:18px;color:var(--ink)}
+.loot{position:relative;margin:10px -4px 4px;padding:18px 14px 16px;border-radius:14px;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rc) 30%,transparent),transparent 70%),var(--bg);border:1px solid color-mix(in srgb,var(--rc) 60%,transparent);box-shadow:0 0 0 1px #0006 inset,0 0 26px color-mix(in srgb,var(--rc) 35%,transparent)}
+.loot .rw{font-family:var(--fh);font-weight:800;font-size:40px;line-height:1;letter-spacing:2px;color:var(--rc);text-shadow:0 0 12px color-mix(in srgb,var(--rc) 80%,transparent),0 2px 0 #000;text-transform:uppercase}
+.loot .sub{margin-top:6px;font-family:var(--fh);font-weight:700;font-size:18px;color:var(--ink)}
 .loot .pips{display:flex;justify-content:center;gap:6px;margin-top:10px}.loot .pips i{width:26px;height:6px;border-radius:3px;background:#ffffff1a}.loot .pips i.on{background:var(--rc);box-shadow:0 0 8px var(--rc)}
 .loot.wait .rw,.loot.wait .sub,.loot.wait .pips{opacity:0}
-.loot.wait::after{content:"Appraising…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:20px;color:var(--dim);animation:lshake .5s ease-in-out infinite}
+.loot.wait::after{content:"Appraising…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:20px;color:var(--dim);animation:lshake .5s ease-in-out infinite}
 .loot.go .rw{animation:lpop .7s cubic-bezier(.2,1.6,.4,1) both}.loot.go .sub{animation:lfade .5s .25s both}.loot.go .pips i{animation:lfade .3s both}
 .loot .flash{position:absolute;inset:0;background:var(--rc);opacity:0;pointer-events:none}.loot.go .flash{animation:lflash .6s ease-out}
 .loot[data-r="4"] .rw{font-size:42px}.loot.go[data-r="4"] .rw{animation:lpop .7s cubic-bezier(.2,1.6,.4,1) both,lglow 1.6s 0.7s ease-in-out infinite alternate}
@@ -123,13 +132,13 @@ section.view.on{animation:viewin .22s ease-out}
 @media (prefers-reduced-motion:reduce){.loot *,.quake{animation:none!important}.loot.wait::after{animation:none}}
 main{max-width:760px;margin:0 auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 110px)}
 section.view{display:none}section.view.on{display:block}
-.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:34vh;border:2px dashed var(--line);border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#2a2014,var(--panel));text-align:center;padding:18px;position:relative;overflow:hidden}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:34vh;border:2px dashed var(--line);border-radius:16px;background:radial-gradient(ellipse at 50% 30%,var(--panel),var(--panel));text-align:center;padding:18px;position:relative;overflow:hidden}
 .drop img{max-width:100%;max-height:40vh;border-radius:10px;display:block}
 .drop .hint{color:var(--dim);font-size:15px}
 .drop svg{width:60px;height:60px}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.btn{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:#1a1206;font-weight:700;flex:1}
+.btn{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:var(--ai);font-weight:700;flex:1}
 .btn.alt{background:transparent;color:var(--gold)}
 .btn:disabled{opacity:.5}
 label{display:block;font-weight:700;margin:14px 0 6px}
@@ -147,9 +156,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 </div>
 <section class="view" id="v-home">
   <div class="hero">
-    <h2>Exile's Ledger</h2>
-    <p style="margin:6px 0 0;color:var(--dim)">Your Path of Exile 2 appraiser. Everything runs on your phone.</p>
-    <div class="chip" id="home-chip">Loading prices…</div>
+    <div class="note" id="home-chip" style="margin:0">Loading prices…</div>
     <button class="bigscan" id="home-scan"><span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><circle cx="12" cy="12" r="3.2"/></svg></span><span><b>Appraise an item</b><small>Snap the tooltip (hold Alt for exact tiers)</small></span></button>
   </div>
   <div class="tiles">
@@ -159,16 +166,15 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
     <button class="tile" data-go="craft" style="--tc:#4fd16a"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5 4 4L9 19l-4.5.5L5 15z"/><path d="m12.5 7.5 4 4"/><path d="M17 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></span><b>Crafting</b><small>Plans, odds and a practice bench</small></button>
     <button class="tile" data-go="flip" style="--tc:#ff9a1f;grid-column:1/-1;min-height:96px"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><b>Craft for profit</b><small>What a craft costs vs what it sells for</small></button>
   </div>
-  <div class="movers" id="movers"></div>
+  <details class="fold"><summary>Market movers</summary><div class="movers" id="movers"></div></details>
 </section>
 
 <section class="view" id="v-price">
-  <h2 style="font-size:26px">What's it worth?</h2>
-  <p class="note">Photo or screenshot the item tooltip. Reading happens on your phone.</p>
+  <h2 class="q">What's it worth?</h2>
   <div class="drop" id="d-price">
-    <svg viewBox="0 0 64 64" fill="none" stroke="#d4af6a" stroke-width="3"><rect x="6" y="16" width="52" height="38" rx="6"/><circle cx="32" cy="35" r="11"/><path d="M22 16l4-7h12l4 7"/></svg>
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><rect x="6" y="16" width="52" height="38" rx="6"/><circle cx="32" cy="35" r="11"/><path d="M22 16l4-7h12l4 7"/></svg>
     <strong>Tap to take or choose a photo</strong>
-    <span class="hint">Get close so the tooltip fills most of the photo. Cropping it in Photos first helps.</span>
+    <span class="hint">Fill the frame with the tooltip</span>
     <input type="file" accept="image/*" id="f-price" aria-label="Item photo">
   </div>
   <div id="p-prog"></div>
@@ -182,16 +188,15 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 </section>
 
 <section class="view" id="v-waters">
-  <h2 style="font-size:26px">Spend the logbook?</h2>
-  <p class="note">Photo the rumour popup, or tap the rumours you see below.</p>
+  <h2 class="q">Spend the logbook?</h2>
   <div class="drop" id="d-waters">
-    <svg viewBox="0 0 64 64" fill="none" stroke="#d4af6a" stroke-width="3"><path d="M4 44c8-6 14 6 22 0s14 6 22 0 10 4 12 2"/><path d="M14 40l4-22 14 10 14-10 4 22"/><circle cx="32" cy="14" r="4"/></svg>
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 44c8-6 14 6 22 0s14 6 22 0 10 4 12 2"/><path d="M14 40l4-22 14 10 14-10 4 22"/><circle cx="32" cy="14" r="4"/></svg>
     <strong>Tap to take or choose a photo</strong>
     <span class="hint">All rumours and the logbook line in frame</span>
     <input type="file" accept="image/*" id="f-waters" aria-label="Rumour photo">
   </div>
   <div id="w-prog"></div>
-  <label>Rumours on this tile</label>
+  <label>Or tap the rumours on this tile</label>
   <div id="w-list" class="rlist"></div>
   <label for="w-book">Saga active in your inventory right now</label>
   <select id="w-book">
@@ -202,16 +207,15 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 </section>
 
 <section class="view" id="v-rem">
-  <h2 style="font-size:26px">Which Runeshape?</h2>
-  <p class="note">Photo the Remnant's list of Runeshapes (the rewards it offers). Reading happens on your phone.</p>
+  <h2 class="q">Which Runeshape?</h2>
   <div class="drop" id="d-rem">
-    <svg viewBox="0 0 64 64" fill="none" stroke="#d4af6a" stroke-width="3"><path d="M22 58V18l10-12 10 12v40z"/><circle cx="32" cy="24" r="4"/><circle cx="32" cy="36" r="4"/><circle cx="32" cy="48" r="4"/></svg>
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M22 58V18l10-12 10 12v40z"/><circle cx="32" cy="24" r="4"/><circle cx="32" cy="36" r="4"/><circle cx="32" cy="48" r="4"/></svg>
     <strong>Tap to take or choose a photo</strong>
     <span class="hint">All the reward names in frame</span>
     <input type="file" accept="image/*" id="f-rem" aria-label="Remnant photo">
   </div>
   <div id="m-prog"></div>
-  <label for="m-find">Options on this Remnant</label>
+  <label for="m-find">Or add the rewards yourself</label>
   <input type="search" id="m-find" autocomplete="off" placeholder="Type part of a reward, e.g. prowess">
   <div class="sugg" id="m-sugg"></div>
   <datalist id="rshapes"></datalist>
@@ -220,97 +224,84 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 </section>
 
 <section class="view" id="v-flip">
-  <h2 style="font-size:26px">Craft for profit</h2>
-  <p style="margin:6px 0 0">Pick a base. You get the mods worth rolling, the order to use your currency, and when to stop or start over.</p>
-  <label for="gd-slot">Item slot</label>
-  <select id="gd-slot"></select>
-  <label for="gd-sub">Defence or weapon type</label>
-  <select id="gd-sub"></select>
-  <label for="gd-base">Base type</label>
-  <select id="gd-base"></select>
-  <label for="gd-ilvl">Item level</label>
-  <input id="gd-ilvl" type="number" inputmode="numeric" min="1" max="100" value="82">
-  <div id="gd-runerow" hidden><label for="gd-rune">Rune that unlocks mods</label><select id="gd-rune"></select></div>
-  <div id="gd-out"></div>
-  <h3 style="margin-top:26px">Crafts that sell right now</h3>
-  <p style="margin:2px 0 0" class="note">Ready-made crafts, priced live: what each costs to finish vs what it sells for.</p>
-  <p class="note" id="pf-age" style="margin:6px 0 0"></p>
-  <div class="row" style="margin-top:8px;align-items:flex-end">
-    <div style="flex:1"><label for="pf-sort" style="margin-top:0">Sort by</label><select id="pf-sort"><option value="profit">Most profit</option><option value="ret">Best return</option><option value="safe">Safest</option><option value="risk">Riskiest</option><option value="cheap">Cheapest to make</option></select></div>
-    <button class="btn alt" id="pf-go" style="flex:0 0 auto">Refresh</button>
+  <div class="seg on" id="pf-seg" role="tablist" aria-label="Profit tools"><button role="tab" data-pt="ready">Ready-made</button><button role="tab" data-pt="build">Build one</button><button role="tab" data-pt="saved">Saved</button></div>
+  <div data-pp="ready">
+    <h2 class="q">What sells right now?</h2>
+    <div class="row" style="margin:0 0 4px;align-items:center;flex-wrap:nowrap"><select id="pf-sort" aria-label="Sort by"><option value="profit">Most profit</option><option value="ret">Best return</option><option value="safe">Safest</option><option value="risk">Riskiest</option><option value="cheap">Cheapest to make</option></select><button class="btn alt" id="pf-go" style="flex:0 0 auto">Refresh</button></div>
+    <div id="pf-rec"></div>
+    <p class="note" id="pf-age"></p>
+    <details class="fold"><summary>How this is worked out</summary>
+      <ul class="pl">
+        <li><b>Sells for:</b> the 3rd cheapest instant-buyout listing with the must-haves plus at least 0, 1, 2 or 3 nice-to-haves, checked every 3 hours. Treat it as a ceiling.</li>
+        <li><b>Per try:</b> the best plan the crafter found, run 400 times at today's currency prices. If the plan buys a base, every try needs a new one.</li>
+        <li><b>Risk:</b> how many tries sell for more than they cost. Low: 40% or more. High: under 15%.</li>
+        <li>Junk is counted as worth nothing, so profit leans low.</li>
+      </ul>
+    </details>
   </div>
-  <div id="pf-rec"></div>
-  <details class="raw" style="margin-top:14px"><summary>How this is worked out</summary>
-    <ul class="pl">
-      <li><b>Sells for:</b> the 3rd cheapest instant-buyout listing with the must-haves plus at least 0, 1, 2 or 3 nice-to-haves, checked every 3 hours. Treat it as a ceiling.</li>
-      <li><b>Per try:</b> the best plan the crafter found, run 400 times at today's currency prices. Each try ends as junk or sells by how many nice-to-haves landed. If the plan buys a base, every try needs a new base.</li>
-      <li><b>Risk:</b> how many tries sell for more than they cost. Low: 40% or more. High: under 15%.</li>
-      <li>Junk is counted as worth nothing, so profit leans low.</li>
-    </ul>
-  </details>
-  <h3 style="margin-top:18px">Your saved crafts</h3>
-  <p class="note" style="margin:0">Plan anything in Crafting, enter its price under the plan, and tap Save.</p>
-  <div id="pf-list"></div>
+  <div data-pp="build" hidden><div class="wiz" id="wz-gd">
+    <div class="steps"></div>
+    <div class="pane">
+      <h2 class="q">What do you want to sell?</h2>
+      <select id="gd-slot" hidden></select><div class="slots" id="gd-slots"></div>
+      <div class="flds">
+        <div><label for="gd-sub">Type</label><select id="gd-sub"></select></div>
+        <div><label for="gd-ilvl">Item level</label><input id="gd-ilvl" type="number" inputmode="numeric" min="1" max="100" value="82"></div>
+        <div class="w"><label for="gd-base">Base</label><select id="gd-base"></select></div>
+        <div class="w" id="gd-runerow" hidden><label for="gd-rune">Rune that unlocks mods</label><select id="gd-rune"></select></div>
+      </div>
+    </div>
+    <div class="pane"><h2 class="q">What should it have?</h2><div id="gd-out"></div></div>
+    <div class="pane"><h2 class="q">How to make it</h2><div id="gd-plan"></div></div>
+    <div class="foot"><button class="back">Back</button><button class="next"></button></div>
+  </div></div>
+  <div data-pp="saved" hidden><h2 class="q">Your saved crafts</h2><div id="pf-list"></div></div>
 </section>
 
 <section class="view" id="v-ritual">
-  <h2 style="font-size:26px">Ritual favours</h2>
-  <p class="note">Hover each favour in game and type part of its name. Every word you add narrows the list; tap one to add it. The app ranks them by what they're worth.</p>
-  <label for="ri-name">Add a favour</label>
-  <input type="search" id="ri-name" autocomplete="off" placeholder="e.g. dusk, whittling, mageblood">
+  <h2 class="q">Ritual favours</h2>
+  <p class="lead">Type part of each favour's name and tap it.</p>
+  <input type="search" id="ri-name" aria-label="Add a favour" autocomplete="off" placeholder="e.g. dusk, whittling, mageblood">
   <div class="sugg" id="ri-sugg"></div>
   <div id="ri-list" style="margin-top:10px"></div>
   <div id="ri-out"></div>
 </section>
 
-<section class="view" id="v-craft">
-  <h2 style="font-size:26px">Plan a craft</h2>
-  <div id="favs"></div>
-  <label for="c-slot">Item slot</label>
-  <select id="c-slot"></select>
-  <label for="c-sub">Defence or weapon type</label>
-  <select id="c-sub"></select>
-  <label for="c-base">Base type</label>
-  <div style="display:flex;gap:8px"><select id="c-base" style="flex:1"></select><button class="star" id="c-fav" aria-label="Save as favourite">☆</button></div>
-  <label for="c-ilvl">Item level</label>
-  <input type="number" id="c-ilvl" inputmode="numeric" min="1" max="100" value="82">
-  <div id="c-runerow" hidden><label for="c-rune">Rune that unlocks mods</label><select id="c-rune"></select></div>
-  <details id="c-defbox" class="grp" style="margin-top:14px"><summary><h3>Defence target <span id="d-base"></span></h3></summary>
-    <div style="padding:4px 12px 12px">
-      <p class="note">Type the armour, evasion or energy shield you want on this item. The app works out the cheapest set of defence prefixes that guarantees it, even with minimum rolls, and adds them to your mods. Runes count too: set how many sockets you'll fill (Artificer's Orb adds them) and with what.</p>
-      <div class="dgrid">
-        <div id="d-arw"><label for="d-ar">Armour</label><input type="number" id="d-ar" inputmode="numeric" min="0" placeholder="0"></div>
-        <div id="d-evw"><label for="d-ev">Evasion</label><input type="number" id="d-ev" inputmode="numeric" min="0" placeholder="0"></div>
-        <div id="d-esw"><label for="d-es">Energy shield</label><input type="number" id="d-es" inputmode="numeric" min="0" placeholder="0"></div>
-        <div><label for="d-q">Quality %</label><input type="number" id="d-q" inputmode="numeric" min="0" max="50" value="20"></div>
-        <div><label for="d-sock">Rune sockets</label><select id="d-sock"></select></div>
-        <div><label for="d-rune">Rune in them</label><select id="d-rune">
-          <option value="i20">Perfect Iron Rune (20% increased)</option><option value="i18">Greater Iron Rune (18%)</option><option value="i16">Iron Rune (16%)</option><option value="i14">Lesser Iron Rune (14%)</option><option value="fd">Rune of Foundations (+30 AR, +30 EV, +10 ES, body armour)</option></select></div>
-      </div>
-      <div class="row"><button class="btn" id="d-go">Find the mods I need</button></div>
-      <div id="d-res"></div>
+<section class="view" id="v-craft"><div class="wiz" id="wz-craft">
+  <div class="steps"></div>
+  <div class="pane">
+    <h2 class="q">What are you making?</h2>
+    <div id="favs"></div>
+    <select id="c-slot" hidden></select><div class="slots" id="c-slots"></div>
+    <div class="flds">
+      <div><label for="c-sub">Type</label><select id="c-sub"></select></div>
+      <div><label for="c-ilvl">Item level</label><input type="number" id="c-ilvl" inputmode="numeric" min="1" max="100" value="82"></div>
+      <div class="w"><label for="c-base">Base</label><div style="display:flex;gap:8px"><select id="c-base" style="flex:1"></select><button class="star" id="c-fav" aria-label="Save as favourite">☆</button></div></div>
+      <div class="w" id="c-runerow" hidden><label for="c-rune">Rune that unlocks mods</label><select id="c-rune"></select></div>
     </div>
-  </details>
-  <label for="c-q">Mods you want</label>
-  <input type="search" id="c-q" placeholder="Filter, e.g. life, resistance, spell">
-  <div id="c-picked"></div>
-  <div id="c-flash" class="err" hidden></div>
-  <div id="c-mods"></div>
-  <label for="c-need">Count the craft as done when</label>
-  <select id="c-need"><option value="all">Every mod I picked has landed</option><option value="1">All but one have landed</option></select>
-  <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="c-frombench" style="width:22px;height:22px;flex:none"> Start from the item on the bench</label>
-  <div class="row" style="position:sticky;bottom:0;background:var(--bg);padding:8px 0;z-index:3"><button class="btn" id="go-craft" disabled>Find the best way to craft it</button></div>
-  <div id="r-craft"></div>
-
-  <div id="bench">
-    <h2 style="font-size:24px;margin-top:28px">Craft bench</h2>
-    <p class="note">Try currency on your item and see the odds first.</p>
+  </div>
+  <div class="pane">
+    <h2 class="q">What should it have?</h2>
+    <p class="lead">Tap once for must have, twice for nice to have.</p>
+    <div class="mbar"><input type="search" id="c-q" aria-label="Search mods" placeholder="Search mods"><button class="btn alt" id="c-defbox">Set defence</button></div>
+    <div class="seg on" id="c-tabs"></div>
+    <div id="c-mods"></div>
+    <div id="c-picked"></div>
+  </div>
+  <div class="pane">
+    <h2 class="q">How will you make it?</h2>
+    <div class="popt"><div class="seg on" id="c-from"><button data-f="0">New base</button><button data-f="1">Item on my bench</button></div>
+    <div id="c-needrow"><label for="c-need">Finished with</label><select id="c-need"><option value="all">Every mod I picked</option><option value="1">All but one</option></select></div></div>
+    <input type="checkbox" id="c-frombench" hidden><button id="go-craft" hidden disabled></button>
+    <div id="r-craft"></div>
+  </div>
+  <div class="pane" id="p-craft">
+    <h2 class="q" id="g-title">Practice bench</h2>
     <div id="g-box"></div>
-    <div class="res" style="margin-top:10px"><div class="top" id="b-item"></div>
+    <details class="fold" id="bench-d" open><summary>Craft bench</summary><div id="bench"><div class="res"><div class="top" id="b-item"></div>
     <div class="body">
       <div id="b-ctrl">
-      <label style="margin-top:0">Pick your currency</label>
-      <div id="b-tray" class="tray"></div>
+            <div id="b-tray" class="tray"></div>
       <div id="b-chips" class="chips"></div>
       <input id="b-find" type="search" autocomplete="off" placeholder="Or search: abrasion, perfect exalted, jawbone…" style="margin-top:10px" aria-label="Search currency, omens, essences and bones">
       <div class="sugg" id="b-findsugg"></div>
@@ -320,8 +311,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
         <optgroup label="Advanced"><option value="frac">Fracturing Orb</option><option value="bone">Abyssal bone (desecrate)</option><option value="forge">Reforging Bench (Forgemarks, Bloodvial)</option></optgroup>
       </select>
       <div id="b-tierrow"><label for="b-tier">Version</label><select id="b-tier"></select></div>
-      <label>Omens</label>
-      <div id="b-omens" class="rlist"></div>
+      <details class="fold" id="b-omd"><summary id="b-oml">Omens</summary><div id="b-omens" class="rlist"></div></details>
       <div id="b-omdesc" class="note" style="margin:6px 0 0"></div>
       <div id="b-odds"></div>
       <button class="btn" id="b-roll" style="width:100%;margin-top:10px">Roll it</button>
@@ -340,10 +330,28 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
         <label for="m-rem">Remove a mod</label><select id="m-rem"></select>
         <div class="row"><button class="btn alt" id="m-del">Remove</button></div>
       </div>
-    </div></div>
+    </div></div></div></details>
   </div>
-</section>
+  <div class="foot"><button class="back">Back</button><button class="next"></button></div>
+</div></section>
 </main>
+<div class="sheet" id="sh-def" role="dialog" aria-label="Defence target"><div class="card"><div class="grab"></div>
+  <h2>Set a defence number</h2><p class="note" id="d-base"></p>
+  <p class="note">Adds the fewest mods that reach it, even on the worst rolls.</p>
+  <div class="dgrid">
+        <div id="d-arw"><label for="d-ar">Armour</label><input type="number" id="d-ar" inputmode="numeric" min="0" placeholder="0"></div>
+        <div id="d-evw"><label for="d-ev">Evasion</label><input type="number" id="d-ev" inputmode="numeric" min="0" placeholder="0"></div>
+        <div id="d-esw"><label for="d-es">Energy shield</label><input type="number" id="d-es" inputmode="numeric" min="0" placeholder="0"></div>
+        <div><label for="d-q">Quality %</label><input type="number" id="d-q" inputmode="numeric" min="0" max="50" value="20"></div>
+        <div><label for="d-sock">Rune sockets</label><select id="d-sock"></select></div>
+        <div><label for="d-rune">Rune in them</label><select id="d-rune">
+          <option value="i20">Perfect Iron Rune (20% increased)</option><option value="i18">Greater Iron Rune (18%)</option><option value="i16">Iron Rune (16%)</option><option value="i14">Lesser Iron Rune (14%)</option><option value="fd">Rune of Foundations (+30 AR, +30 EV, +10 ES, body armour)</option></select></div>
+      </div>
+      <div class="row"><button class="btn" id="d-go">Find the mods I need</button></div>
+      <div id="d-res"></div><button class="btn alt" data-close style="margin-top:12px;width:100%">Done</button></div></div>
+<div class="sheet" id="sh-pick" role="dialog" aria-label="Picked mods"><div class="card"><div class="grab"></div><h2>Your mods</h2><div id="pk-list"></div><button class="btn" data-close style="margin-top:14px;width:100%">Done</button></div></div>
+<div class="sheet" id="sh-slot" role="dialog" aria-label="Item type"><div class="card"><div class="grab"></div><h2 id="sl-h"></h2><div class="slots" id="sl-l" style="margin-top:12px"></div></div></div>
+<div id="c-flash" class="toast" role="status" hidden></div>
 <nav class="tabbar" role="tablist" aria-label="Sections">
   <button role="tab" data-v="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h5v-5.5h3V20h5V9.8"/></svg><span>Home</span></button>
   <button role="tab" data-v="loot"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v10.5a.5.5 0 0 1-.5.5h-15a.5.5 0 0 1-.5-.5z"/><path d="M3 6.5h18V9H3z"/><path d="M12 6.5V20M12 6.5C10 3 7 3.5 7.5 5.2 8 6.5 12 6.5 12 6.5zm0 0c2-3.5 5-3 4.5-1.3C16 6.5 12 6.5 12 6.5z"/></svg><span>Loot</span></button>
@@ -366,7 +374,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 .orb-t{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);transition:transform .12s,border-color .2s,opacity .2s}
 .orb-t i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font-style:normal;font-weight:800;font-size:14px;color:#111;background:radial-gradient(circle at 32% 28%,#fff8 0 12%,var(--oc) 45%,#0008 100%);box-shadow:0 0 0 1px #0006,0 3px 8px #0007}
 .orb-t span{font-size:12px;line-height:1.1}.orb-t small{font-size:11px;color:var(--dim);line-height:1}
-.orb-t.on{border-color:var(--gold);background:var(--p2);box-shadow:0 0 14px #d4af6a33}
+.orb-t.on{border-color:var(--gold);background:var(--p2);box-shadow:0 0 14px color-mix(in srgb,var(--gold) 20%,transparent)}
 .orb-t.on i{animation:orbspin 2.4s ease-in-out infinite}
 .orb-t.off{opacity:.33}
 .orb-t:active{transform:scale(.92)}
@@ -376,11 +384,11 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 @keyframes orbspin{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(8deg) scale(1.06)}}
 /* roll feedback */
 #b-item li.new{animation:newmod 1.6s ease-out}
-@keyframes newmod{0%{background:#d4af6a55;transform:translateX(-6px)}60%{background:#d4af6a22}100%{background:transparent;transform:none}}
+@keyframes newmod{0%{background:color-mix(in srgb,var(--gold) 33%,transparent);transform:translateX(-6px)}60%{background:color-mix(in srgb,var(--gold) 13%,transparent)}100%{background:transparent;transform:none}}
 #b-item li.gone{text-decoration:line-through;color:var(--bad);animation:gonemod 1.4s ease-in forwards;overflow:hidden}
 @keyframes gonemod{0%{opacity:1;max-height:80px}70%{opacity:.4;max-height:80px}100%{opacity:0;max-height:0;padding:0;margin:0}}
-.res.pulse{animation:pulse .7s ease-out}.res.pulse-r{--pc:#f5d76e}.res.pulse-m{--pc:#8888ff}.res.pulse-c{--pc:#e05a4a}.res.pulse-g{--pc:#d4af6a}
-@keyframes pulse{0%{box-shadow:0 0 0 0 var(--pc,#d4af6a)}40%{box-shadow:0 0 26px 4px var(--pc,#d4af6a)}100%{box-shadow:0 0 0 0 transparent}}
+.res.pulse{animation:pulse .7s ease-out}.res.pulse-r{--pc:#f5d76e}.res.pulse-m{--pc:#8888ff}.res.pulse-c{--pc:#e05a4a}.res.pulse-g{--pc:var(--gold)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--pc,var(--gold))}40%{box-shadow:0 0 26px 4px var(--pc,var(--gold))}100%{box-shadow:0 0 0 0 transparent}}
 .res.shake{animation:shake .35s}
 @keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .wos .opt{animation:flipin .4s ease-out both}
@@ -395,18 +403,18 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 .mod input{width:22px;height:22px;accent-color:var(--gold)}
 .mod span{font-size:15px;color:var(--magic)}
 .mod select{min-height:40px;padding:4px 6px;font-size:14px}
-.mod.on{background:#241d14}
+.mod.on{background:var(--sel)}
 details.grp summary{list-style:none;cursor:pointer}details.grp summary::-webkit-details-marker{display:none}
-.grp>summary>h3{font-size:15px;padding:12px;background:var(--p2);display:flex;justify-content:space-between}.grp>summary>h3 span{color:var(--dim);font-family:'Alegreya Sans',sans-serif;font-weight:500}
+.grp>summary>h3{font-size:15px;padding:12px;background:var(--p2);display:flex;justify-content:space-between}.grp>summary>h3 span{color:var(--dim);font-family:inherit;font-weight:500}
 em.fac,em.essb{font-style:normal;font-size:12px;padding:1px 6px;border-radius:6px;background:#3b1f2a;color:#f0a8c0}em.essb{background:#1f2b3b;color:#9cc4ff}
 #b-omens label small{color:var(--dim)}
 ul.odds{list-style:none;padding:0;margin:10px 0 0}ul.odds li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}ul.odds li.bad{color:#f3b2a8}
-.kv2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.kv2 div{font-size:13px;color:var(--dim);background:var(--p2);padding:10px;border-radius:10px}.kv2 b{display:block;font-size:22px;color:var(--ink);font-family:Cinzel,serif}
-.mods li.fr span{color:#e8dcc4}.mods li em{font-style:normal;font-size:12px;padding:1px 6px;border-radius:6px;background:#2e2619;color:var(--gold)}.mods li.de em{background:#3b1f2a;color:#f0a8c0}
+.kv2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.kv2 div{font-size:13px;color:var(--dim);background:var(--p2);padding:10px;border-radius:10px}.kv2 b{display:block;font-size:22px;color:var(--ink);font-family:var(--fh)}
+.mods li.fr span{color:var(--ink)}.mods li em{font-style:normal;font-size:12px;padding:1px 6px;border-radius:6px;background:var(--sel);color:var(--gold)}.mods li.de em{background:#3b1f2a;color:#f0a8c0}
 .opt{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;min-height:48px;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--p2);color:var(--magic)}
 
 .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.dgrid label{margin-top:8px}
-.dres{margin-top:12px;padding:12px;border-radius:12px;background:var(--p2);border:1px solid var(--line)}.dres b.big2{font-family:Cinzel,serif;font-size:26px;color:var(--gold);display:block}
+.dres{margin-top:12px;padding:12px;border-radius:12px;background:var(--p2);border:1px solid var(--line)}.dres b.big2{font-family:var(--fh);font-size:26px;color:var(--gold);display:block}
 
 .sugg{display:flex;flex-direction:column;margin-top:4px;border-radius:10px;overflow:hidden}.sugg:empty{display:none}.sugg button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;min-height:48px;padding:8px 12px;background:var(--p2);border:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px}.sugg button small{color:var(--dim);font-size:13px;white-space:nowrap}.sugg button b{color:var(--gold);font-weight:600}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips2 button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--gold);background:var(--p2);color:var(--gold);font-size:14px}
@@ -420,18 +428,18 @@ ul.odds{list-style:none;padding:0;margin:10px 0 0}ul.odds li{display:flex;justif
 
 <style>
 .res{margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
-.res .top{padding:18px;background:linear-gradient(180deg,#2a2014,var(--panel));border-bottom:1px solid var(--line)}
+.res .top{padding:18px;background:linear-gradient(180deg,var(--panel),var(--panel));border-bottom:1px solid var(--line)}
 .res .body{padding:14px 18px}
-.big{font-family:Cinzel,serif;font-size:38px;font-weight:800;line-height:1.05;color:var(--gold)}
+.big{font-family:var(--fh);font-size:38px;font-weight:800;line-height:1.05;color:var(--gold)}
 .tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:700;border:1px solid currentColor;margin-right:6px}
-.name{font-family:Cinzel,serif;font-size:22px;font-weight:600}
+.name{font-family:var(--fh);font-size:22px;font-weight:600}
 .mods{list-style:none;padding:0;margin:8px 0 0}
 .mods li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
 .mods li b{flex:none;font-size:13px;padding:2px 8px;border-radius:8px;height:fit-content}
-.t1{background:#ff9d3b;color:#140f08}.t2{background:#f2e46a;color:#140f08}.t3{background:#7fc46a;color:#140f08}.tl{background:#3a2e20;color:var(--dim)}
+.t1{background:#ff9d3b;color:#140f08}.t2{background:#f2e46a;color:#140f08}.t3{background:#7fc46a;color:#140f08}.tl{background:var(--soft);color:var(--dim)}
 .res h3{font-size:17px;margin:16px 0 8px}
 .res ul.pl{margin:0;padding-left:20px}
-.grade{flex:none;width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-weight:800;font-size:24px;color:#140f08}
+.grade{flex:none;width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:24px;color:#140f08}
 .g-S{background:#ff9d3b}.g-A{background:#f2e46a}.g-B{background:#7fc46a}.g-C{background:#8f97ff}.g-D{background:#8a7a6a}
 .rum{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .plan{border:1px solid var(--line);border-radius:12px;margin-top:14px;overflow:hidden}
@@ -448,7 +456,7 @@ ul.odds{list-style:none;padding:0;margin:10px 0 0}ul.odds li{display:flex;justif
 a{color:var(--gold)}
 .copy{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--gold)}
 .tier{margin-top:12px}.tier h4{margin:0 0 6px;display:flex;align-items:center;gap:8px;font-size:15px}
-.tl{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font-weight:800;font-family:Cinzel,serif;color:#111}
+.tl{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font-weight:800;font-family:var(--fh);color:#111}
 .tl.S{background:#f5b942}.tl.A{background:#7bd88f}.tl.B{background:#6fb7ff}.tl.C{background:#9a9a9a}.tl.F{background:#e05a4a;color:#fff}
 .gm{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 10px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
 .gm .t{flex:1;min-width:0}.gm .t small{display:block;color:var(--dim);font-size:12.5px;margin-top:1px}
@@ -459,6 +467,149 @@ a{color:var(--gold)}
 .gstep{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}.gstep li{counter-increment:s;position:relative;padding:0 0 10px 36px}
 .gstep li::before{content:counter(s);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#111;font-weight:800;display:grid;place-items:center;font-size:14px}
 a.btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box}
+</style>
+
+<style>
+/* ---------- version 72: one step at a time. Colors come from the theme variables at the top. */
+:root{--nav:calc(62px + env(safe-area-inset-bottom))}
+body{font-size:16px;line-height:1.45}
+h2,.q{font-family:var(--fh);font-weight:700;color:var(--ink)}
+.q{font-size:36px;line-height:1.05;margin:0 0 12px}
+.card h2{font-size:26px}
+h3{font-family:inherit;color:var(--ink)}
+.lead{margin:-4px 0 12px;color:var(--dim);font-size:16px}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+main{padding:14px 18px calc(var(--nav) + 20px)}
+.appbar{padding:calc(env(safe-area-inset-top) + 6px) 18px 6px;background:var(--bg);backdrop-filter:none;border:0}
+.appbar h1{font-size:22px;font-weight:700;color:var(--ink)}
+.appbar img{width:26px;height:26px}
+.appbar .gear{background:none;border:0;margin-right:-10px}
+.tabbar{height:var(--nav);padding:4px 6px env(safe-area-inset-bottom);background:var(--panel);backdrop-filter:none;border-top:1px solid var(--soft);align-items:center}
+.tabbar button{font-family:inherit;font-size:12px;letter-spacing:0;min-height:52px;padding:4px 0 2px}
+.tabbar button[aria-selected=true]{background:none}
+.tabbar button[aria-selected=true] svg{filter:none}
+.tabbar .scan,.tabbar .scan[aria-selected=true]{width:52px;height:48px;min-height:0;margin:0 8px;border-radius:16px;border:0;box-shadow:none;background:var(--gold);color:var(--ai);padding:0}
+.seg{padding:4px;gap:4px;margin:0 0 14px;border:0;border-radius:14px;background:var(--panel)}
+.seg button{font-family:inherit;font-size:15px;min-height:44px;padding:0 4px;color:var(--dim)}
+.seg button[aria-selected=true]{background:var(--sel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)}
+input[type=text],input[type=number],input[type=search],select,textarea,.cs-btn{min-height:50px;border:2px solid var(--soft);border-radius:14px;background-color:var(--panel)}
+.cs-btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-sheet{border-bottom:0}.cs-sheet h4{font-size:22px;color:var(--ink)}.cs-list button{border-color:var(--soft)}
+label{font-size:14px;font-weight:600;color:var(--dim);margin:12px 0 5px}
+.btn{min-height:52px;border-radius:14px;border:2px solid var(--gold);font-weight:700}
+.btn.alt{border-color:var(--line);color:var(--ink)}
+.copy{border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.star{border:2px solid var(--soft);border-radius:14px;min-height:50px;width:50px}
+.res{margin-top:14px;border:0;border-radius:18px}
+.res .top{padding:16px;background:none;border-bottom:1px solid var(--soft)}
+.res .body{padding:14px 16px}
+.name{font-weight:700;font-size:25px;line-height:1.1}
+.big{font-weight:700}
+.mods li,.opt2,.rum,ul.odds li{border-color:var(--soft)}
+.err{color:var(--ink);background:var(--panel);border:2px solid var(--bad);border-radius:14px}
+.prog{border:0;background:var(--panel);border-radius:14px}
+.tl{color:var(--dim)}
+.sheet .card{border:0;max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
+.sheet .grab{background:var(--line)}
+#snd{min-height:48px;padding:0 14px;font-size:15px;border:2px solid var(--line);border-radius:14px;color:var(--ink);margin-top:12px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--nav) + 88px);z-index:70;max-width:560px;margin:0 auto;padding:14px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.themes button{display:flex;align-items:center;min-height:52px;padding:0 12px;border:2px solid var(--soft);border-radius:14px;background:var(--bg);font-weight:600}
+.themes i{width:16px;height:28px;border-block:1px solid #fff3}.themes i:first-child{border-radius:6px 0 0 6px}.themes i:nth-child(3){border-radius:0 6px 6px 0;margin-right:10px}
+.themes [aria-pressed=true]{border-color:var(--gold);background:var(--sel)}
+/* steps */
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:-6px 0 12px}
+.steps button{min-height:44px;padding:0;border:0;background:none;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:6px;color:var(--dim);font-size:15px;font-weight:600}
+.steps i{display:block;height:5px;border-radius:3px;background:var(--line)}
+.steps .past i{background:var(--gold)}.steps [aria-current=step]{color:var(--ink)}
+.pane{display:none;padding-bottom:84px}.pane.on{display:block;animation:viewin .18s ease-out}
+.foot{position:fixed;left:0;right:0;bottom:var(--nav);z-index:25;display:flex;gap:10px;max-width:760px;margin:0 auto;padding:14px 18px 10px;background:linear-gradient(transparent,var(--bg) 14px)}
+.foot button{min-height:56px;border-radius:16px;font-size:19px;font-weight:700}
+.foot .back{flex:0 0 96px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.foot .next{flex:1;border:0;background:var(--ink);color:var(--bg)}
+.foot .next:disabled{background:var(--soft);color:var(--dim)}
+section.view.on:has(.wiz){animation:none}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.slots button{min-height:62px;padding:4px;border:2px solid var(--soft);border-radius:14px;background:var(--panel);font-size:17px;font-weight:600;line-height:1.15}
+.slots button.on{border-color:var(--gold);background:var(--sel)}
+.slots .wide{grid-column:1/-1;min-height:52px}.slots small{display:block;font-size:13px;font-weight:500;color:var(--dim)}
+.flds{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:0 10px}.flds .w{grid-column:1/-1}
+.flds>div:has(>select:disabled){display:none}.flds>div:has(>select:disabled)+div{grid-column:1/-1}
+#favs{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:0 18px;scrollbar-width:none}#favs:not(:empty){margin-bottom:12px}
+#favs button{flex:none;border:0;border-radius:20px;background:var(--panel);color:var(--ink)}
+/* mods */
+.mbar{display:flex;gap:8px;margin-bottom:10px}.mbar input{flex:1}.mbar .btn{flex:none;padding:0 14px}
+.mcs{display:flex;flex-wrap:wrap;gap:8px}
+.mh{margin:14px 0 8px;font-size:14px;font-weight:600;color:var(--dim);display:flex;justify-content:space-between}
+.mh:first-child{margin-top:0}
+.mc{min-height:46px;padding:4px 14px;border:2px solid var(--line);border-radius:23px;background:none;font-size:16px;font-weight:600;line-height:1.15;text-align:left}
+.mc small{font-weight:500;opacity:.75;margin-left:6px;font-size:13px}
+.mc.must{background:var(--gold);border-color:var(--gold);color:var(--ai)}
+.mc.nice{border-color:var(--nice);color:var(--nice)}
+#c-picked{display:block;margin-top:14px}
+#c-picked button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:0 16px;border:0;border-radius:14px;background:var(--panel);font-weight:600}
+#c-picked button span:last-child{color:var(--gold)}
+.pk{padding:12px 0;border-top:1px solid var(--soft)}.pk>b{display:block;margin-bottom:8px}.pk .r{display:grid;grid-template-columns:92px minmax(0,1fr) 48px;gap:8px}
+.pk button{border:2px solid var(--line);border-radius:14px;background:none;font-weight:600}.pk button.must{background:var(--gold);border-color:var(--gold);color:var(--ai)}.pk button.nice{border-color:var(--nice);color:var(--nice)}
+/* plans */
+.popt{margin-bottom:12px}.popt .seg{margin:0}
+.pcs{display:flex;flex-direction:column;gap:10px}
+.pc{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:2px solid var(--soft);border-radius:16px;background:var(--panel);text-align:left;width:100%}
+.pc.on{border-color:var(--gold);background:var(--sel)}
+.pc b,.pr summary b{display:block;font-size:18px;line-height:1.2}.pc small,.pr small{display:block;font-size:15px;color:var(--dim);margin-top:3px;line-height:1.3}
+.cost{flex:none;font-family:var(--fh);font-weight:700;font-size:28px;white-space:nowrap}
+.pr{border-radius:16px;background:var(--panel);margin-bottom:9px}
+.pr summary,.pr.no{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none}.pr summary::-webkit-details-marker{display:none}
+.pr em{font-style:normal}.pr.no{opacity:.6}.pr .body{padding:0 16px 16px}
+.fold{margin-top:10px;border-radius:14px;background:var(--panel)}
+.fold>summary{min-height:50px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer;list-style:none}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after,.pr summary::after,.dock summary::after{content:"";flex:none;width:8px;height:8px;margin-left:4px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg) translate(-2px,-2px)}
+details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)!important}
+.fold>:not(summary){margin-left:16px;margin-right:16px}.fold>:last-child:not(summary){margin-bottom:14px}
+.fold ul.pl,.fold ol{padding-left:20px;margin-top:0}.fold ul.pl li{margin-bottom:6px}.fold ol.gstep{padding-left:0}
+.gstep li::before{color:var(--ai)}
+.plan{border-color:var(--soft)}.fold .plan{padding:12px;border:1px solid var(--soft)}.fold .plan .kv{padding:12px 0 0}
+/* craft step */
+.sc{padding:18px;border-radius:18px;background:var(--panel)}
+.sc .n{display:flex;justify-content:space-between;font-weight:600;color:var(--gold)}.sc .n span:last-child{color:var(--dim);font-weight:500}
+.sc .u{margin:8px 0;font-size:24px;font-weight:700;line-height:1.2}
+.sc p{margin:0;font-size:17px;color:var(--body)}
+.adv{margin:0 0 12px;font-size:17px}
+.ask{margin:16px 0 9px;font-size:17px;font-weight:600}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:9px}.ans>:only-child,.ans>:last-child:nth-child(odd){grid-column:1/-1}.ans .btn{min-height:56px;font-size:17px;padding:4px 8px;line-height:1.15}
+.has-mods{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.has-mods span{padding:4px 10px;border-radius:12px;background:var(--soft);font-size:14px;color:var(--dim)}.has-mods .ok{color:var(--good)}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-6px 0 10px;color:var(--dim);font-size:15px}
+#bench-d:has(.res){background:none}#bench-d>summary{background:var(--panel);border-radius:14px}#bench-d>#bench{margin:0}
+#bench-d>#bench .res{margin-top:10px}
+body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{display:none}
+.tray{gap:6px;margin-top:0}.orb-t{border:2px solid var(--soft);background:none;padding:6px 2px 5px}.orb-t.on{background:var(--sel);box-shadow:none}.orb-t i{width:36px;height:36px;font-size:13px}
+.chip{border:2px solid var(--soft);background:none}.chip.on{color:var(--ink);background:var(--sel)}
+.rlist label{border:2px solid var(--soft);background:none;color:var(--ink);font-size:15px}.rlist label:has(input:checked){background:var(--sel)}
+.kv2 div,.dres,.opt,.wos{border-color:var(--soft)}
+/* photo boxes */
+.drop{min-height:92px;flex-direction:row;flex-wrap:wrap;gap:2px 14px;padding:14px 16px;border:2px dashed var(--line);background:var(--panel);text-align:left;justify-content:flex-start;align-content:center}
+.drop svg{width:44px;height:44px;color:var(--gold);grid-row:1/3}
+.drop strong{flex:1;font-size:18px}.drop .hint{flex:0 0 100%;padding-left:58px;margin-top:-14px}
+.drop.has{min-height:0;padding:8px 14px 8px 8px;border-style:solid}.drop.has img{width:60px;height:60px;object-fit:cover}.drop.has::after{content:"Take a new photo";font-weight:600}
+#v-waters .rlist{grid-template-columns:1fr 1fr}#v-waters .rlist label{font-size:14px;min-height:40px;padding:3px 8px;gap:6px;border-radius:12px}#v-waters .rlist input{width:0;height:0;opacity:0;margin:0 -6px 0 0}
+#v-waters.on{padding-bottom:90px}
+.dock{position:fixed;left:0;right:0;bottom:var(--nav);z-index:25;max-width:760px;margin:0 auto;max-height:70vh;overflow-y:auto;background:var(--p2);border-radius:20px 20px 0 0;box-shadow:0 -10px 30px #0006}
+.dock summary{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;list-style:none;cursor:pointer}.dock summary::-webkit-details-marker{display:none}
+.dock .big{font-size:28px;display:block}.dock small{font-size:15px;font-weight:600}.dock .body{padding:0 18px 16px}
+.loot{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rc) 26%,transparent),transparent 70%),var(--bg);margin:10px 0 4px;padding:14px;box-shadow:none}
+.loot .rw{font-size:36px;letter-spacing:1px}
+.mods li span b,.mods li small b{padding:0;font-size:inherit}
+.mods li>b{display:block;width:auto;white-space:nowrap}
+.pr details summary,.dock details summary{padding:10px 0!important;margin:0!important;color:var(--ink)!important;font-weight:600}
+.drop:has(~#r-price .res),.drop:has(~#r-rem .res){min-height:0;padding:10px 14px}.drop:has(~#r-price .res) .hint,.drop:has(~#r-rem .res) .hint{display:none}.drop:has(~#r-price .res) svg,.drop:has(~#r-rem .res) svg{width:30px;height:30px}
+/* home */
+.hero{padding:0;border:0;border-radius:0;background:none}
+.bigscan{margin-top:12px;padding:18px;border-radius:18px;background:var(--gold);color:var(--ai);box-shadow:none}
+.bigscan b{font-size:24px;font-weight:700;line-height:1.1}
+.tiles{gap:10px;margin-top:10px}.tile,.tile[data-go]{min-height:104px;border:0;border-radius:18px;background:var(--panel)}
+.tile::after{display:none}.tile b{font-family:inherit;font-size:17px}.tile[data-go=flip]{min-height:84px!important}
+.tile .ti{width:34px;height:34px}
+.movers{margin-top:0;padding:0;border:0;background:none}.movers ul{margin:0}.movers li{border-color:var(--soft)}
 </style>
 
 <script>
@@ -489,13 +640,44 @@ const show=v=>{
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   $('seg').classList.toggle('on',tab==='loot');if(LOOT.includes(v))store.set('lootTab',v);
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  $('title').textContent=TITLE[v];store.set('tab2',v);scrollTo({top:0});
+  document.body.dataset.v=v;$('title').textContent=TITLE[v];store.set('tab2',v);scrollTo({top:0});
   if(v==='flip')setTimeout(()=>{try{gdFill()}catch{}if(!PFE)pfRun()},60);
 };
 document.querySelectorAll('.tabbar button,#seg button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 $('home-scan').onclick=()=>{show('price');$('f-price').click()};
 $('gear').onclick=()=>$('sheet').classList.add('on');
+const setTheme=t=>{document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='blood'?'#130c0d':'#0e0f1c';store.set('theme',t);document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t))};
+document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));setTheme(store.get('theme','violet')==='blood'?'blood':'violet');
+document.addEventListener('click',e=>{if(e.target.matches('.sheet')||e.target.closest('[data-close]'))e.target.closest('.sheet').classList.remove('on')});
+// ---------- one step at a time: progress bar on top, one pane showing, Back / Next pinned at the bottom
+const wizard=(el,labels,h)=>{
+  const panes=[...el.querySelectorAll(':scope>.pane')],bar=el.querySelector('.steps'),back=el.querySelector('.back'),next=el.querySelector('.next');
+  bar.innerHTML=labels.map((t,i)=>`<button data-s="${i}"><i></i><span>${t}</span></button>`).join('');
+  const W={i:0,
+    go(i){const why=i>W.i&&h.block?.(i);if(why){toast(why.msg);if(why.to==null)return;i=why.to}
+      W.i=i;panes.forEach((p,j)=>p.classList.toggle('on',j===i));bar.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('past',j<=i);b.setAttribute('aria-current',j===i?'step':'false')});
+      scrollTo({top:0});h.enter?.(i);W.refresh()},
+    refresh(){const n=h.next(W.i)||{hide:1};next.hidden=!!n.hide;next.textContent=n.t||'';next.disabled=!!n.off;back.hidden=!W.i}};
+  bar.onclick=e=>{const b=e.target.closest('button');if(b)W.go(+b.dataset.s)};
+  back.onclick=()=>W.go(W.i-1);next.onclick=()=>h.fwd?.(W.i)||W.i<panes.length-1&&W.go(W.i+1);
+  return W};
+const toast=m=>{const n=$('c-flash');n.textContent=m;n.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>n.hidden=true,3200)};
+// big item tiles that drive a hidden <select>; weapons and off-hands open a second page
+const slotTiles=(host,sel)=>{
+  const K=[['Helmet'],['Body Armour'],['Gloves'],['Boots'],['Amulet'],['Ring'],['Belt'],['Off-hand',['Shield','Focus','Quiver']],['Weapon',[]]],named=new Set([...K.flatMap(k=>k[1]||[k[0]]),'Jewel']); // no jewel mod data yet
+  const desc=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  const pick=v=>{desc.set.call(sel,v);sel.dispatchEvent(new Event('change'));draw()};
+  const draw=()=>{const have=[...sel.options].map(o=>o.value||o.textContent),v=desc.get.call(sel);
+    host.innerHTML=K.map(([n,l])=>{const kids=n==='Weapon'?have.filter(x=>!named.has(x)):l?l.filter(x=>have.includes(x)):null;if(kids?!kids.length:!have.includes(n))return'';
+      const on=kids?kids.includes(v):v===n;return `<button data-n="${esc(n)}" class="${on?'on ':''}" aria-pressed="${on}">${esc(n)}${kids&&on?`<small>${esc(v)}</small>`:''}</button>`}).join('');
+    host.querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=b.dataset.n,k=K.find(x=>x[0]===n);if(!k[1])return pick(n);
+      const kids=n==='Weapon'?have.filter(x=>!named.has(x)):k[1].filter(x=>have.includes(x));
+      $('sl-h').textContent=n==='Weapon'?'Which weapon?':'Which off-hand?';$('sl-l').innerHTML=kids.map(x=>`<button class="${x===v?'on':''}">${esc(x)}</button>`).join('');
+      $('sl-l').querySelectorAll('button').forEach(c=>c.onclick=()=>{$('sh-slot').classList.remove('on');pick(c.textContent)});$('sh-slot').classList.add('on')})};
+  Object.defineProperty(sel,'value',{get(){return desc.get.call(this)},set(x){desc.set.call(this,x);draw()},configurable:true});
+  new MutationObserver(draw).observe(sel,{childList:true});draw()};
+window.UI={wizard,toast,slotTiles};
 $('sheet-x').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')};
 show(store.get('tab2','home'));
@@ -511,7 +693,7 @@ function setLeague(slug){
   $('home-chip').textContent=`${LG.league} · 1 div ≈ ${fmtEx(div)} ex · prices ${new Date(LG.updatedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`;
   try{const rows=Object.values(LG.items||{}).filter(r=>r[2]>=1&&r[5]>=1000&&r[6]!=null),up=rows.slice().sort((a,b)=>b[6]-a[6]).slice(0,3),dn=rows.slice().sort((a,b)=>a[6]-b[6]).slice(0,3);
     const li=r=>`<li><span>${esc(r[0])}</span><b style="white-space:nowrap;color:${r[6]>=0?'var(--good)':'var(--bad)'}">${r[6]>=0?'▲':'▼'} ${Math.abs(r[6]).toFixed(0)}% <small style="color:var(--dim);font-weight:400">${esc(exDiv(r[2]))}</small></b></li>`;
-    $('movers').innerHTML=`<h3 style="font-size:17px">Market movers (7 days)</h3><ul>${up.map(li).join('')}${dn.map(li).join('')}</ul><p class="note" style="margin:6px 0 0">Busy items only (1,000+ traded). Tap Trade for flips.</p>`}catch{}
+    $('movers').innerHTML=`<ul>${up.map(li).join('')}${dn.map(li).join('')}</ul><p class="note" style="margin:6px 0 0">Last 7 days, items with 1,000+ trades.</p>`}catch{}
   renderWaters();try{remList();remRender()}catch{};try{ritList();ritRender()}catch{};try{pfRender()}catch{};if(store.get('tab2')==='flip'&&!PFE)setTimeout(()=>pfRun(),60)
 }
 const exDiv=x=>x==null?'?':LG?.divine&&x>=LG.divine*0.5?`${(x/LG.divine).toFixed(x/LG.divine>=10?0:1)} div`:`${fmtEx(x)} ex`;
@@ -627,7 +809,7 @@ async function readWaters(file,progEl){
   }finally{await w.setParameters({tessedit_pageseg_mode:'3'})}
   progEl.innerHTML='';return texts.join('\n----\n');
 }
-function showImg(k,file){const d=$('d-'+k);d.querySelectorAll('img,svg,strong,.hint').forEach(n=>n.remove());const im=new Image();im.src=URL.createObjectURL(file);im.alt='Selected photo';d.prepend(im)}
+function showImg(k,file){const d=$('d-'+k);d.querySelectorAll('img,svg,strong,.hint').forEach(n=>n.remove());const im=new Image();im.src=URL.createObjectURL(file);im.alt='Selected photo';d.prepend(im);d.classList.add('has')}
 
 // ---------- PRICE CHECK
 $('f-price').addEventListener('change',async e=>{
@@ -794,11 +976,11 @@ function analyse(){
   for(const r of mods)r.des=desir(r.mod,base);
   const val=mods.reduce((a,r)=>a+tq(r.tier)*DW[r.des],0),vMax=val+open*DW[3]*.8;
   const nDes=mods.filter(r=>r.des>=2).length;
-  const grade2=magic?null:val>=3.2?['Excellent','var(--uniq)','Strong mods that buyers want, at high tiers. Check trade carefully: items like this can sell for divines.']:val>=2.3?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:open&&vMax>=2.3&&!/corrupted/i.test(raw)?['Slam base','var(--rare)',`${nDes} of ${mods.length} mods are ones buyers want, with ${open} open ${open===1?'affix':'affixes'}. The value is in slamming it: see “If you slam it”.`]:val>=1.4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value: too few wanted mods at good tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or item level alone is in demand.'];
+  const grade2=magic?null:val>=3.2?['Excellent','var(--uniq)','Strong mods that buyers want, at high tiers. Check trade carefully: items like this can sell for divines.']:val>=2.3?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:open&&vMax>=2.3&&!/corrupted/i.test(raw)?['Slam base','var(--rare)',`${nDes} of ${mods.length} mods are ones buyers want, with ${open} open ${open===1?'affix':'affixes'}. The value is in slamming it: see Slam it.`]:val>=1.4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value: too few wanted mods at good tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or item level alone is in demand.'];
   const mr=val/1.6; // magic: the best realistic pair is a premium T1 + a wanted T1
   const rar0=normal?1:magic?(mr>=.85?4:mr>=.6?3:mr>=.35?2:1):val>=3.8?5:val>=3?4:val>=2?3:val>=1.2?2:1;
   let rar=normal&&rankTop(base)?2:grade2&&grade2[0]==='Slam base'?Math.max(rar0,2):rar0;
-  let grade=magic&&mr>=.6?['Regal base','var(--magic)',`Two strong mods on a magic item: a Regal Orb makes it rare and adds a third, then Exalt the rest. Items like this are what crafters buy. See “If you slam it”.`]:normal?['White base','var(--ink)','No mods, so it\'s only worth its base and item level. See “Base and item level” below, and “Best outcome” for what a craft on it could aim for.']:grade2||(magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see “If you slam it” below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.']);
+  let grade=magic&&mr>=.6?['Regal base','var(--magic)',`Two strong mods on a magic item: a Regal Orb makes it rare and adds a third, then Exalt the rest. Items like this are what crafters buy. See Slam it.`]:normal?['White base','var(--ink)','No mods, so it\'s only worth its base and item level. See “Base and item level” below, and “Best outcome” for what a craft on it could aim for.']:grade2||(magic?['Magic item','var(--magic)','Magic items are mostly worth their base and item level, not their mods. See “Base and item level” below.']:strong&&open&&pts<12?['Slam base','var(--rare)',`Every mod is T1–T3, but only ${mods.length} of 6 affixes are filled. The score counts empty slots as zero, so as-is value is modest. Its real value is as a base to slam: see Slam it below.`]:pts>=12?['Excellent','var(--uniq)','Worth checking trade carefully. Items like this can sell for divines.']:pts>=8?['Good','var(--rare)','Probably sells. Check trade for similar mods.']:pts>=4?['Mediocre','var(--magic)',open?'Low value as is. The open affixes might be worth slamming.':'Low value. It\'s full with weak tiers.']:['Poor','var(--dim)','Vendor it or salvage it, unless the base or ilvl alone is in demand.']);
   // Levelling gear: judge each mod against the best tier an item this low could have. Buyers filter by required level
   // (what their character can wear); a mod raises the requirement to 80% of its level, and item level caps the tiers.
   let req=+(raw.match(/requires[^0-9\n]{0,14}level\W{0,3}(\d{1,3})/i)||[])[1]||null;if(req>100)req=+String(req).slice(0,2);
@@ -832,19 +1014,20 @@ function analyse(){
     ${normal?'':(()=>{const why=[...mods.filter(r=>r.des<=1).map(r=>esc(r.line)+' is filler'),...mods.filter(r=>r.des>=2&&(!r.tier||r.tier>3)).map(r=>esc(r.line)+' is only '+(r.tier?'T'+r.tier:'an unknown tier')),...(open?[open+' empty '+(open===1?'affix':'affixes')]:[])];return why.length&&grade[0]!=='Excellent'&&!/levelling/.test(grade[0])?`<p class="note" style="margin:6px 0 0">Holding it back: ${why.join('; ')}.</p>`:''})()}
     ${hyb.note?`<p class="note" style="margin:6px 0 0">${esc(hyb.note)}</p>`:''}
   </div><div class="body">
-    ${normal?'':`<h3 style="margin-top:0">Mods</h3>`}<ul class="mods">${mods.map(r=>`<li><span style="color:var(--magic)">${esc(r.line)}<br><small style="color:var(--dim)"><b style="color:${DCOL[r.des]}">${DNAME[r.des]}</b> · ${r.mod.t==='P'?'Prefix':'Suffix'}${r.hybrid?' (one hybrid mod)':''}${r.tiers[0]?' · best roll '+esc(r.tiers[0].text):''}</small>${levelling&&r.tier?(o=>`<br><small style="color:${o<=0?'var(--good)':'var(--dim)'}">${o<=0?`Best possible at ${esc(lvWho)}`:`${o} tier${o===1?'':'s'} below the best at ${esc(lvWho)}`}</small>`)(r.tier-r.bi-1):''}</span><b class="${tierCls(r.tier)}">${r.tier?'T'+r.tier:'T?'} / ${r.of}</b></li>`).join('')}</ul>
+    ${normal?'':`<div class="row" style="margin:0"><a class="btn" href="${esc(smart||url)}" target="_blank" rel="noopener">${smart?'Similar items':'Search trade'}</a>${smart?`<a class="btn alt" href="${esc(url)}" target="_blank" rel="noopener">Exact mods</a>`:''}</div>
+    <p class="note" style="margin:6px 0 12px">${smart?'Similar items skips filler and adds up resistances. ':'Searches at 90% of your rolls. '}No feed has live prices for rares.</p>`}
+    <div class="seg on" id="p-seg"></div>
+    <div class="pp" data-p="Mods"><ul class="mods">${mods.map(r=>`<li><span style="color:var(--magic)">${esc(r.line)}<br><small style="color:var(--dim)"><b style="color:${DCOL[r.des]}">${DNAME[r.des]}</b> · ${r.mod.t==='P'?'Prefix':'Suffix'}${r.hybrid?' (one hybrid mod)':''}${r.tiers[0]?' · best roll '+esc(r.tiers[0].text):''}</small>${levelling&&r.tier?(o=>`<br><small style="color:${o<=0?'var(--good)':'var(--dim)'}">${o<=0?`Best possible at ${esc(lvWho)}`:`${o} tier${o===1?'':'s'} below the best at ${esc(lvWho)}`}</small>`)(r.tier-r.bi-1):''}</span><b class="${tierCls(r.tier)}">${r.tier?'T'+r.tier:'T?'} / ${r.of}</b></li>`).join('')}</ul>
     ${augs.size?`<h3>Runes, soul cores and enchants</h3><ul class="pl">${[...augs.values()].map(a=>`<li>${esc(a.line)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Not counted as prefixes or suffixes.</p>`:''}
     ${miss.length?`<h3>Lines it couldn't match</h3><ul class="pl">${miss.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Either the photo misread them or they can't roll on ${esc(base?base.name:'this base')} (implicits and runes also land here).</p>`:''}
-    ${normal?'':`<h3>Check the real price</h3>
-    <p style="margin:0">No public feed has live prices for rares. ${smart?'“Similar items” skips filler mods and adds up elemental resistances, so it finds more to compare with.':'This opens a trade search with these mods at 90% of your rolls.'}</p>
-    <div class="row"><a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(smart||url)}" target="_blank" rel="noopener">${smart?'Similar items':'Search trade'}</a>${smart?`<a class="btn alt" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Exact mods</a>`:''}<button class="btn alt" id="cp-trade">Copy filters</button></div>
-    <p class="note" style="margin:6px 0 0">Opens in Safari with your filters set. Log in to pathofexile.com there once and it remembers you.</p>`}
-    ${base&&!magic&&!cls?`<div id="best"></div>`:''}
-    ${base?`<div id="ilbox"></div>`:''}
-    ${base&&!normal&&(open||magic)&&!/corrupted/i.test(raw)?`<div id="slam"></div>`:''}
-    <p class="note">Tiers come from Path of Building's mod data for this base. If a tier looks wrong, the photo probably misread a number, so fix it in the text and re-check.</p>
+    <div class="row">${normal?'':'<button class="copy" id="cp-trade">Copy filters</button>'}</div>
+    <p class="note">If a tier looks wrong, the photo misread a number: fix it in the text and re-check.</p></div>
+    ${base&&!normal&&(open||magic)&&!/corrupted/i.test(raw)?`<div class="pp" data-p="Slam it"><div id="slam"></div></div>`:''}
+    ${base&&!magic&&!cls?`<div class="pp" data-p="Best"><div id="best"></div></div>`:''}
+    ${base?`<div class="pp" data-p="Base"><div id="ilbox"></div></div>`:''}
   </div></div>`;
   lootGo(el);
+  {const pp=[...el.querySelectorAll('.pp')],sg=$('p-seg');sg.innerHTML=pp.map(x=>`<button role="tab">${x.dataset.p}</button>`).join('');const B=[...sg.children],tab=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i===j));pp.forEach((x,j)=>x.hidden=i!==j)};B.forEach((b,i)=>b.onclick=()=>tab(i));tab(0);if(B.length<2)sg.classList.remove('on')}
   if($('best'))try{bestUI(base,mods,ilRead)}catch(e){$('best').innerHTML=''}
   if($('ilbox'))ilUI(base,mods,ilRead,magic,cls,grade[0]);if($('best'))$('p-il').addEventListener('input',()=>bestUI(base,mods,+$('p-il').value));
   if($('slam'))try{slamUI(base,mods,stats,cls,magic)}catch(e){$('slam').innerHTML=`<p class="err">Couldn't work out slam odds (${esc(e.message)}).</p>`}
@@ -979,8 +1162,7 @@ function bestUI(base,mods,il){
   const P=pick('P'),S=pick('S');
   const li=r=>{const h=have.has(r.k),mine=mods.find(x=>x.mod.t+'|'+x.mod.group===r.k);return `<li><span>${h?'✓ ':''}${esc(r.m.text)}<br><small style="color:var(--dim)"><b style="color:${DCOL[r.d]}">${DNAME[r.d]}</b>${mine?` · yours is T${mine.tier||'?'}`:''}</small></span><b class="${h?'t2':'tl'}">${h?'have':'T1'}</b></li>`};
   const hit=[...P,...S].filter(r=>have.has(r.k)).length;
-  $('best').innerHTML=`<h3>Best outcome for ${esc(base.name)}</h3>
-    <p class="note" style="margin:0 0 6px">The most wanted mods this base can roll at item level ${il}, at their top tier. You have ${hit} of 6.</p>
+  $('best').innerHTML=`    <p class="note" style="margin:0 0 6px">The most wanted mods this base can roll at item level ${il}, at their top tier. You have ${hit} of 6.</p>
     <ul class="mods"><li><span style="color:var(--gold)"><b>Prefixes</b></span></li>${P.map(li).join('')}<li><span style="color:var(--gold)"><b>Suffixes</b></span></li>${S.map(li).join('')}</ul>
     <p class="note">“Premium” mods drive the price on this kind of item; “Wanted” mods add value; “Filler” rarely does. A general guide, not sales data: some builds want different mods.</p>`;
 }
@@ -990,8 +1172,7 @@ function ilUI(base,mods,ilRead,magic,cls,grade){
   const same=G.bases.filter(b=>b.type===base.type&&(b.sub||'')===(base.sub||'')&&!b.tags.has('runeforged')).sort((a,b)=>b.req-a.req),rank=same.findIndex(b=>b.name===base.name)+1;
   const weak=magic||mods.length<=2||grade==='Poor';
   const el=$('ilbox');
-  el.innerHTML=`<h3>Base and item level</h3>
-    <label for="p-il">Item level ${ilRead?'(read from the photo)':'(a guess: hold Alt on the item in game to see the real one, then type it here)'}</label>
+  el.innerHTML=`    <label for="p-il">Item level ${ilRead?'(read from the photo)':'(a guess: hold Alt on the item in game to see the real one, then type it here)'}</label>
     <input type="number" id="p-il" inputmode="numeric" min="1" max="100" value="${guess}" style="max-width:120px">
     <div id="il-out"></div>`;
   const draw=()=>{const il=Math.max(1,Math.min(100,parseInt($('p-il').value)||guess));
@@ -1045,9 +1226,7 @@ function slamUI(base,mods,stats,cls,magic){
       <ul class="mods">${o.rows.slice(0,12).map(r=>`<li><span><a href="${esc(tradeWith(r))}" target="_blank" rel="noopener" style="color:var(--magic)">${esc(lbl(r.tiers[0]))}</a><br><small style="color:var(--dim)"><b style="color:${DCOL[r.d]}">${DNAME[r.d]}</b> · ${r.side==='P'?'Prefix':'Suffix'} · best roll ${esc(r.tiers[0].text)}${r.tiers.findIndex(m=>m.lvl<=il)>0?' · T'+(r.tiers.findIndex(m=>m.lvl<=il)+1)+' is the best at this item level':''}${r.est?' · weight estimated':''}</small></span><b class="tl" style="white-space:nowrap">${pct(r.p[0].any)} · ${pct(r.p[2].any)} (${pct(r.p[2].top)})</b></li>`).join('')}</ul>
       ${o.rows.length>12?`<p class="note">${o.rows.length-12} rarer mods not shown.</p>`:''}`;
   };
-  el.innerHTML=`<h3>If you slam it</h3>
-    <p style="margin:0">The app can't price rares itself: no public feed has them and the trade site doesn't let apps read it. To see what a slam is worth, compare <b>Search trade</b> above (as is) with the trade link on the mod you'd hope to hit.</p>
-    ${cls?`<p class="note">Odds use the highest-level ${esc(cls)} base (${esc(base.name)}) because the base name didn't read. Type your base under “Edit the text it read” for exact odds.</p>`:''}
+  el.innerHTML=`    ${cls?`<p class="note">Odds use the highest-level ${esc(cls)} base (${esc(base.name)}) because the base name didn't read. Type your base under “Edit the text it read” for exact odds.</p>`:''}
     ${magic?'<p class="note">A Regal Orb makes it rare and adds one mod, so these are Regal odds.</p>':''}
     <div id="slam-out"></div>`;
   $('p-il').addEventListener('input',draw);draw();
@@ -1127,47 +1306,47 @@ function gdTiers(keep){{const l=window.CRAFT_RUNES?CRAFT_RUNES($('gd-base').valu
   else{const S=T.filter(x=>x.letter==='S'),tw={P:0,S:0};T.forEach(x=>tw[x.side]+=x.w);const m0=S.find(x=>x.w/Math.max(1,tw[x.side])>=.04)||S[0];S.forEach(x=>st[x.k]=x===m0?'must':'nice');T.filter(x=>x.letter==='A').forEach(x=>st[x.k]='nice')}
   GD={name,il,T,st,n:GD?.name===name?GD.n:2};gdDraw()}
 function gdDraw(){const {T,st}=GD,tot={P:0,S:0};T.forEach(x=>tot[x.side]+=x.w);
-  const row=x=>{const s=st[x.k]||'',ch=x.w/Math.max(1,tot[x.side]),rare=ch<.04?'rare roll':ch<.08?'uncommon':'common';
-    return `<button type="button" class="gm ${s} ${x.letter}" data-k="${esc(x.k)}"><span class="t"><b>${esc(x.name)}</b><small>${x.side==='P'?'Prefix':'Suffix'} · best ${esc(x.best)}${x.lockLvl?` · top tier needs ilvl ${x.lockLvl}`:''} · ${rare}</small></span><span class="st">${s==='must'?'Must':s==='nice'?'Nice':'Skip'}</span></button>`};
-  const must=T.filter(x=>st[x.k]==='must'),nice=T.filter(x=>st[x.k]==='nice');
-  $('gd-out').innerHTML=`<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px">
-    <b style="font-family:Cinzel,serif;color:var(--rare);font-size:17px">${esc(GD.name)}</b>
-    <p class="note" style="margin:2px 0 0">Tap a mod to switch it between Must, Nice and Skip. Tiers are a general guide to what buyers pay for on this item type, not live sales.</p>
-    ${'SABCF'.split('').map(L=>{const l=T.filter(x=>x.letter===L);return l.length?`<div class="tier"><h4><span class="tl ${L}">${L}</span>${GDL[L]}</h4>${l.map(row).join('')}</div>`:''}).join('')}
+  const chip=x=>{const s=st[x.k]||'';return `<button type="button" class="mc ${s}" data-k="${esc(x.k)}">${esc(x.name)}${x.w/Math.max(1,tot[x.side])<.04?'<small>rare</small>':''}</button>`};
+  const must=T.filter(x=>st[x.k]==='must'),nice=T.filter(x=>st[x.k]==='nice'),grp=L=>{const l=T.filter(x=>x.letter===L);return l.length?`<h4 class="mh">${GDL[L]}</h4><div class="mcs">${l.map(chip).join('')}</div>`:''},open=$('gd-out').querySelector('details')?.open;
+  $('gd-out').innerHTML=`<p class="lead">Best sellers are picked. Tap to switch must, nice or off.</p>${['S','A'].map(grp).join('')}
+    <details class="fold" ${open?'open':''}><summary>More mods</summary>${['B','C','F'].map(grp).join('')}</details>
     <label for="gd-n">Sell it when it has</label>
-    <select id="gd-n">${[0,1,2,3,4].filter(i=>i<=nice.length).map(i=>`<option value="${i}" ${i===Math.min(GD.n,nice.length)?'selected':''}>${must.length?'The must-haves':'Nothing required'}${i?` + ${i} nice`:''}</option>`).join('')}</select>
-    <button class="btn" id="gd-go" style="width:100%;margin-top:12px" ${must.length+nice.length?'':'disabled'}>Build my guide</button>
-    <div id="gd-plan"></div></div></div>`;
-  $('gd-out').querySelectorAll('.gm').forEach(b=>b.onclick=()=>{const k=b.dataset.k,c=st[k]||'';st[k]=c==='must'?'nice':c==='nice'?'':'must';
-    if(st[k]==='must'&&T.filter(x=>st[x.k]==='must').length>3)st[k]='nice';
-    const y=b.getBoundingClientRect().top;gdDraw();const nb=$('gd-out').querySelector(`.gm[data-k="${CSS.escape(k)}"]`);if(nb)scrollBy(0,nb.getBoundingClientRect().top-y)});
-  $('gd-n').onchange=()=>{GD.n=+$('gd-n').value;$('gd-plan').innerHTML=''};
-  $('gd-go').onclick=gdBuild}
-function gdBuild(){const {T,st}=GD,must=T.filter(x=>st[x.k]==='must').map(x=>x.k),nice=T.filter(x=>st[x.k]==='nice').map(x=>x.k),n=+$('gd-n').value;GD.n=n;
-  const box=$('gd-plan'),btn=$('gd-go');btn.disabled=true;btn.textContent='Working it out…';
-  setTimeout(()=>{let g;try{g=CRAFT_GUIDE(GD.name,GD.il,must,nice,n,$('gd-rune').value)}catch(e){console.error(e);g=null}btn.disabled=false;btn.textContent='Build my guide';
-    if(!g||(!g.scr&&!g.buy)){box.innerHTML='<p class="note" style="margin-top:12px">No plan finishes this often enough. Mark fewer mods as Must, or lower the count above.</p>';return}
+    <select id="gd-n">${[0,1,2,3,4].filter(i=>i<=nice.length).map(i=>`<option value="${i}" ${i===Math.min(GD.n,nice.length)?'selected':''}>${must.length?'The must-haves':'Nothing required'}${i?` + ${i} nice`:''}</option>`).join('')}</select>`;
+  $('gd-out').querySelectorAll('.mc').forEach(b=>b.onclick=()=>{const k=b.dataset.k,c=st[k]||'';st[k]=c==='must'?'nice':c==='nice'?'':'must';
+    if(st[k]==='must'&&T.filter(x=>st[x.k]==='must').length>3){st[k]='nice';toast('Three must haves is the limit.')}
+    gdDraw()});
+  $('gd-n').onchange=()=>{GD.n=+$('gd-n').value};GDW.refresh()}
+let GDSIG='',GDRUN='';
+const gdPicked=v=>GD?GD.T.filter(x=>GD.st[x.k]===v).map(x=>x.k):[];
+function gdBuild(){const {T}=GD,must=gdPicked('must'),nice=gdPicked('nice'),n=+$('gd-n').value;GD.n=n;
+  const box=$('gd-plan'),sig=JSON.stringify([GD.name,GD.il,must,nice,n,$('gd-rune').value,LG?.league]);if(sig===GDSIG&&GDRUN)return;GDSIG=sig;GDRUN='';box.innerHTML='<div class="prog" role="status">Working it out…</div>';GDW.refresh();
+  setTimeout(()=>{let g;try{g=CRAFT_GUIDE(GD.name,GD.il,must,nice,n,$('gd-rune').value)}catch(e){console.error(e);g=null}
+    if(!g||(!g.scr&&!g.buy)){box.innerHTML='<p class="lead">No plan finishes this often enough. Go back and mark fewer mods as must have.</p>';return}
     const nm=k=>esc(T.find(x=>x.k===k)?.name||k),junk=T.filter(x=>x.letter==='F').map(x=>x.name).slice(0,3),pct=p=>p>=.1?Math.round(p*100)+'%':(p*100).toFixed(1)+'%';
-    const card=(x,which,title)=>{if(!x)return'';const per=x.cost/Math.max(x.p,1e-6),tries=Math.max(1,Math.round(1/Math.max(x.p,1e-6)));
-      return `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b style="font-size:16px">${title}</b>
-      <div class="note" style="margin:2px 0 0">Finishes ${pct(x.p)} of tries (about 1 in ${tries}) · ${exDiv(x.cost)} per try${x.buyKey?' + the base':''} · about ${exDiv(per)}${x.buyKey?` + ${tries} base${tries>1?'s':''}`:''} to finish one</div>
-      <ol class="gstep">${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
-      ${x.buyUrl?`<a class="btn alt" style="width:100%;margin:0 0 8px" href="${esc(x.buyUrl)}" target="_blank" rel="noopener">Find a base with ${esc(x.buyName)}</a>`:''}
-      <button class="btn" data-run="${which}" style="width:100%">Craft it step by step</button></div>`};
+    const O=[['scr',g.scr,'From a white base'],['buy',g.buy,g.buy?`Buy one with ${g.buy.buyName}`:'']].filter(o=>o[1]);
     const mustTxt=must.map(k=>`<b>${nm(k)}</b> ${esc(g.tiersTxt[k].replace(/ \(.*/,''))}`).join(', ');
     const sellAt=[must.length?'the must-haves':'',n?n+' nice':''].filter(Boolean).join(' + ')||'a few good mods';
-    box.innerHTML=`${card(g.buy,'buy','Buy a base, then finish it')}${card(g.scr,'scr','From a white base')}
-    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b style="font-size:16px">Rules while you craft</b><ul class="pl">
-      ${mustTxt?`<li>Magic stage: keep it only if it rolled ${mustTxt}. If not, start over with a new base before you spend a Regal.</li>`:''}
-      <li>A mod counts as a hit at its top 2 tiers for item level ${GD.il}.</li>
-      <li>Junk mods (${esc(junk.join(', ')||'F tier')}) waste a slot. If one lands and the item is otherwise good, Chaos Orb + Omen of Whittling removes the lowest-level mod and adds a new one.</li>
-      <li>Stop once it has ${sellAt}. Check the price below and sell. Chasing a perfect item usually costs more than it adds.</li>
-      <li>Step by step mode tells you after each orb whether to keep going, sell or start over.</li></ul></div>
-    <div style="margin-top:6px"><b style="font-size:16px">What it sells for</b><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+    box.innerHTML=`<div class="pcs">${O.map(([w,x,t])=>`<button class="pc" data-w="${w}"><span><b>${esc(t)}</b><small>Works ${pct(x.p)}, ${esc(exDiv(x.cost))} a try${w==='buy'?', plus the base':''}</small></span><span class="cost">${esc(exDiv(x.cost/Math.max(x.p,1e-6)))}</span></button>`).join('')}</div>
+    <div id="gd-det"></div>
+    <details class="fold"><summary>What it sells for</summary><div class="row" style="margin-top:4px">
       ${g.check.map(c=>`<a class="btn alt" style="flex:1 1 40%" href="${esc(c.url)}" target="_blank" rel="noopener">${must.length?'Must-haves':'Any'}${c.n?` + ${c.n} nice`:''}</a>`).join('')}</div>
-      <p class="note">Opens trade. Look at instant buyouts: the 3rd to 5th cheapest is a fair price. One listed for hours without selling is priced too high.</p></div>`;
-    box.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{if(CRAFT_GUIDESTART(b.dataset.run)){show('craft');setTimeout(()=>$('g-box')?.scrollIntoView({behavior:'smooth',block:'start'}),80)}else b.textContent='Couldn\'t open it'});
-    box.firstElementChild?.scrollIntoView({behavior:'smooth',block:'start'})},30)}
+      <p class="note">The 3rd to 5th cheapest instant buyout is a fair price.</p></details>
+    <details class="fold"><summary>Rules while you craft</summary><ul class="pl">
+      ${mustTxt?`<li>Magic stage: keep it only if it rolled ${mustTxt}. If not, start over before you spend a Regal.</li>`:''}
+      <li>A mod counts at its top 2 tiers for item level ${GD.il}.</li>
+      <li>Junk (${esc(junk.join(', ')||'F tier')}) on a good item: Chaos Orb + Omen of Whittling swaps out the lowest-level mod.</li>
+      <li>Stop and sell once it has ${sellAt}.</li></ul></details>`;
+    const sel=w=>{GDRUN=w;box.querySelectorAll('.pc').forEach(b=>b.classList.toggle('on',b.dataset.w===w));const x=O.find(o=>o[0]===w)[1];
+      $('gd-det').innerHTML=`${x.buyUrl?`<a class="btn alt" style="margin-top:10px" href="${esc(x.buyUrl)}" target="_blank" rel="noopener">Find the base</a>`:''}<details class="fold"><summary>See every step</summary><ol class="gstep">${x.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`;GDW.refresh()};
+    box.querySelectorAll('.pc').forEach(b=>b.onclick=()=>sel(b.dataset.w));sel(O[0][0])},30)}
+const GDW=wizard($('wz-gd'),['Item','Mods','Guide'],{
+  block:i=>i===2&&!gdPicked('must').length&&!gdPicked('nice').length?{msg:'Pick a mod first.',to:1}:null,
+  enter:i=>{if(i===2)gdBuild()},
+  next:i=>i===0?{t:'Pick mods',off:!GD}:i===1?{t:'Build my guide',off:!gdPicked('must').length&&!gdPicked('nice').length}:{t:'Start crafting',off:!GDRUN},
+  fwd:i=>{if(i<2)return false;if(CRAFT_GUIDESTART(GDRUN))show('craft');else toast("Couldn't open it.");return true}});
+slotTiles($('gd-slots'),$('gd-slot'));GDW.go(0);
+const pfTab=t=>{store.set('pfTab',t);document.querySelectorAll('#pf-seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.pt===t));document.querySelectorAll('[data-pp]').forEach(d=>d.hidden=d.dataset.pp!==t);document.body.dataset.pt=t;scrollTo({top:0})};
+document.querySelectorAll('#pf-seg button').forEach(b=>b.onclick=()=>pfTab(b.dataset.pt));pfTab(store.get('pfTab','ready'));
 $('gd-slot').onchange=()=>{gdSub();gdBase()};$('gd-sub').onchange=()=>gdBase();$('gd-base').onchange=()=>gdTiers();$('gd-ilvl').onchange=()=>gdTiers(true);$('gd-rune').onchange=()=>gdTiers('rune');
 async function pfLoad(){const g=f=>fetch('data/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);[PFR,PFP]=await Promise.all([g('recipes2.json'),g('craftprices2.json')])}
 // value ladder: fair price of [must only, +1, +2, +3 nice-to-haves], never going down as more land
@@ -1201,13 +1380,12 @@ function pfDraw(){
   const srt=$('pf-sort').value,k={profit:x=>x.best?x.best.profit:-1e12,ret:x=>x.best?x.best.profit/Math.max(1,x.best.cost):-1e12,safe:x=>safety(x),risk:x=>x.best?-safety(x):-2,cheap:x=>x.best?-x.best.cost:-1e12}[srt];
   const L=[...PFE].sort((a,b)=>k(b)-k(a)),win=L.filter(x=>x.best?.profit>0).length,priced=L.filter(x=>x.best).length;
   const pct=p=>p>=.1?Math.round(p*100)+'%':p>0?(p*100).toFixed(1)+'%':'0%';
-  $('pf-rec').innerHTML=(priced?`<p style="margin:12px 0 0;font-weight:700;color:${win?'var(--good)':'var(--bad)'}">${win?`${win} of ${priced} crafts pay on average right now.`:'Nothing here pays on average right now.'}</p>`:'')+L.map(x=>{const r=x.r,b=x.best;
-    if(!b)return `<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px"><b style="color:var(--rare)">${esc(r.name)}</b><p class="note">No prices yet.</p></div></div>`;
+  const rows=L.map(x=>{const r=x.r,b=x.best;
+    if(!b)return `<div class="pr no"><span><b>${esc(r.name)}</b><small>No prices yet</small></span></div>`;
+    const pr=(rk,rc)=>`<details class="pr" data-id="${esc(r.id)}"><summary><span><b>${esc(r.name)}</b><small><em style="color:${rc}">${rk}</em> · ${esc(exDiv(b.cost))} a try</small></span><span class="cost" style="color:${b.profit>0?'var(--good)':'var(--bad)'}">${b.profit>0?'+':'−'}${esc(exDiv(Math.abs(b.profit)))}</span></summary><div class="body">`;
     if(x.base){const [rk,rc]=risk(x),pos=b.profit>0,tries=Math.max(1,Math.round(1/Math.max(b.p,1e-6)));
-      return `<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-family:Cinzel,serif;color:var(--rare);font-size:17px">${esc(r.name)}</b><span style="color:${rc};font-size:13px;font-weight:700;white-space:nowrap">${rk}</span></div>
+      return `${pr(rk,rc)}
       <div class="note" style="margin:2px 0 0">${esc(r.why)}</div>
-      <div style="font-size:22px;font-weight:700;margin-top:8px;color:${pos?'var(--good)':'var(--bad)'}">${pos?'+':'−'}${esc(exDiv(Math.abs(b.profit)))} per try on average</div>
       <div class="row" style="margin-top:6px;gap:14px;flex-wrap:wrap">
         <div><div class="note" style="margin:0">Cost per try</div><b>${esc(exDiv(b.cost))}</b></div>
         <div><div class="note" style="margin:0">Sells for</div><b>${esc(exDiv(x.sell))}</b></div>
@@ -1218,15 +1396,13 @@ function pfDraw(){
       <div class="row" style="margin-top:8px;flex-wrap:wrap">
         <a class="btn alt" href="${esc(tUrl(r.sq))}" target="_blank" rel="noopener" style="flex:1 1 120px;display:flex;align-items:center;justify-content:center;text-decoration:none">Check price</a>
         <a class="btn alt" href="${esc(tUrl(r.wq))}" target="_blank" rel="noopener" style="flex:1 1 120px;display:flex;align-items:center;justify-content:center;text-decoration:none">Find white bases</a>
-      </div></div></div>`}
+      </div></div></details>`}
     const [rk,rc]=risk(x),pos=b.profit>0,lad=['Must-haves only','+1','+2','+3','+4','+5'].map((t,i)=>x.L[i]!=null?`${t}: <b style="color:var(--ink)">${esc(exDiv(x.L[i]))}</b>`:'').filter(Boolean).join(' · ');
     const ends=['Junk','Must-haves only','+1','+2','+3','+4','+5'].map((t,i)=>b.dist[i]>=.005?`${t} ${pct(b.dist[i])}`:'').filter(Boolean).join(' · ');
-    return `<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-family:Cinzel,serif;color:var(--rare);font-size:17px">${esc(r.name)}</b><span style="color:${rc};font-size:13px;font-weight:700;white-space:nowrap">${rk}</span></div>
+    return `${pr(rk,rc)}
       <div class="note" style="margin:2px 0 0">${esc(r.why)} ${esc(r.base)}, item level ${r.ilvl}.</div>
       <p style="margin:8px 0 0"><b>Must have:</b> ${r.mustTxt.map(m=>esc(cm(m))).join(', ')}</p>
       <p style="margin:4px 0 0"><b>Nice to have:</b> ${r.goodTxt.map(m=>esc(cm(m))).join(', ')}</p>
-      <div style="font-size:22px;font-weight:700;margin-top:8px;color:${pos?'var(--good)':'var(--bad)'}">${pos?'+':'−'}${esc(exDiv(Math.abs(b.profit)))} per try on average</div>
       <div class="row" style="margin-top:6px;gap:14px;flex-wrap:wrap">
         <div><div class="note" style="margin:0">Cost per try</div><b>${esc(exDiv(b.cost))}</b></div>
         <div><div class="note" style="margin:0">Avg sale</div><b>${esc(exDiv(b.ev))}</b></div>
@@ -1244,9 +1420,12 @@ function pfDraw(){
         <a class="btn alt" href="${esc(tUrl(r.q[Math.min(2,r.q.length-1)]))}" target="_blank" rel="noopener" style="flex:1 1 120px;display:flex;align-items:center;justify-content:center;text-decoration:none">Check price</a>
         ${b.buy&&r.bq?.[b.buy]?`<a class="btn alt" href="${esc(tUrl(r.bq[b.buy]))}" target="_blank" rel="noopener" style="flex:1 1 120px;display:flex;align-items:center;justify-content:center;text-decoration:none">Find the base</a>`:''}
         <button class="btn" data-pfr="${esc(r.id)}" style="flex:1 1 120px">Craft it step by step</button>
-      </div></div></div>`}).join('');
+      </div></div></details>`});
+  const html=$('pf-rec').dataset.all?rows.join(''):rows.slice(0,6).join('')+(rows.length>6?`<button class="btn alt" id="pf-all" style="width:100%;margin-top:10px">Show all ${rows.length}</button>`:'');
+  $('pf-rec').innerHTML=(priced?`<p style="margin:10px 0;color:${win?'var(--good)':'var(--bad)'};font-weight:600">${win?`${win} of ${priced} crafts pay on average. Profit is per try.`:'Nothing here pays on average right now.'}</p>`:'')+html;
+  if($('pf-all'))$('pf-all').onclick=()=>{$('pf-rec').dataset.all=1;pfDraw()};
   $('pf-rec').querySelectorAll('[data-pfr]').forEach(btn=>btn.onclick=()=>{const x=PFE.find(y=>y.r.id===btn.dataset.pfr);if(!x||!x.best)return;
-    if(window.CRAFT_EVGUIDE&&window.CRAFT_EVGUIDE(x.r,x.L.map(v=>v??0),x.best.bp||0,x.best.cfg)){show('craft');setTimeout(()=>$('g-box').scrollIntoView({behavior:'smooth',block:'start'}),80)}else btn.textContent='Base not found'});
+    if(window.CRAFT_EVGUIDE&&window.CRAFT_EVGUIDE(x.r,x.L.map(v=>v??0),x.best.bp||0,x.best.cfg))show('craft');else btn.textContent='Base not found'});
 }
 $('pf-sort').value=store.get('pfSort','profit');$('pf-sort').onchange=()=>{store.set('pfSort',$('pf-sort').value);pfDraw()};
 $('pf-go').onclick=()=>{PFE=null;pfRun()};
@@ -1255,11 +1434,11 @@ function pfRender(){
   const L=store.get('profit',[]),D=LG?.divine||0,toEx=(v,u)=>u==='div'?v*D:v,fromEx=(x,u)=>u==='div'&&D?x/D:x;
   const r2=v=>+(v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2)),pr=e=>e.sell==null?-Infinity:e.sell-e.cost;
   const day=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric'});
-  if(!L.length){$('pf-list').innerHTML='';return}
+  if(!L.length){$('pf-list').innerHTML='<p class="lead">Plan a craft, open “Selling it?” under the plan, and tap Save.</p>';return}
   const S=L.map((e,i)=>({e,i})).sort((a,b)=>pr(b.e)-pr(a.e));
   $('pf-list').innerHTML=S.map(({e,i})=>{const p=pr(e),has=e.sell!=null,u=e.u||'div';
     return `<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px">
-      <div style="font-family:Cinzel,serif;color:var(--rare);font-size:17px">${esc(e.base)} <span class="note">ilvl ${esc(e.ilvl)}</span></div>
+      <div style="font-family:var(--fh);color:var(--rare);font-size:17px">${esc(e.base)} <span class="note">ilvl ${esc(e.ilvl)}</span></div>
       <div class="note" style="margin-top:2px">${e.mods.map(m=>esc(window.cleanMod?cleanMod(m):m)).join(' · ')}</div>
       <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap">
         <div><div class="note" style="margin:0">Cost${e.buy?' + base':''}</div><b>${esc(exDiv(e.cost))}</b></div>
@@ -1281,7 +1460,7 @@ function pfRender(){
   $('pf-list').querySelectorAll('[data-pfu]').forEach(n=>n.onchange=()=>{put(+n.dataset.pfu,e=>e.u=n.value);setTimeout(pfRender)});
   $('pf-list').querySelectorAll('[data-pfx]').forEach(b=>b.onclick=()=>{const L2=store.get('profit',[]);L2.splice(+b.dataset.pfx,1);store.set('profit',L2);pfRender()});
   $('pf-list').querySelectorAll('[data-pfp]').forEach(b=>b.onclick=()=>{const e=store.get('profit',[])[+b.dataset.pfp];if(!e||!window.CRAFT_LOAD)return;
-    if(!window.CRAFT_LOAD(e)){b.textContent='Base not found';return}show('craft');setTimeout(()=>$('go-craft').click(),50)});
+    if(!window.CRAFT_LOAD(e)){b.textContent='Base not found';return}show('craft');window.CRAFT_STEP(2)});
 }
 window.pfRender=pfRender;
 // ---------- UNCHARTED WATERS (ConquestCapped tier list, Dec 2026)
@@ -1336,17 +1515,15 @@ function renderWaters(){
   if(GR[best[0]]>=3){v='USE';c='var(--good)';why=!book?'Expedition Logbook, no Saga.':sel.some(r=>RBOSS[r[1]]===book)?`Expedition Logbook. ${book} adds nothing: this tile already has ${SBOSS[book]}.`:`Expedition Logbook, keep ${book} on.`}
   else if(book){v='SWITCH SAGA OFF';c='var(--rare)';why=`Only ${best[0]} tier. Switching it off reshuffles the rumours.`}
   else{v='SKIP';c='var(--bad)';why=`Only ${best[0]} tier. Switch a Saga on and off to reshuffle, or try another tile.`}
-  el.innerHTML=`<div class="res"><div class="top">
-    <div class="big" style="color:${c}">${v}</div>
-    <p style="margin:6px 0 0;font-weight:700">${esc(why)}</p>
-    <p class="note" style="margin:4px 0 0">${lb?`Logbook ≈ ${esc(exDiv(lb))}`:''}${sp?` · ${esc(book)} ≈ ${esc(exDiv(sp))}`:''}</p>
-  </div><div class="body">
+  const wasOpen=el.querySelector('details.dock')?.open;
+  el.innerHTML=`<details class="dock" ${wasOpen?'open':''}><summary><span><b class="big" style="color:${c}">${v}</b><small>${esc(why)}</small></span></summary><div class="body">
+    <p class="note" style="margin:0">${lb?`Logbook ≈ ${esc(exDiv(lb))}`:''}${sp?` · ${esc(book)} ≈ ${esc(exDiv(sp))}`:''}</p>
     ${sel.sort((a,b)=>GR[b[0]]-GR[a[0]]).map(r=>`<div class="rum"><div class="grade g-${r[0]}">${r[0]}</div><div><strong>${esc(r[1])}</strong><div style="color:var(--gold)">${esc(r[2])}</div><div style="color:var(--dim);font-size:15px">${esc(r[3])}</div>${tip(r)?`<div style="margin-top:4px;font-size:15px;color:var(--rare)">${esc(tip(r))}</div>`:''}</div></div>`).join('')}
     <details style="margin-top:10px"><summary class="note">Sagas: what they do and when to use one</summary>
       <p class="note" style="margin:6px 0">Switch one on (right-click) before using the Logbook to guarantee its boss. Switching on or off reshuffles the rumours.</p>
       <ul class="pl" style="margin:0">${Object.entries(SAGA).map(([n,[g,d]])=>`<li><b>${esc(n)}</b>${PX[n]?` ≈ ${esc(exDiv(PX[n]))}`:''}: ${esc(d)}</li>`).join('')}</ul></details>
     <p class="note" style="margin-top:8px">Best rumours: Fallen stars, Unknown ruins, Origin of the fall. Grades: ConquestCapped, Dec 2026.</p>
-  </div></div>`;
+  </div></details>`;
 }
 
 
@@ -1385,12 +1562,12 @@ function remRender(){
     <p style="margin:6px 0 0;font-weight:700">${next&&pick.v!=null?`${esc(U(pick.v-next.v))} more than ${esc(next.n)}.`:'Highest value of the priced options.'}</p>
   </div><div class="body">
     ${rows.map(r=>`<div class="opt2"><div class="hd"><strong>${r.q>1?r.q+'× ':''}${esc(r.n)}</strong><b style="color:var(--gold);white-space:nowrap;text-align:right">${r.v!=null?esc(U(r.v))+(r.q>1?`<br><small style="color:var(--dim);font-weight:500">${esc(U(r.v/r.q))} each</small>`:''):(SPECIAL.includes(r.n)?'random':'no price')}</b></div>${PV[r.n]!=null&&PV[r.n]<1000?'<div class="note" style="margin:0;color:var(--rare)">Few trades: this price may be off</div>':''}${randomNote(r)?`<p class="note" style="margin:6px 0 0;color:var(--ink)">${randomNote(r)}</p>`:''}</div>`).join('')}
-    <h3>Rune borders</h3>
+    <details class="fold"><summary>Rune borders</summary>
     <ul class="pl">
       <li><b style="color:var(--gold)">Gold border:</b> that rune passes to every monster from later Remnants in the chain. Opulent or Power on gold is what you want.</li>
       <li><b style="color:#b98cff">Purple pre-socketed rune:</b> the rune that came with the Remnant. Purple usually means a stronger reward pool.</li>
       <li>Choose before you detonate, or the game picks a random reward.</li>
-    </ul>
+    </ul></details>
     <p class="note">All prices in ${useDiv?'divines':'exalts'} for ${esc(LG?.league||'your league')}, live market averages.</p>
   </div></div>`;
   lootGo(el);
@@ -1475,7 +1652,7 @@ window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX},get LG(){return LG}
     };
   }
   window.enhanceSelect=enhance;
-  const go=()=>[['c-slot','Item slot'],['c-sub','Defence or weapon type'],['c-base','Base type'],['gd-slot','Item slot'],['gd-sub','Defence or weapon type'],['gd-base','Base type'],['b-tier','Version'],['m-mod','Add a mod'],['m-tier','Tier'],['m-rem','Remove a mod']].forEach(([id,t])=>enhance(document.getElementById(id),t));
+  const go=()=>[['c-slot0','Item slot'],['c-sub','Defence or weapon type'],['c-base','Base type'],['gd-slot0','Item slot'],['gd-sub','Defence or weapon type'],['gd-base','Base type'],['b-tier','Version'],['m-mod','Add a mod'],['m-tier','Tier'],['m-rem','Remove a mod']].forEach(([id,t])=>enhance(document.getElementById(id),t));
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>

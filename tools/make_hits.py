@@ -23,6 +23,9 @@ BASES = [('amulet', 'Gold Amulet', 75, 'type', AMU), ('goldring', 'Gold Ring', 7
 for el, b in (('Cold', 'Gelid Staff'), ('Fire', 'Ashen Staff'), ('Lightning', 'Voltaic Staff')):
     BASES.append(('st' + el.lower(), b, 80, 'type', [['+5 %s Spells' % el, [['P|GlobalIncrease%sSpellSkillGemLevelWeapon' % el, 1]]], ['+4 all Spells', [['P|GlobalIncreaseSpellSkillGemLevelWeapon', 1]]], ['+5 %s Spells + cast speed' % el, [['P|GlobalIncrease%sSpellSkillGemLevelWeapon' % el, 1], ['S|IncreasedCastSpeed', 3]]]]))
 
+# checked Dec 23: these list for next to nothing, so they aren't worth a search
+DROP = {'% fire damage', '% cold damage', '% lightning damage', '% chaos damage', 'Top physical damage', 'Top flat physical damage', 'Critical damage'}
+
 def pool(b, il):
     tags = set(b[4]); out = {}
     for t, text, lvl, grp, wk, wv, h, tg in g['mods']:
@@ -36,6 +39,7 @@ out = []
 for id_, name, il, how, hits in BASES:
     b = next(x for x in g['bases'] if x[0] == name); P = pool(b, il); H = []
     for i, (txt, need) in enumerate(hits):
+        if txt in DROP: continue
         f = {}; ok = True
         for k, n in need:
             if k not in P: ok = False; print('missing', name, k); break

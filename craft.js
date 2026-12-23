@@ -595,6 +595,32 @@ window.CRAFT_BASE = (rec, N = 6000) => { const base = G.bases.find(x => x.name =
         if (!hasT(it, k) && it.mods.length < 2) sp = sp.concat(ACT.aug.run(it, t) || []); spent += sp.reduce((a, y) => a + cost(y), 0); if (hasT(it, k)) hit++ }
       return { t, p: hit / N, orb: spent / N, steps: [`${NAMES.trans[t]} on a white ${rec.base}, item level ${rec.minIlvl}+`, `${NAMES.aug[t]} if it has only one mod`, `Hit ${label(k)} T1? List it as a magic item. Missed? Next base.`] } });
   } finally { $('c-ilvl').value = sv.il; MUST = sv.m; NEED_OVR = sv.n; if (sv.b) setup(sv.b); TGT = sv.tgt } };
+// Exact odds of Transmutation + Augmentation on a white base, for every mix of normal / greater / perfect orbs.
+// hits = [{ need: [[mod group, lowest mod level that counts], ...] }]; out = [[bitmask of hits landed, chance], ...]
+window.CRAFT_ROLL = rec => withBase(rec.base, rec.ilvl, () => {
+  const H = rec.hits.map(h => ({ need: h.need.map(([k, l]) => ['N' + k, l]) })), miss = H.map(h => h.need.some(([k]) => !tiersOf(k).length)), res = [];
+  const mask = (a, b) => H.reduce((m, h, i) => !miss[i] && h.need.every(([k, l]) => (a[0] === k && a[1] >= l) || (b[0] === k && b[1] >= l)) ? m | 1 << i : m, 0);
+  const used = new Set(H.flatMap(h => h.need.map(n => n[0]))), NO = ['', 0];
+  for (let t = 0; t < 3; t++) for (let u = 0; u < 3; u++) { if (px(NAMES.trans[t]) == null || px(NAMES.aug[u]) == null) continue;
+    const first = pool({ r: 'm', mods: [] }, { minL: MINL.trans[t] }), W = first.reduce((a, x) => a + x[2], 0), out = {}, sec = {};
+    for (const a of first) { const p1 = a[2] / W, S = side(a[0]);
+      const P2 = sec[S + groupOf(a[0])] ||= (() => { const l = pool({ r: 'm', mods: [{ k: a[0], lvl: a[1] }] }, { minL: MINL.aug[u] }), w = l.reduce((q, x) => q + x[2], 0); return l.map(x => [x[0], x[1], x[2] / w]) })();
+      let rest = 1; for (const b of P2) if (used.has(b[0])) { const m = mask(a, b); out[m] = (out[m] || 0) + p1 * b[2]; rest -= b[2] }
+      const m0 = mask(a, NO); out[m0] = (out[m0] || 0) + p1 * rest }
+    res.push({ t, u, orbs: [NAMES.trans[t], NAMES.aug[u]], cost: px(NAMES.trans[t]) + px(NAMES.aug[u]), out: Object.entries(out).map(([m, p]) => [+m, p]) }) }
+  return res });
+// a lucky blue item goes on the bench with its good mods picked, ready to plan the rest
+window.CRAFT_FROM = rec0 => { const rec = { ...rec0, need: rec0.need.map(([k, l]) => ['N' + k, l]) };
+  for (const sl in BY) for (const su in BY[sl]) if (BY[sl][su].some(b => b.name === rec.base)) { evClear(); const tgt = {};
+    if (!window.CRAFT_LOAD({ slot: sl, sub: su, ilvl: rec.ilvl, base: rec.base, tgt, nice: [] })) return false;
+    ITEM = { r: 'm', mods: rec.need.map(([k, l]) => ({ k, lvl: tiersOf(k).filter(m => m.lvl >= l).pop().lvl })) };
+    for (const [k, l] of rec.need) TGT[k] = tiersOf(k).findIndex(m => m.lvl === tiersOf(k).filter(m => m.lvl >= l).pop().lvl);
+    // add the mods buyers usually want next, so there's a plan without choosing anything
+    const have = new Set(Object.keys(TGT).map(groupOf)), rk = k => 'SABCF'.indexOf(tierLetter(k)), gem = /GemLevel|DamageGainedAs/;
+    const more = Object.keys(NG).filter(k => k[0] === 'N' && !have.has(groupOf(k)) && !gem.test(k) && rk(k) < 2 && availIdx(k).length).sort((a, b) => rk(a) - rk(b) || (window.prio?.(groupOf(b)) || 0) - (window.prio?.(groupOf(a)) || 0));
+    for (const sd of ['P', 'S']) for (const k of more.filter(k => side(k) === sd).slice(0, 3)) { const a = availIdx(k); TGT[k] = a[Math.min(2, a.length - 1)]; NICE.add(k) }
+    $('c-frombench').checked = true; fromUI(); renderMods(); const el = $('c-need'); if (NICE.size > 1) el.value = 'n2'; renderBench(); CW.go(2); return true }
+  return false };
 // start the step-by-step guide on a flexible recipe: it then advises sell / keep going / throw away at every step
 window.CRAFT_EVGUIDE = (rec, L, bp, cfg) => { if (!window.CRAFT_OPEN(rec)) return false; MUST = Object.keys(rec.must); EVV = { must: MUST, good: Object.keys(rec.good), L, bp: cfg.buy ? bp : 0 };
   const rt = evPlan(cfg, rec), d = simulate(rt, 300), f = simEV(rt, 800, EVV, EVV.bp); EVV.fresh = f.ev - f.cost; renderMods(); startGuide({ rt, p: d.p, cost: d.cost }); return true };

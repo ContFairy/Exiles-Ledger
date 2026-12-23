@@ -18,13 +18,19 @@ def main():
     if not lg: return
     old = json.load(open(path)) if os.path.exists(path) else {'h': {}, 'w': {}}
     if old.get('league') != lg: old = {'h': {}, 'w': {}}
-    res = {'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'league': lg, 'h': {}, 'w': {}}; good = n = 0
-    for b in H:
-        p = price(lg, query(b, None)); n += 1; good += p is not None; res['w'][b['id']] = p or old['w'].get(b['id']); print(b['id'], 'white', p)
-        for h in b['hits']:
-            p = price(lg, query(b, h)); n += 1; good += p is not None; res['h'][h['id']] = p or old['h'].get(h['id']); print('  ', h['txt'], p)
-    if good < n / 2: print('most searches failed, keeping the last prices'); return
-    json.dump(res, open(path, 'w'), separators=(',', ':'))
+    now = lambda: time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    res = {'league': lg, 'h': old['h'], 'w': old['w']}
+    # oldest prices first, stop after 50 minutes: whatever is left goes first next time
+    jobs = [('w', b['id'], b, None) for b in H] + [('h', h['id'], b, h) for b in H for h in b['hits']]
+    jobs.sort(key=lambda j: ((old[j[0]].get(j[1]) or {}).get('t', ''), j[0] == 'h'))
+    end = time.time() + 50 * 60; good = 0
+    for kind, id_, b, h in jobs:
+        if time.time() > end: print('out of time'); break
+        p = price(lg, query(b, h)); print(b['base'], h['txt'] if h else 'white', p)
+        if p is None: continue
+        good += 1; p['t'] = now(); res[kind][id_] = p
+        res['updated'] = now(); json.dump(res, open(path, 'w'), separators=(',', ':'))
+    print(good, 'of', len(jobs), 'priced')
 
 if __name__ == '__main__':
     main()

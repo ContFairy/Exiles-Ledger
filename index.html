@@ -27,7 +27,7 @@
 .cs-wrap{position:fixed;left:0;right:0;top:0;height:100%;z-index:60;background:#000a;display:flex;align-items:flex-start;overscroll-behavior:contain;touch-action:none}
 .cs-list{touch-action:pan-y}
 .cs-sheet{width:100%;max-height:calc(100% - 24px);display:flex;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--gold);border-radius:0 0 16px 16px;padding:calc(10px + env(safe-area-inset-top)) 14px 12px}
-.cs-sheet h4{margin:0 0 8px;font-family:Cinzel,serif;color:var(--gold);font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.cs-sheet h4{margin:0 0 8px;font-family:var(--fh);color:var(--gold);font-size:17px;display:flex;justify-content:space-between;align-items:center}
 .cs-list{overflow-y:auto;margin-top:8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;flex:1}
 .cs-list button{display:block;width:100%;text-align:left;min-height:46px;padding:10px 12px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink)}
 .cs-list button.on{color:var(--gold);font-weight:700}
@@ -99,7 +99,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Colors</label>
   <div class="themes" id="themes"><button data-th="violet"><i style="background:#0e0f1c"></i><i style="background:#1b1d33"></i><i style="background:#aca6ff"></i><span>Violet</span></button><button data-th="blood"><i style="background:#130c0d"></i><i style="background:#251719"></i><i style="background:#f2686a"></i><span>Blood red</span></button></div>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 72 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 73 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -164,7 +164,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
     <button class="tile" data-go="rem" style="--tc:#b25cff"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 8v8l-7 5-7-5V8z"/><path d="M12 8v8M9 10.5l3 2 3-2"/></svg></span><b>Remnant</b><small>Best Runeshape reward</small></button>
     <button class="tile" data-go="ritual" style="--tc:#e0604f"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21h6M10 21V11h4v10"/><path d="M12 11V8"/><path d="M12 3.5c1.6 1.6 1.6 3.2 0 4.5-1.6-1.3-1.6-2.9 0-4.5z"/><path d="M6 21h12"/></svg></span><b>Ritual</b><small>Rank the favours on offer</small></button>
     <button class="tile" data-go="craft" style="--tc:#4fd16a"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5 4 4L9 19l-4.5.5L5 15z"/><path d="m12.5 7.5 4 4"/><path d="M17 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></span><b>Crafting</b><small>Plans, odds and a practice bench</small></button>
-    <button class="tile" data-go="flip" style="--tc:#ff9a1f;grid-column:1/-1;min-height:96px"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><b>Craft for profit</b><small>What a craft costs vs what it sells for</small></button>
+    <button class="tile" data-go="flip" style="--tc:#ff9a1f;grid-column:1/-1;min-height:96px"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><b>What should I craft?</b><small>Easy crafts that can hit big, step by step</small></button>
   </div>
   <details class="fold"><summary>Market movers</summary><div class="movers" id="movers"></div></details>
 </section>
@@ -224,8 +224,18 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 </section>
 
 <section class="view" id="v-flip">
-  <div class="seg on" id="pf-seg" role="tablist" aria-label="Profit tools"><button role="tab" data-pt="ready">Ready-made</button><button role="tab" data-pt="build">Build one</button><button role="tab" data-pt="saved">Saved</button></div>
-  <div data-pp="ready">
+  <div class="seg on" id="pf-seg" role="tablist" aria-label="Profit tools"><button role="tab" data-pt="start">Start here</button><button role="tab" data-pt="ready">Recipes</button><button role="tab" data-pt="build">Build</button><button role="tab" data-pt="saved">Saved</button></div>
+  <div data-pp="start">
+    <div id="st-list"><h2 class="q">What should I craft?</h2>
+      <p class="lead">Buy plain white items, use two orbs on each, and sell the lucky ones.</p>
+      <div id="st-out"><div class="prog" role="status">Working out what pays…</div></div></div>
+    <div class="wiz" id="wz-st" hidden>
+      <div class="steps"></div>
+      <div class="pane" id="st-1"></div><div class="pane" id="st-2"></div><div class="pane" id="st-3"></div><div class="pane" id="st-4"></div>
+      <div class="foot"><button class="back">Back</button><button class="next"></button></div>
+    </div>
+  </div>
+  <div data-pp="ready" hidden>
     <h2 class="q">What sells right now?</h2>
     <div class="row" style="margin:0 0 4px;align-items:center;flex-wrap:nowrap"><select id="pf-sort" aria-label="Sort by"><option value="profit">Most profit</option><option value="ret">Best return</option><option value="safe">Safest</option><option value="risk">Riskiest</option><option value="cheap">Cheapest to make</option></select><button class="btn alt" id="pf-go" style="flex:0 0 auto">Refresh</button></div>
     <div id="pf-rec"></div>
@@ -271,6 +281,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <div class="steps"></div>
   <div class="pane">
     <h2 class="q">What are you making?</h2>
+    <button class="hint-b" id="c-help"><span>Not sure? <b>Show me what pays</b></span></button>
     <div id="favs"></div>
     <select id="c-slot" hidden></select><div class="slots" id="c-slots"></div>
     <div class="flds">
@@ -494,7 +505,15 @@ main{padding:14px 18px calc(var(--nav) + 20px)}
 .seg button[aria-selected=true]{background:var(--sel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)}
 input[type=text],input[type=number],input[type=search],select,textarea,.cs-btn{min-height:50px;border:2px solid var(--soft);border-radius:14px;background-color:var(--panel)}
 .cs-btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cs-sheet{border-bottom:0}.cs-sheet h4{font-size:22px;color:var(--ink)}.cs-list button{border-color:var(--soft)}
+.cs-wrap{align-items:flex-end;animation:fadein .2s ease-out}.cs-wrap.out{opacity:0;transition:opacity .18s}
+.cs-sheet{max-width:760px;margin:0 auto;height:min(76%,640px);max-height:calc(100% - 12px);border:0;border-radius:22px 22px 0 0;background:var(--panel);padding:12px 18px 0;animation:slideup .28s cubic-bezier(.2,.8,.2,1)}
+.cs-wrap.out .cs-sheet{transform:translateY(40%);transition:transform .18s ease-in}
+.cs-sheet.few{height:auto}.cs-sheet h4{font-size:26px;color:var(--ink)}.cs-sheet h4 .copy{font:600 16px Barlow,system-ui,sans-serif;min-height:44px}
+.cs-sheet input{flex:none;background:var(--bg)}
+.cs-list{padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}
+.cs-list button{border:2px solid transparent;border-radius:14px;min-height:50px;padding:10px 14px;font-weight:600}.cs-list button.on{color:var(--ink);background:var(--sel);border-color:var(--gold)}
+.sheet.on{animation:fadein .2s ease-out}.sheet .card{animation:slideup .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadein{from{opacity:0}}@keyframes slideup{from{transform:translateY(60%)}}
 label{font-size:14px;font-weight:600;color:var(--dim);margin:12px 0 5px}
 .btn{min-height:52px;border-radius:14px;border:2px solid var(--gold);font-weight:700}
 .btn.alt{border-color:var(--line);color:var(--ink)}
@@ -586,6 +605,8 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .chip{border:2px solid var(--soft);background:none}.chip.on{color:var(--ink);background:var(--sel)}
 .rlist label{border:2px solid var(--soft);background:none;color:var(--ink);font-size:15px}.rlist label:has(input:checked){background:var(--sel)}
 .kv2 div,.dres,.opt,.wos{border-color:var(--soft)}
+.hint-b{display:flex;align-items:center;width:100%;min-height:48px;margin-bottom:10px;padding:0 16px;border:2px solid var(--gold);border-radius:14px;background:var(--sel);font-size:16px}
+.pc small br{display:block}
 /* photo boxes */
 .drop{min-height:92px;flex-direction:row;flex-wrap:wrap;gap:2px 14px;padding:14px 16px;border:2px dashed var(--line);background:var(--panel);text-align:left;justify-content:flex-start;align-content:center}
 .drop svg{width:44px;height:44px;color:var(--gold);grid-row:1/3}
@@ -631,7 +652,7 @@ const store={get(k,d){try{const v=localStorage.getItem('el_'+k);return v==null?d
 const fmtEx=x=>x==null?'?':x>=100?Math.round(x).toLocaleString():x>=10?x.toFixed(1):x>=1?x.toFixed(2):x.toFixed(3);
 
 // ---------- tabs
-const LOOT=['waters','rem','ritual'],TITLE={home:"Exile's Ledger",price:'Appraise',waters:'Uncharted Waters',rem:'Remnant',ritual:'Ritual',craft:'Crafting',flip:'Craft for profit'};
+const LOOT=['waters','rem','ritual'],TITLE={home:"Exile's Ledger",price:'Appraise',waters:'Uncharted Waters',rem:'Remnant',ritual:'Ritual',craft:'Crafting',flip:'Profit'};
 const show=v=>{
   if(v==='loot')v=store.get('lootTab','rem');
   if(!TITLE[v])v='home';
@@ -641,7 +662,7 @@ const show=v=>{
   $('seg').classList.toggle('on',tab==='loot');if(LOOT.includes(v))store.set('lootTab',v);
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.body.dataset.v=v;$('title').textContent=TITLE[v];store.set('tab2',v);scrollTo({top:0});
-  if(v==='flip')setTimeout(()=>{try{gdFill()}catch{}if(!PFE)pfRun()},60);
+  if(v==='flip')setTimeout(()=>{try{gdFill()}catch{}stRun();if(!PFE&&store.get('pfTab2')==='ready')pfRun()},60);
 };
 document.querySelectorAll('.tabbar button,#seg button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
@@ -658,7 +679,7 @@ const wizard=(el,labels,h)=>{
     go(i){const why=i>W.i&&h.block?.(i);if(why){toast(why.msg);if(why.to==null)return;i=why.to}
       W.i=i;panes.forEach((p,j)=>p.classList.toggle('on',j===i));bar.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('past',j<=i);b.setAttribute('aria-current',j===i?'step':'false')});
       scrollTo({top:0});h.enter?.(i);W.refresh()},
-    refresh(){const n=h.next(W.i)||{hide:1};next.hidden=!!n.hide;next.textContent=n.t||'';next.disabled=!!n.off;back.hidden=!W.i}};
+    refresh(){const n=h.next(W.i)||{hide:1};next.hidden=!!n.hide;next.textContent=n.t||'';next.disabled=!!n.off;back.hidden=!W.i&&!h.exit}};
   bar.onclick=e=>{const b=e.target.closest('button');if(b)W.go(+b.dataset.s)};
   back.onclick=()=>W.go(W.i-1);next.onclick=()=>h.fwd?.(W.i)||W.i<panes.length-1&&W.go(W.i+1);
   return W};
@@ -694,7 +715,7 @@ function setLeague(slug){
   try{const rows=Object.values(LG.items||{}).filter(r=>r[2]>=1&&r[5]>=1000&&r[6]!=null),up=rows.slice().sort((a,b)=>b[6]-a[6]).slice(0,3),dn=rows.slice().sort((a,b)=>a[6]-b[6]).slice(0,3);
     const li=r=>`<li><span>${esc(r[0])}</span><b style="white-space:nowrap;color:${r[6]>=0?'var(--good)':'var(--bad)'}">${r[6]>=0?'▲':'▼'} ${Math.abs(r[6]).toFixed(0)}% <small style="color:var(--dim);font-weight:400">${esc(exDiv(r[2]))}</small></b></li>`;
     $('movers').innerHTML=`<ul>${up.map(li).join('')}${dn.map(li).join('')}</ul><p class="note" style="margin:6px 0 0">Last 7 days, items with 1,000+ trades.</p>`}catch{}
-  renderWaters();try{remList();remRender()}catch{};try{ritList();ritRender()}catch{};try{pfRender()}catch{};if(store.get('tab2')==='flip'&&!PFE)setTimeout(()=>pfRun(),60)
+  renderWaters();try{remList();remRender()}catch{};try{ritList();ritRender()}catch{};try{pfRender()}catch{};if(store.get('tab2')==='flip')setTimeout(()=>{stRun();if(!PFE&&store.get('pfTab2')==='ready')pfRun()},60)
 }
 const exDiv=x=>x==null?'?':LG?.divine&&x>=LG.divine*0.5?`${(x/LG.divine).toFixed(x/LG.divine>=10?0:1)} div`:`${fmtEx(x)} ex`;
 function initFeed(){
@@ -1345,9 +1366,67 @@ const GDW=wizard($('wz-gd'),['Item','Mods','Guide'],{
   next:i=>i===0?{t:'Pick mods',off:!GD}:i===1?{t:'Build my guide',off:!gdPicked('must').length&&!gdPicked('nice').length}:{t:'Start crafting',off:!GDRUN},
   fwd:i=>{if(i<2)return false;if(CRAFT_GUIDESTART(GDRUN))show('craft');else toast("Couldn't open it.");return true}});
 slotTiles($('gd-slots'),$('gd-slot'));GDW.go(0);
-const pfTab=t=>{store.set('pfTab',t);document.querySelectorAll('#pf-seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.pt===t));document.querySelectorAll('[data-pp]').forEach(d=>d.hidden=d.dataset.pp!==t);document.body.dataset.pt=t;scrollTo({top:0})};
-document.querySelectorAll('#pf-seg button').forEach(b=>b.onclick=()=>pfTab(b.dataset.pt));pfTab(store.get('pfTab','ready'));
+const pfTab=t=>{store.set('pfTab2',t);document.querySelectorAll('#pf-seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.pt===t));document.querySelectorAll('[data-pp]').forEach(d=>d.hidden=d.dataset.pp!==t);document.body.dataset.pt=t;scrollTo({top:0});if(t==='ready'&&!PFE&&store.get('tab2')==='flip')setTimeout(pfRun,30)};
+document.querySelectorAll('#pf-seg button').forEach(b=>b.onclick=()=>pfTab(b.dataset.pt));pfTab(store.get('pfTab2','start'));
 $('gd-slot').onchange=()=>{gdSub();gdBase()};$('gd-sub').onchange=()=>gdBase();$('gd-base').onchange=()=>gdTiers();$('gd-ilvl').onchange=()=>gdTiers(true);$('gd-rune').onchange=()=>gdTiers('rune');
+// ---------- START HERE: roll cheap white bases, sell the lucky ones (data/hits.json, prices in data/hitprices.json)
+let ST=null,STP=null,STB=null,STN=20,STH=null;
+const nice1=t=>t.replace(' + ',' and ');
+const oneIn=p=>p>=.5?Math.round(p*100)+'%':`1 in ${Math.round(1/p).toLocaleString()}`;
+const stQ=(b,h)=>{const q={query:{stats:[{type:'and',filters:h?h.f:[]}],filters:{type_filters:{filters:{rarity:{option:h?'magic':'normal'}}},misc_filters:{filters:{corrupted:{option:'false'}}}}},sort:{price:'asc'}};
+  if(b.how==='type'||!h)q.query.type=b.base;else q.query.filters.type_filters.filters.category={option:b.how};if(!h)q.query.filters.misc_filters.filters.ilvl={min:b.ilvl};return tUrl(q)};
+async function stRun(){
+  if(!Object.keys(PX).length||!window.CRAFT_ROLL)return;const el=$('st-out');
+  if(!ST){const g=f=>fetch('data/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);[ST,STP]=await Promise.all([g('hits.json'),g('hitprices.json')])}
+  if(!ST||!STP){ST=null;el.innerHTML='<p class="lead">Prices are not in yet. Try again in a bit.</p>';return}
+  // asking prices run high, so every sale is counted at 80%. Rolls with under 5 for sale don't count toward profit
+  const out=[];for(const b of ST){const white=fair(STP.w[b.id]);if(white==null)continue;
+    const val=b.hits.map(h=>{const d=STP.h[h.id];return d&&d.n>=5?(fair(d)||0)*.8:0});
+    const rolls=CRAFT_ROLL(b);if(!rolls)continue;
+    const best=rolls.map(r=>{const cost=white+r.cost,O=r.out.map(([m,p])=>[Math.max(0,...val.map((v,i)=>m>>i&1?v:0)),p,m]);return {...r,cost,O,ev:O.reduce((a,[v,p])=>a+(v>=cost?v*p:0),0)-cost}}).sort((a,c)=>c.ev-a.ev)[0];if(!best)continue;
+    const hits=b.hits.map((h,i)=>({...h,v:val[i],ask:fair(STP.h[h.id]),n:STP.h[h.id]?.n||0,p:best.O.reduce((a,[,p,m])=>a+(m>>i&1?p:0),0)})).filter(h=>h.v>=best.cost&&h.p>0).sort((a,c)=>c.v-a.v);
+    if(!hits.length)continue;const pay=best.O.reduce((a,[v,p])=>a+(v>=best.cost?p:0),0);
+    out.push({...b,white,best,hits,pay,aim:hits.reduce((a,h)=>h.v*h.p>a.v*a.p?h:a)})}
+  STB=out.sort((a,b)=>b.best.ev-a.best.ev);stDraw()}
+// chance to end a batch ahead: play the batch many times
+const stAhead=(b,n)=>{let ok=0;const N=3000,O=b.best.O.filter(o=>o[0]>=b.best.cost),C=b.best.cost*n;for(let k=0;k<N;k++){let s=0;for(let i=0;i<n;i++){let r=Math.random();for(const [v,p] of O){r-=p;if(r<0){s+=v;break}}}if(s>=C)ok++}return ok/N};
+function stDraw(){const el=$('st-out');if(!STB.length){el.innerHTML='<p class="lead">No prices yet. Try again in a bit.</p>';return}
+  const hrs=Math.round((Date.now()-Date.parse(STP.updated))/36e5),win=STB.filter(b=>b.best.ev>0),rest=STB.filter(b=>b.best.ev<=0);
+  const card=b=>`<button class="pc" data-st="${b.id}"><span><b>${esc(b.base)}</b><small>${esc(exDiv(b.best.cost))} a try · ${oneIn(b.pay)} worth selling</small><small>Aim for: ${esc(nice1(b.aim.txt))}, ${esc(exDiv(b.aim.v))}</small></span><span class="cost" style="color:${b.best.ev>0?'var(--good)':'var(--bad)'}">${b.best.ev>0?'+':'−'}${esc(exDiv(Math.abs(b.best.ev)))}</span></button>`;
+  el.innerHTML=`${win.length?`<h4 class="mh"><span>Pays on average</span><span>per try</span></h4><div class="pcs">${win.map(card).join('')}</div>`:'<p class="lead">Nothing pays on average right now.</p>'}
+    ${rest.length?`<details class="fold" ${win.length?'':'open'}><summary>Loses money right now</summary><div class="pcs" style="margin-top:4px">${rest.map(card).join('')}</div></details>`:''}
+    <p class="note">Sales counted at 80% of asking price. Checked ${hrs<1?'under an hour':hrs+' h'} ago.</p>`;
+  el.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>stOpen(STB.find(b=>b.id===x.dataset.st)))}
+function stOpen(b){STW.b=b;STH=null;$('st-list').hidden=true;$('wz-st').hidden=false;stBuy();
+  $('st-2').innerHTML=`<h2 class="q">Use two orbs on each</h2>
+    <div class="sc"><div class="n"><span>First</span><span>${esc(exDiv(PX[b.best.orbs[0]]))}</span></div><div class="u">${esc(b.best.orbs[0])}</div><p>Turns the white item blue and adds one mod.</p></div>
+    <div class="sc" style="margin-top:10px"><div class="n"><span>Then</span><span>${esc(exDiv(PX[b.best.orbs[1]]))}</span></div><div class="u">${esc(b.best.orbs[1])}</div><p>Adds a second mod.</p></div>
+    <p class="note" style="font-size:15px">Buy orbs at the currency exchange. Do the whole batch, then check them all.</p>`;
+  $('st-3').innerHTML=`<h2 class="q">Did you roll one of these?</h2><p class="lead">Tap it if you did. Hold Alt in game to see the numbers.</p>
+    ${(()=>{const row=(h,i)=>`<button class="pc" data-h="${i}"><span><b>${esc(nice1(h.txt))}</b>${/^\+\d/.test(h.txt)&&h.need.length<2?'':`<small>${h.need.map(n=>esc(stText(b,n))).join('<br>')}</small>`}<small>${oneIn(h.p)}</small></span><span class="cost">${esc(exDiv(h.v))}</span></button>`,A=b.hits.map((h,i)=>[h,i]),big=A.filter(([h])=>h.p>=1/2000),wow=A.filter(([h])=>h.p<1/2000);
+      return `<div class="pcs">${big.map(x=>row(...x)).join('')}</div>${wow.length?`<details class="fold"><summary>Super rare jackpots</summary><div class="pcs">${wow.map(x=>row(...x)).join('')}</div></details>`:''}`})()}
+    <p class="note" style="font-size:15px">None of these? Sell it to a vendor and move on. Don't spend more on it.</p>`;
+  $('st-3').querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{STH=b.hits[+x.dataset.h];STW.go(3)});STW.go(0)}
+const stText=(b,[k,l])=>{const m=G.mods.filter(m=>m.t+'|'+m.group===k&&m.lvl>=l&&weightFor(m,G.byName[b.base.toLowerCase()].tags)>0).sort((a,c)=>a.lvl-c.lvl)[0];return m?m.text.split(' / ')[0].replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g,'$1')+(/^\+\d to Level/.test(m.text)?'':' or better'):''};
+function stBuy(){const b=STW.b,tot=b.best.cost*STN,any=1-(1-b.pay)**STN;
+  $('st-1').innerHTML=`<h2 class="q">Buy white ${esc(b.base)}s</h2>
+    <div class="sc"><p>Item level <b>${b.ilvl} or higher</b>, about <b>${esc(exDiv(b.white))}</b> each. Below that the best rolls can't appear.</p>
+      <a class="btn" href="${esc(stQ(b))}" target="_blank" rel="noopener" style="margin-top:14px">Find them on trade</a></div>
+    <div class="ask">How many?</div><div class="seg on">${[5,10,20,50].map(n=>`<button data-n="${n}" aria-selected="${n===STN}">${n}</button>`).join('')}</div>
+    <div class="kv2" style="margin-top:0"><div>Total with orbs<b>${esc(exDiv(tot))}</b></div><div>Get at least one good roll<b>${Math.round(any*100)}%</b></div><div>End up ahead<b>${Math.round(stAhead(b,STN)*100)}%</b></div><div>Average result<b style="color:${b.best.ev>0?'var(--good)':'var(--bad)'}">${b.best.ev>0?'+':'−'}${esc(exDiv(Math.abs(b.best.ev*STN)))}</b></div></div>
+    <p class="note" style="font-size:15px">Only spend what you can lose. One big hit pays for many misses.</p>`;
+  $('st-1').querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{STN=+x.dataset.n;stBuy()})}
+function stSell(){const b=STW.b,h=STH;$('st-4').innerHTML=!h?'<h2 class="q">Sell the lucky ones</h2><p class="lead">Go back and tap what you rolled.</p>':`<h2 class="q">Nice, sell it</h2>
+    <div class="sc"><div class="n"><span>${esc(b.base)}</span></div><div class="u">${esc(nice1(h.txt))}</div><p>Similar ones are listed around <b>${esc(exDiv(h.ask))}</b>. ${h.n} for sale.</p>
+      <a class="btn" href="${esc(stQ(b,h))}" target="_blank" rel="noopener" style="margin-top:14px">See ones for sale</a></div>
+    <ol class="gstep" style="margin-top:16px"><li>Find the cheapest one with the same rolls as yours.</li><li>List yours for a little less.</li><li>No sale after a day? Drop the price 10%.</li></ol>
+    <details class="fold"><summary>Or keep crafting it</summary><p class="note" style="margin-top:0;font-size:15px">Riskier. Adding bad mods can make it worth less than it is now. Sell your first few as they are.</p><button class="btn alt" id="st-more" style="width:calc(100% - 32px)">Plan the next steps</button></details>`;
+  if($('st-more'))$('st-more').onclick=()=>{if(CRAFT_FROM({base:b.base,ilvl:b.ilvl,need:h.need}))show('craft')}}
+const STW=wizard($('wz-st'),['Buy','Roll','Check','Sell'],{exit:1,enter:i=>{if(i===3)stSell()},
+  next:i=>[{t:'I bought them'},{t:'Check my rolls'},{t:'Not sure? Photo it'},{t:'Roll more'}][i],fwd:i=>{if(i===2){show('price');return true}if(i===3){STH=null;STW.go(0);return true}return false}});
+{const go0=$('wz-st').querySelector('.back');const old=go0.onclick;go0.onclick=()=>STW.i?old():stClose()}
+const stClose=()=>{$('wz-st').hidden=true;$('st-list').hidden=false;scrollTo({top:0})};
+$('c-help').onclick=()=>{pfTab('start');stClose();show('flip')};
 async function pfLoad(){const g=f=>fetch('data/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);[PFR,PFP]=await Promise.all([g('recipes2.json'),g('craftprices2.json')])}
 // value ladder: fair price of [must only, +1, +2, +3 nice-to-haves], never going down as more land
 // levels with under 15 listings are hopeful asking prices, so they don't raise the value
@@ -1633,7 +1712,7 @@ window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX},get LG(){return LG}
     sel.addEventListener('change',sync);sync();
     btn.onclick=()=>{
       const wrap=document.createElement('div');wrap.className='cs-wrap';
-      wrap.innerHTML=`<div class="cs-sheet" role="dialog" aria-label="${title}"><h4><span>${title}</span><button type="button" class="copy" data-x>Close</button></h4><input type="search" placeholder="Type to search" autocomplete="off"><div class="cs-list"></div></div>`;
+      wrap.innerHTML=`<div class="cs-sheet${sel.options.length<9?' few':''}" role="dialog" aria-label="${title}"><h4><span>${title}</span><button type="button" class="copy" data-x>Close</button></h4><input type="search" placeholder="Search" autocomplete="off" ${sel.options.length<9?'hidden':''}><div class="cs-list"></div></div>`;
       const y=scrollY,bs=document.body.style;bs.position='fixed';bs.top=-y+'px';bs.left='0';bs.right='0';
       document.body.appendChild(wrap);const inp=wrap.querySelector('input'),list=wrap.querySelector('.cs-list');
       wrap.addEventListener('touchmove',e=>{if(!e.target.closest('.cs-list'))e.preventDefault()},{passive:false});
@@ -1642,9 +1721,9 @@ window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX},get LG(){return LG}
         items.forEach((it,i)=>{if(it.g!=null){pend=it.g;return}const t=it.o.textContent;if(q.length&&!q.every(w=>t.toLowerCase().includes(w)))return;
           if(pend!=null){html+=`<div class="cs-g">${pend}</div>`;pend=null}n++;html+=`<button type="button" data-i="${i}" class="${it.o.selected?'on':''}" ${it.o.disabled?'disabled':''}>${t.replace(/</g,'&lt;')}</button>`});
         list.innerHTML=html||'<p class="note" style="padding:8px 12px">Nothing matches.</p>'};
-      const close=()=>wrap.remove();
+      const close=()=>{wrap.classList.add('out');setTimeout(()=>wrap.remove(),180)};
       wrap.onclick=e=>{if(e.target===wrap||e.target.dataset.x!=null)close();const b=e.target.closest('.cs-list button');if(b){const o=items[+b.dataset.i].o;sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));close()}};
-      inp.oninput=draw;draw();inp.focus({preventScroll:true});
+      inp.oninput=draw;draw();
       const vv=window.visualViewport,fit=()=>{if(!vv)return;wrap.style.top=vv.offsetTop+'px';wrap.style.height=vv.height+'px'};
       fit();vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);
       const done=wrap.remove.bind(wrap);wrap.remove=()=>{vv?.removeEventListener('resize',fit);vv?.removeEventListener('scroll',fit);done();bs.position=bs.top=bs.left=bs.right='';scrollTo(0,y)};
@@ -1652,7 +1731,7 @@ window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX},get LG(){return LG}
     };
   }
   window.enhanceSelect=enhance;
-  const go=()=>[['c-slot0','Item slot'],['c-sub','Defence or weapon type'],['c-base','Base type'],['gd-slot0','Item slot'],['gd-sub','Defence or weapon type'],['gd-base','Base type'],['b-tier','Version'],['m-mod','Add a mod'],['m-tier','Tier'],['m-rem','Remove a mod']].forEach(([id,t])=>enhance(document.getElementById(id),t));
+  const go=()=>[['c-slot0','Item slot'],['c-sub','Type'],['c-base','Which base?'],['c-rune','Rune'],['gd-slot0','Item slot'],['gd-sub','Type'],['gd-base','Which base?'],['gd-rune','Rune'],['c-need','Finished with'],['pf-sort','Sort by'],['w-book','Active Saga'],['b-tier','Version'],['m-mod','Add a mod'],['m-tier','Tier'],['m-rem','Remove a mod']].forEach(([id,t])=>enhance(document.getElementById(id),t));
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>

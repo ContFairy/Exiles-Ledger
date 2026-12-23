@@ -90,7 +90,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 70 · Dec 23 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 71 · Dec 23 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -222,10 +222,14 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 <section class="view" id="v-flip">
   <h2 style="font-size:26px">Craft for profit</h2>
   <p style="margin:6px 0 0">Pick a base. You get the mods worth rolling, the order to use your currency, and when to stop or start over.</p>
-  <div class="row" style="margin-top:8px;align-items:flex-end">
-    <div style="flex:1"><label for="gd-base" style="margin-top:0">Base</label><select id="gd-base"></select></div>
-    <div style="flex:0 0 92px"><label for="gd-ilvl" style="margin-top:0">Item level</label><input id="gd-ilvl" type="number" inputmode="numeric" min="1" max="100" value="82"></div>
-  </div>
+  <label for="gd-slot">Item slot</label>
+  <select id="gd-slot"></select>
+  <label for="gd-sub">Defence or weapon type</label>
+  <select id="gd-sub"></select>
+  <label for="gd-base">Base type</label>
+  <select id="gd-base"></select>
+  <label for="gd-ilvl">Item level</label>
+  <input id="gd-ilvl" type="number" inputmode="numeric" min="1" max="100" value="82">
   <div id="gd-out"></div>
   <h3 style="margin-top:26px">Crafts that sell right now</h3>
   <p style="margin:2px 0 0" class="note">Ready-made crafts, priced live: what each costs to finish vs what it sells for.</p>
@@ -1087,10 +1091,15 @@ let PFR=null,PFP=null,PFE=null,pfBusy=false;
 
 // ---------- Craft guide: pick a base, get a tier list, then a step-by-step plan
 let GD=null;const GDS=store.get('gd',{});
-function gdFill(){const sel=$('gd-base');if(sel.options.length||!window.CRAFT_BASES)return;let L;try{L=CRAFT_BASES()}catch{return}if(!L.length)return;
-  const grp={};for(const b of L)(grp[b.type+(b.sub?' · '+b.sub:'')]||=[]).push(b);
-  sel.innerHTML='<option value="">Choose a base…</option>'+Object.entries(grp).map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(b=>`<option value="${esc(b.name)}">${esc(b.name)}${b.req?' (lvl '+b.req+')':''}</option>`).join('')}</optgroup>`).join('');
-  if(GDS.base&&L.some(b=>b.name===GDS.base))sel.value=GDS.base;if(GDS.ilvl)$('gd-ilvl').value=GDS.ilvl;window.enhanceSelect?.(sel,'Base');if(sel.value)gdTiers()}
+let GDB=null;
+function gdFill(){if(GDB||!window.CRAFT_BASES)return;let L;try{L=CRAFT_BASES()}catch{return}if(!L.length)return;GDB={};
+  for(const b of L)((GDB[b.type]||={})[b.sub||'—']||=[]).push(b);
+  $('gd-slot').innerHTML=Object.keys(GDB).sort().map(s=>`<option>${esc(s)}</option>`).join('');
+  const c=store.get('craft',{}),want=GDS.base?L.find(b=>b.name===GDS.base):null;
+  $('gd-slot').value=want?.type||(GDB[c.slot]?c.slot:'Boots');if(GDS.ilvl)$('gd-ilvl').value=GDS.ilvl;
+  gdSub(want?(want.sub||'—'):null);gdBase(want?.name)}
+function gdSub(w){const subs=Object.keys(GDB[$('gd-slot').value]||{});$('gd-sub').innerHTML=subs.map(s=>`<option value="${esc(s)}">${esc(s==='—'?'Any':s)}</option>`).join('');$('gd-sub').disabled=subs.length<2;if(w&&subs.includes(w))$('gd-sub').value=w}
+function gdBase(w){const l=GDB[$('gd-slot').value]?.[$('gd-sub').value]||[];$('gd-base').innerHTML=l.map(b=>`<option value="${esc(b.name)}">${esc(b.name)}${b.req?' (lvl '+b.req+')':''}</option>`).join('');if(w&&l.some(b=>b.name===w))$('gd-base').value=w;gdTiers()}
 const GDL={S:'Sells the item',A:'Strong',B:'Nice extra',C:'Filler',F:'Wasted slot'};
 function gdTiers(keep){const name=$('gd-base').value,il=Math.max(1,Math.min(100,+$('gd-ilvl').value||82));store.set('gd',{base:name,ilvl:il});
   if(!name){$('gd-out').innerHTML='';return}
@@ -1142,7 +1151,7 @@ function gdBuild(){const {T,st}=GD,must=T.filter(x=>st[x.k]==='must').map(x=>x.k
       <p class="note">Opens trade. Look at instant buyouts: the 3rd to 5th cheapest is a fair price.</p></div>`;
     box.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{if(CRAFT_GUIDESTART(b.dataset.run)){show('craft');setTimeout(()=>$('g-box')?.scrollIntoView({behavior:'smooth',block:'start'}),80)}else b.textContent='Couldn\'t open it'});
     box.firstElementChild?.scrollIntoView({behavior:'smooth',block:'start'})},30)}
-$('gd-base').onchange=()=>gdTiers();$('gd-ilvl').onchange=()=>gdTiers(true);
+$('gd-slot').onchange=()=>{gdSub();gdBase()};$('gd-sub').onchange=()=>gdBase();$('gd-base').onchange=()=>gdTiers();$('gd-ilvl').onchange=()=>gdTiers(true);
 async function pfLoad(){const g=f=>fetch('data/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);[PFR,PFP]=await Promise.all([g('recipes2.json'),g('craftprices2.json')])}
 // value ladder: fair price of [must only, +1, +2, +3 nice-to-haves], never going down as more land
 // levels with under 15 listings are hopeful asking prices, so they don't raise the value
@@ -1449,7 +1458,7 @@ window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX},get LG(){return LG}
     };
   }
   window.enhanceSelect=enhance;
-  const go=()=>[['c-slot','Item slot'],['c-sub','Defence or weapon type'],['c-base','Base type'],['b-tier','Version'],['m-mod','Add a mod'],['m-tier','Tier'],['m-rem','Remove a mod']].forEach(([id,t])=>enhance(document.getElementById(id),t));
+  const go=()=>[['c-slot','Item slot'],['c-sub','Defence or weapon type'],['c-base','Base type'],['gd-slot','Item slot'],['gd-sub','Defence or weapon type'],['gd-base','Base type'],['b-tier','Version'],['m-mod','Add a mod'],['m-tier','Tier'],['m-rem','Remove a mod']].forEach(([id,t])=>enhance(document.getElementById(id),t));
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>

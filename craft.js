@@ -270,9 +270,10 @@ function routes() {
     steps: () => [`Any rare ${B.name} (a cheap one from trade, or ${NAMES.trans[0]} → ${NAMES.regal[0]})`, `${boneName(bt)} with ${OMEN.putre}${ech ? ` (and ${ech} ${OMEN.echo})` : ''}: every mod becomes hidden and the item is corrupted, so nothing can be changed after this`, `At the Well of Souls, reveal all 6 one at a time${ech ? ', with an Echoes omen active for each one' : ''}: take your target if it's offered at a high enough tier, otherwise take something that doesn't use up a target's slot`] });
   for (const e of essT.slice(0, 3)) {
     R.push({ name: 'Essence: ' + label(e.key), short: 'Essence', ess: 1, desc: `Guarantees ${label(e.key)}`,
-      next: (it, st) => { if (it.r === 'n') return { a: 'trans', t: 2 }; if (it.r === 'm') { if (it.mods.some(x => groupOf(x.k) === groupOf(e.key))) return { a: 'regal', t: 2, om: {} }; if (!open(it, side(e.key))) return it.mods.some(x => TGT[x.k] != null && hasT(it, x.k)) ? { a: 'regal', t: 2, om: {} } : { a: 'annul', t: 0, om: {} }; return { a: 'ess', e } } return slamNext(it, 2, true, stop) || desNext(it, st) },
-      run: (it, sp) => { sp.push(...ACT.trans.run(it, 2)); if (!it.mods.some(x => groupOf(x.k) === groupOf(e.key))) { if (!open(it, side(e.key))) { sp.push(...ACT.annul.run(it, 0, {})) } sp.push(...(ACT.ess.run(it, 0, {}, e) || [])) } else { sp.push(...ACT.regal.run(it, 2, {})) } slam(it, 2, true, sp, stop); finishDes(it, sp) },
-      steps: () => [`${NAMES.trans[2]} on the base`, `${e.name} (${EL.exDiv(px(e.name))}) to make it rare with ${label(e.key)}. If the transmute already hit the same side, annul it first.`, `${NAMES.exalt[2]} until ${stop} mods, with side omens`, ...desSteps()] });
+      next: (it, st) => { if (it.r === 'n') return { a: 'trans', t: 2 }; if (it.r === 'm') { if (it.mods.some(x => groupOf(x.k) === groupOf(e.key))) return { a: 'regal', t: 2, om: {} }; return { a: 'ess', e } } // the item turns rare first, so a mod already on the essence's side doesn't block it
+        return slamNext(it, 2, true, stop) || desNext(it, st) },
+      run: (it, sp) => { sp.push(...ACT.trans.run(it, 2)); if (!it.mods.some(x => groupOf(x.k) === groupOf(e.key))) { sp.push(...(ACT.ess.run(it, 0, {}, e) || [])) } else { sp.push(...ACT.regal.run(it, 2, {})) } slam(it, 2, true, sp, stop); finishDes(it, sp) },
+      steps: () => [`${NAMES.trans[2]} on the base`, `${e.name} (${EL.exDiv(px(e.name))}) to make it rare with ${label(e.key)}`, `${NAMES.exalt[2]} until ${stop} mods, with side omens`, ...desSteps()] });
   }
   const perT = nT.map(k => ESS.filter(e => e.key && (e.perfect || e.corrupted) && groupOf(e.key) === groupOf(k) && e.key[1] === k[1] && e.mlvl >= need(k) && e.mlvl <= ILVL())[0]).filter(Boolean);
   for (const e of perT.slice(0, 2)) {
@@ -408,13 +409,14 @@ function smartPlan(cfg) {
   const decide = (it, st) => {
     if (done(it) || it.corr || it.stuck) return null;
     if (cfg.build) return buildNext(it, st);
-    if (it.r === 'n') { if (cfg.start === 'alch' && !e) { const s = sideOf(it, true) || 'P'; return { a: 'alch', om: { [s === 'P' ? 'sinAl' : 'dexAl']: 1 } } } return { a: 'trans', t: e ? 0 : t } }
+    if (it.r === 'n') { if (cfg.start === 'alch' && !e) { const s = sideOf(it, true) || 'P'; return { a: 'alch', om: { [s === 'P' ? 'sinAl' : 'dexAl']: 1 } } } return { a: 'trans', t: e && !cfg.fish ? 0 : t } }
     if (it.r === 'm') {
       if (e && !st.noEss && !it.mods.some(x => x.e)) {
-        if (it.mods.some(x => groupOf(x.k) === groupOf(e.key))) st.noEss = 1;
-        else if (open(it, side(e.key))) return { a: 'ess', e };
-        else if (it.mods.every(x => useless(it, x))) return (px('Orb of Annulment') || 0) > 3 ? { a: 'scrap' } : { a: 'annul', t: 0, om: {} };
-        else st.noEss = 1;
+        // the item turns rare first, so a mod already on the essence's side doesn't block it: only the same mod does
+        const same = it.mods.find(x => groupOf(x.k) === groupOf(e.key)), hit = it.mods.some(x => !useless(it, x));
+        if (cfg.fish && !same && !hit && it.mods.length < 2) return { a: 'aug', t };
+        if ((cfg.fish ? same ? useless(it, same) : !hit : same && useless(it, same)) && (st.fish || 0) < 8 && !FROMBENCH() && (px('Orb of Annulment') || 0) > 1 + (B.rune ? cost(B.rune) : 0)) { st.fish = (st.fish || 0) + 1; return { a: 'scrap' } }
+        if (!same) return { a: 'ess', e }; st.noEss = 1;
       }
       if (!e && !cfg.buy && it.mods.length < 2 && !st.aug) { st.aug = 1; return { a: 'aug', t } }
       const s = cfg.fin === 'pess' && pe && !hasT(it, pe.key) && !missing(it).some(k => k[0] === 'N') ? (side(pe.key) === 'P' ? 'S' : 'P') : sideOf(it, true); return { a: 'regal', t, om: s ? { [s === 'P' ? 'sinCor' : 'dexCor']: 1 } : {} };
@@ -456,7 +458,7 @@ function smartPlan(cfg) {
     }
     return null;
   };
-  const run = (it, sp) => { const st = {}; let d, g = 0; while (g++ < (cfg.build ? 200 : 40) && (d = next(it, st))) { const r = doStep({ cycPlay }, d, it); if (!r) break; sp.push(...r) } };
+  const run = (it, sp) => { const st = {}; let d, g = 0; while (g++ < (cfg.build ? 200 : 65) && (d = next(it, st))) { const r = doStep({ cycPlay }, d, it); if (!r) break; sp.push(...r) } };
   const tn = ['', 'Greater ', 'Perfect '][t], BN = boneName(bt), FK = FORGE[forgeKind()];
   const SO = s => s === 'P' ? 'suffix' : 'prefix';
   // 'Omen of Sinistral Exaltation' + 'Omen of Dextral Exaltation' -> 'Sinistral or Dextral Exaltation omen'
@@ -474,8 +476,8 @@ function smartPlan(cfg) {
     `${NAMES.chaos[cfg.ct || 0]} until the ${cwO}es are right, and ${NAMES.exalt[1]} + ${OMEN[os === 'P' ? 'sinEx' : 'dexEx']} whenever a ${cwO} slot is open`, ...C.slice(1), 'Stop when the guide says done'] };
   const steps = () => cfg.build ? buildSteps() : cfg.buy?.[0] === 'R' ? [`Buy a rare ${B.name} with ${B.rune ? `${B.rune} socketed, ` : ''}${(cfg.has || []).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}, and 2 or 3 ${cw}es. Skip any with crafted, desecrated or fractured mods`, `Only 2 ${cw}es? Slam ${NAMES.exalt[1]} + ${OMEN[cs === 'P' ? 'sinEx' : 'dexEx']} first: it's a cheap extra shot`, ...cycSteps(), 'Stop when the guide says done'] : [
     ...(B.rune && !cfg.buy ? [`Socket ${B.rune} (${EL.exDiv(px(B.rune))}) first. It can't be taken out`] : []),
-    ...(cfg.buy ? [`Buy a ${B.name}${B.rune ? ` with ${B.rune}` : ''}, item level ${Math.min(ILVL(), 82)}+, with ${label(cfg.buy)} T${TGT[cfg.buy] + 1}+`, `${NAMES.regal[t]} to make it rare${cfg.fin === 'pess' && pe ? ` + ${side(pe.key) === 'P' ? OMEN.dexCor : OMEN.sinCor}` : ''}`] : [`${NAMES.trans[e ? 0 : t]} on a white base`]),
-    ...(cfg.buy ? [] : [cfg.start === 'alch' && !e ? `Orb of Alchemy + ${OP('Al')}` : e ? `${e.name} (${EL.exDiv(px(e.name))}): adds ${label(e.key)}. If the first orb missed on that side, ${(px('Orb of Annulment') || 0) > 3 ? 'use a new base' : 'annul it first'}` : `${NAMES.aug[t]}, then ${NAMES.regal[t]} + ${OP('Cor')}`]),
+    ...(cfg.buy ? [`Buy a ${B.name}${B.rune ? ` with ${B.rune}` : ''}, item level ${Math.min(ILVL(), 82)}+, with ${label(cfg.buy)} T${TGT[cfg.buy] + 1}+`, `${NAMES.regal[t]} to make it rare${cfg.fin === 'pess' && pe ? ` + ${side(pe.key) === 'P' ? OMEN.dexCor : OMEN.sinCor}` : ''}`] : [e && cfg.fish ? `${NAMES.trans[t]}, then ${NAMES.aug[t]} if it missed. No hit on ${T.filter(k => k !== e.key).map(label).join(' or ')}? Start on a new white base` : `${NAMES.trans[e ? 0 : t]} on a white base`]),
+    ...(cfg.buy ? [] : [cfg.start === 'alch' && !e ? `Orb of Alchemy + ${OP('Al')}` : e ? `${e.name} (${EL.exDiv(px(e.name))}): makes it rare and adds ${label(e.key)}` : `${NAMES.aug[t]}, then ${NAMES.regal[t]} + ${OP('Cor')}`]),
     `${NAMES.exalt[t]} + ${OP('Ex')}, on the side still missing a mod${cfg.hom ? `. Homogenising omen when it shares a type` : ''}${cfg.gr ? `. Greater omen when that side needs 2` : ''}${cfg.des && cfg.fin !== 'cycle' ? '. Leave one slot open' : ''}`,
     ...(cfg.fin === 'cycle' ? cycSteps() : []),
     ...(cfg.des && cfg.fin !== 'cycle' ? [`${BN} + ${OP('Ne')}${cfg.echo ? ` + ${OMEN.echo}` : ''}, then reveal at the Well of Souls${cfg.retry ? `. Missed: ${OMEN.light} + Orb of Annulment and try again (up to ${cfg.retry}×, the guide says when)` : ''}`] : []),
@@ -485,7 +487,7 @@ function smartPlan(cfg) {
     ...(cfg.fin === 'frac' ? [`Fracturing Orb once a target lands, then up to 2×: Orb of Annulment on junk, ${NAMES.exalt[2]} + side omen`] : []),
     ...(cfg.fin === 'pess' && pe ? [`${pe.name} (${EL.exDiv(px(pe.name))}) + ${side(pe.key) === 'P' ? OMEN.dexCr : OMEN.sinCr}: removes a ${SO(side(pe.key))}`] : []),
     'Stop when the guide says done'];
-  const parts = [...(cfg.buy ? [`Buy a base with ${label(cfg.buy)}`] : []), (tn.trim() || 'Basic') + (cfg.start === 'alch' && !e ? ' + Alchemy' : '') + (cfg.hom ? ' + Homog.' : '') + (cfg.gr ? ' + Greater Exalt.' : ''), e ? e.name.replace(/^(Lesser|Greater|Perfect|Corrupted) /, '') : null, cfg.des && cfg.fin !== 'cycle' ? (cfg.des === 2 ? 'Ancient' : 'Desecrate') + (cfg.echo ? '+Echo' : '') + (cfg.retry ? ` ×${1 + cfg.retry}` : '') : null, { cycle: cfg.build ? 'Lock, Chaos, reroll' : 'Lock and reroll', forge: 'Forgemarks', frac: 'Fracture', pess: 'Perfect ess.', chaos: `Chaos ×${cfg.n}`, repair: `Annul+Exalt ×${cfg.n}` }[cfg.fin] || null].filter(Boolean);
+  const parts = [...(cfg.buy ? [`Buy a base with ${label(cfg.buy)}`] : []), (tn.trim() || 'Basic') + (cfg.start === 'alch' && !e ? ' + Alchemy' : '') + (cfg.hom ? ' + Homog.' : '') + (cfg.gr ? ' + Greater Exalt.' : ''), e ? (cfg.fish ? 'Fish + ' : '') + e.name.replace(/^(Lesser|Greater|Perfect|Corrupted) /, '') : null, cfg.des && cfg.fin !== 'cycle' ? (cfg.des === 2 ? 'Ancient' : 'Desecrate') + (cfg.echo ? '+Echo' : '') + (cfg.retry ? ` ×${1 + cfg.retry}` : '') : null, { cycle: cfg.build ? 'Lock, Chaos, reroll' : 'Lock and reroll', forge: 'Forgemarks', frac: 'Fracture', pess: 'Perfect ess.', chaos: `Chaos ×${cfg.n}`, repair: `Annul+Exalt ×${cfg.n}` }[cfg.fin] || null].filter(Boolean);
   return { smart: 1, cfg, buyUrl: cfg.buy ? () => buyUrl(cfg.buy, cfg.has) : null, repairs: !!(cfg.des || cfg.fin !== 'none'), name: parts.join(' → '), short: parts.join('+'), desc: e ? `Guarantees ${label(e.key)}, then adapts each step` : 'Adapts each step to the item', next, run, steps, cycPlay: cfg.fin === 'cycle' ? cycPlay : null };
 }
 function plans() {
@@ -495,10 +497,11 @@ function plans() {
   const out = [];
   const fins = [{ fin: 'none' }, { fin: 'forge' }, { fin: 'frac' }, { fin: 'chaos', n: 5 }, { fin: 'chaos', n: 12 }, { fin: 'repair', n: 3 }, ...(perT.length ? [{ fin: 'pess' }] : [])];
   const starts = FROMBENCH() ? [{}] : [{}, { start: 'alch' }];
-  for (const t of [1, 2]) for (const e of FROMBENCH() ? [null] : [null, ...essT]) for (const st of e ? [{}] : starts) for (const d of [{}, { des: 1 }, { des: 1, echo: 1, retry: 2 }, { des: 2, echo: 1 }, { des: 2, echo: 1, retry: 2 }])
+  for (const t of [1, 2]) for (const e of FROMBENCH() && ITEM?.r !== 'm' ? [null] : [null, ...essT]) for (const st of e ? [{}] : starts) for (const d of [{}, { des: 1 }, { des: 1, echo: 1, retry: 2 }, { des: 2, echo: 1 }, { des: 2, echo: 1, retry: 2 }])
     for (const f of fins) {
       const pe = f.fin === 'pess' ? perT.find(x => !e || groupOf(x.key) !== groupOf(e.key)) : null; if (f.fin === 'pess' && !pe) continue;
       out.push(smartPlan({ t, e, pe, ...st, ...f, ...d }));
+      if (e && t === 1 && T.length > 1 && !FROMBENCH()) out.push(smartPlan({ t, e, pe, ...f, ...d, fish: 1 }));
     }
   // Lock and reroll, from the item you have, a white base, or a rare that has everything but one mod
   for (const cs of ['P', 'S']) {
@@ -635,7 +638,7 @@ window.CRAFT_LOAD = e => { WANTRUNE = e.rune || ''; $('c-slot').value = e.slot; 
 // Play a plan step by step like a profit crafter would: give up as soon as a must-have is out of reach
 // (missing, and its side is full), or still missing after the opening steps, instead of spending more on junk.
 function runEV(rt, it, st, V, opened = 0) { let spent = 0, d, g = opened;
-  while (g < (rt.cfg?.build ? 200 : 25) && (d = rt.next(it, st))) { const sp = doStep(rt, d, it); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0); g++;
+  while (g < (rt.cfg?.build ? 200 : 50) && (d = rt.next(it, st))) { const sp = doStep(rt, d, it); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0); g++;
     const miss = V.must.filter(k => !hasT(it, k)); if (miss.length && !rt.cfg?.build && !(rt.cycPlay && miss.length === 1 && rt.next(clone(it), { ...st })) && (g >= 2 || miss.some(k => cnt(it, side(k)) >= 3))) break }
   return { spent, value: valueOf(it, V) } }
 function simEV(rt, N, V, bp = 0) {
@@ -929,7 +932,7 @@ let LASTR = [], GUIDE = null;
 const allHit = it => done(it);
 function playOut(rt, it0, st0, N) { let ok = 0, spent = 0;
   for (let n = 0; n < N; n++) { const it = clone(it0), st = { ...st0 }; let d, g = 0;
-    while (g++ < (rt.cfg?.build ? 200 : 25) && (d = rt.next(it, st))) { const sp = doStep(rt, d, it); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0) }
+    while (g++ < (rt.cfg?.build ? 200 : 50) && (d = rt.next(it, st))) { const sp = doStep(rt, d, it); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0) }
     if (allHit(it)) ok++ }
   return { p: ok / N, cost: spent / N } }
 function playOutEV(rt, it0, st0, N, V, opened = 2) { let val = 0, spent = 0;
@@ -956,7 +959,7 @@ function lookFor(d, it) {
   if (d.a === 'regal' && GUIDE?.rt?.cfg?.fin === 'pess' && (d.om?.sinCor || d.om?.dexCor)) return `It makes the item rare. The new ${d.om.sinCor ? 'prefix' : 'suffix'} doesn't matter: it's what the Perfect Essence will remove later.`;
   if (d.a === 'alch') return `It makes the item rare with 4 mods: 3 ${d.om?.sinAl ? 'prefixes' : 'suffixes'} and 1 ${d.om?.sinAl ? 'suffix' : 'prefix'}. Looking for: ${missing(it).map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}. Then copy the result with “Match my item”.`;
   if (d.a === 'chaos') return `It removes a random ${d.om?.sinEr ? 'prefix' : d.om?.dexEr ? 'suffix' : 'mod'} (it can take a good one) and adds a random mod${d.t ? `, level ${MINL.chaos[d.t]}+` : ''}. Looking for: ${missing(it).filter(k => k[0] === 'N').map(k => `${label(k)} T${TGT[k] + 1}+`).join(', ')}. Copy the result with “Match my item”.`;
-  if (d.a === 'scrap') return `The transmute took the essence's side without a target. A new white base (about 1 ex) is cheaper than an Orb of Annulment (${EL.exDiv(px('Orb of Annulment'))}). Practise or “I did it” resets the bench to a white base.`;
+  if (d.a === 'scrap') return `Nothing worth keeping yet. A new white base (about 1 ex) is cheaper than an Orb of Annulment (${EL.exDiv(px('Orb of Annulment'))}). Practise or “I did it” resets the bench to a white base.`;
   if (d.a === 'annul' && d.om?.light) return 'It removes only the desecrated mod, so you can desecrate again.';
   if (d.a === 'annul') return `It removes a random ${d.om?.sinAn ? 'prefix' : d.om?.dexAn ? 'suffix' : 'mod'} that isn't fractured. You want it to take a mod you don't need.`;
   if (d.a === 'frac') return `It locks one random mod in for good. You want it to land on ${it.mods.filter(x => TGT[x.k] != null && hasT(it, x.k)).map(x => label(x.k)).join(' or ')}.`;
@@ -1130,7 +1133,7 @@ function bindWos() { document.querySelectorAll('#b-item [data-wos]').forEach(b =
 function benchArgs() { const a = $('b-act').value, om = {}; document.querySelectorAll('#b-omens input:checked').forEach(x => om[x.value] = 1); if (a === 'forge') { om.marks = {}; document.querySelectorAll('#b-omens select').forEach(x => { if (x.value) om.marks[x.dataset.i] = x.value }) } const tv = $('b-tier').value; const e = a === 'ess' ? ESS.find(x => x.name === tv && x.key) : null; return { a, t: a === 'ess' ? 0 : +tv || 0, om, e } }
 function check(it, { a, e }) { const A = ACT[a]; if (it.corr) return 'Corrupted: this item can\'t be changed any more'; const n = A.need(it); if (n !== true) return n; if (a === 'ess' && e) { if (it.mods.some(x => x.e)) return 'This item already has an essence mod (one per item).'; if (!(e.perfect || e.corrupted) && it.r !== 'm') return 'This essence needs a magic item.'; if ((e.perfect || e.corrupted) && it.r !== 'r') return 'Perfect and corrupted essences need a rare item.';
     if ((e.perfect || e.corrupted) && e.key && !open(it, side(e.key))) { const o = benchArgs().om || {}, other = side(e.key) === 'P' ? o.dexCr : o.sinCr; if (other) return `The ${side(e.key) === 'P' ? 'prefixes' : 'suffixes'} are full, so this essence has to remove one of them. Untick ${side(e.key) === 'P' ? 'Dextral' : 'Sinistral'} Crystallisation (or use ${side(e.key) === 'P' ? 'Sinistral' : 'Dextral'}).` }
-    if (!(e.perfect || e.corrupted) && e.key && !open(it, side(e.key))) return `No ${side(e.key) === 'P' ? 'prefix' : 'suffix'} room for this essence's mod.` } if (a === 'bone' && $('b-tier').value === '0' && ILVL() > 64 && boneKind() !== 'cra') return 'Gnawed bones only work on item level 64 or lower.';
+    if (e.key && it.mods.some(x => groupOf(x.k) === groupOf(e.key))) return `The item already has ${label(e.key)}.` } if (a === 'bone' && $('b-tier').value === '0' && ILVL() > 64 && boneKind() !== 'cra') return 'Gnawed bones only work on item level 64 or lower.';
   if (a === 'forge') { const m = Object.values(benchArgs().om.marks || {}); if (!m.length) return 'Choose at least one mod to mark.'; if (m.filter(x => x === 'blood').length > 1) return 'Only one Bloodvial per item.'; if (m.includes('forge') && $('b-tier').value === '0' && ILVL() > 64 && forgeKind() !== 'jewel') return 'The basic Forgemark only works on item level 64 or lower.' }
   return true }
 function odds() {

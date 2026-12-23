@@ -90,7 +90,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 69 · Dec 23 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 70 · Dec 23 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -484,7 +484,7 @@ const show=v=>{
   $('seg').classList.toggle('on',tab==='loot');if(LOOT.includes(v))store.set('lootTab',v);
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   $('title').textContent=TITLE[v];store.set('tab2',v);scrollTo({top:0});
-  if(v==='flip'){gdFill();if(!PFE)setTimeout(pfRun,60)}
+  if(v==='flip')setTimeout(()=>{try{gdFill()}catch{}if(!PFE)pfRun()},60);
 };
 document.querySelectorAll('.tabbar button,#seg button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));

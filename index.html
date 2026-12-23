@@ -90,7 +90,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 62 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 63 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -1028,7 +1028,8 @@ const fair=o=>{if(!o||!o.p)return null;const v=o.p.map(tEx).filter(x=>x!=null).s
 let PFR=null,PFP=null,PFE=null,pfBusy=false;
 async function pfLoad(){const g=f=>fetch('data/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);[PFR,PFP]=await Promise.all([g('recipes2.json'),g('craftprices2.json')])}
 // value ladder: fair price of [must only, +1, +2, +3 nice-to-haves], never going down as more land
-const ladder=id=>{const a=(PFP?.r?.[id]||[]).map(fair);let m=0;return a.map(v=>v==null?null:(m=Math.max(m,v)))};
+// levels with under 15 listings are hopeful asking prices, so they don't raise the value
+const ladder=id=>{const a=(PFP?.r?.[id]||[]).map(o=>o&&o.n>=15?fair(o):null);let m=0;return a.map((v,i)=>v==null?(i&&m?m:null):(m=Math.max(m,v)))};
 async function pfRun(){
   if(pfBusy)return;pfBusy=true;const el=$('pf-rec');
   try{

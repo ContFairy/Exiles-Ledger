@@ -548,8 +548,18 @@
     "t": 1,
     "e": null,
     "pe": null,
+    "fin": "none",
+    "des": 1,
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
     "fin": "chaos",
-    "n": 12,
+    "n": 5,
+    "des": 1,
+    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon",
     "need": 1
    },
    {
@@ -557,6 +567,23 @@
     "e": null,
     "pe": null,
     "fin": "none",
+    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 12,
     "need": 2
    },
    {
@@ -565,16 +592,16 @@
     "pe": null,
     "fin": "chaos",
     "n": 5,
+    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon",
     "need": 2
    },
    {
     "t": 1,
     "e": null,
     "pe": null,
-    "start": "alch",
-    "fin": "chaos",
-    "n": 12,
-    "need": 3
+    "fin": "none",
+    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon",
+    "need": 2
    },
    {
     "t": 1,
@@ -585,6 +612,38 @@
     "des": 1,
     "echo": 1,
     "retry": 2,
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "forge",
+    "des": 1,
+    "echo": 1,
+    "retry": 2,
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "des": 2,
+    "echo": 1,
+    "retry": 2,
+    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon",
+    "need": 3
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "des": 2,
+    "echo": 1,
+    "retry": 2,
+    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon",
     "need": 3
    }
   ]
@@ -1107,8 +1166,41 @@
     "t": 1,
     "e": null,
     "pe": null,
-    "fin": "forge",
+    "fin": "none",
     "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NP|MovementVelocity",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "buy": "NP|MovementVelocity",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "forge",
+    "need": 2
    },
    {
     "t": 1,
@@ -1130,9 +1222,19 @@
    {
     "t": 1,
     "e": null,
-    "pe": null,
-    "fin": "repair",
-    "n": 3,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "buy": "NP|MovementVelocity",
     "need": 2
    },
    {
@@ -1141,13 +1243,50 @@
     "pe": null,
     "fin": "chaos",
     "n": 5,
+    "buy": "NP|MovementVelocity",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "start": "alch",
+    "fin": "pess",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
     "need": 3
    },
    {
     "t": 1,
     "e": null,
     "pe": null,
-    "fin": "forge",
+    "fin": "none",
+    "buy": "NP|MovementVelocity",
     "need": 3
    },
    {
@@ -1155,7 +1294,34 @@
     "e": null,
     "pe": null,
     "fin": "chaos",
-    "n": 12,
+    "n": 5,
+    "buy": "NP|MovementVelocity",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "des": 1,
+    "need": 4
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
     "need": 4
    },
    {
@@ -1163,8 +1329,26 @@
     "e": null,
     "pe": null,
     "fin": "none",
-    "des": 1,
+    "buy": "NP|MovementVelocity",
     "need": 4
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "des": 1,
+    "buy": "NP|MovementVelocity",
+    "need": 4
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "forge",
+    "des": 2,
+    "echo": 1,
+    "need": 5
    }
   ]
  },
@@ -1678,7 +1862,33 @@
     "t": 1,
     "e": null,
     "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
     "fin": "none",
+    "des": 1,
+    "buy": "NP|MovementVelocity",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NP|MovementVelocity",
     "need": 1
    },
    {
@@ -1687,7 +1897,24 @@
     "pe": null,
     "fin": "chaos",
     "n": 12,
-    "need": 1
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "need": 2
    },
    {
     "t": 1,
@@ -1695,7 +1922,43 @@
     "pe": null,
     "fin": "chaos",
     "n": 5,
+    "buy": "NP|MovementVelocity",
     "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "buy": "NP|MovementVelocity",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "need": 3
    },
    {
     "t": 1,
@@ -1703,13 +1966,7 @@
     "pe": null,
     "fin": "chaos",
     "n": 12,
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
+    "des": 1,
     "need": 3
    },
    {
@@ -1726,8 +1983,17 @@
      "group": "MovementVelocity",
      "key": "NP|MovementVelocity"
     },
-    "start": "alch",
     "fin": "pess",
+    "buy": "NP|MovementVelocity",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|MovementVelocity",
     "need": 3
    },
    {
@@ -1736,16 +2002,51 @@
     "pe": null,
     "fin": "chaos",
     "n": 12,
+    "des": 1,
+    "need": 4
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 12,
+    "des": 1,
     "need": 4
    },
    {
     "t": 1,
     "e": null,
     "pe": null,
+    "fin": "none",
+    "buy": "NP|MovementVelocity",
+    "need": 4
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "des": 1,
+    "buy": "NP|MovementVelocity",
+    "need": 4
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "frac",
+    "des": 1,
+    "need": 5
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
     "fin": "repair",
     "n": 3,
-    "des": 1,
-    "need": 4
+    "need": 5
    }
   ]
  },
@@ -2259,58 +2560,120 @@
     "t": 1,
     "e": null,
     "pe": null,
-    "start": "alch",
-    "fin": "none",
+    "fin": "forge",
     "need": 1
    },
    {
     "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "repair",
-    "n": 3,
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "repair",
-    "n": 3,
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "start": "alch",
-    "fin": "chaos",
-    "n": 5,
-    "need": 3
-   },
-   {
-    "t": 2,
     "e": null,
     "pe": null,
     "fin": "chaos",
     "n": 12,
-    "des": 2,
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "des": 1,
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "forge",
+    "des": 1,
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "des": 1,
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "des": 1,
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "des": 1,
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 12,
+    "des": 1,
+    "echo": 1,
+    "retry": 2,
+    "need": 4
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "des": 1,
     "echo": 1,
     "retry": 2,
     "need": 4
@@ -2319,11 +2682,32 @@
     "t": 2,
     "e": null,
     "pe": null,
-    "fin": "frac",
+    "fin": "chaos",
+    "n": 5,
     "des": 2,
     "echo": 1,
     "retry": 2,
+    "buy": "NP|LocalEnergyShieldPercent",
     "need": 4
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 4
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "forge",
+    "des": 2,
+    "echo": 1,
+    "retry": 2,
+    "need": 5
    }
   ]
  },
@@ -2835,6 +3219,56 @@
   "cfgs": [
    {
     "t": 1,
+    "e": null,
+    "pe": null,
+    "start": "alch",
+    "fin": "none",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of the Body",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "P",
+     "text": "+(120-139) to maximum Life",
+     "mlvl": 54,
+     "group": "IncreasedLife",
+     "key": "NP|IncreasedLife"
+    },
+    "pe": null,
+    "fin": "forge",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 12,
+    "need": 2
+   },
+   {
+    "t": 1,
     "e": {
      "name": "Greater Essence of the Body",
      "lvl": 60,
@@ -2848,94 +3282,84 @@
     },
     "pe": null,
     "fin": "none",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 12,
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of the Body",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "P",
-     "text": "+(120-139) to maximum Life",
-     "mlvl": 54,
-     "group": "IncreasedLife",
-     "key": "NP|IncreasedLife"
-    },
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "S",
-     "text": "+1 to Level of all Minion Skills",
-     "mlvl": 41,
-     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
-     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
-    },
-    "fin": "pess",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of the Body",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "P",
-     "text": "+(120-139) to maximum Life",
-     "mlvl": 54,
-     "group": "IncreasedLife",
-     "key": "NP|IncreasedLife"
-    },
-    "pe": null,
-    "fin": "repair",
-    "n": 3,
     "need": 2
    },
    {
     "t": 1,
     "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "S",
-     "text": "+1 to Level of all Minion Skills",
-     "mlvl": 41,
-     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
-     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
-    },
-    "fin": "pess",
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of the Body",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "P",
-     "text": "+(120-139) to maximum Life",
-     "mlvl": 54,
-     "group": "IncreasedLife",
-     "key": "NP|IncreasedLife"
-    },
     "pe": null,
     "fin": "chaos",
     "n": 5,
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": {
+     "name": "Greater Essence of the Body",
+     "lvl": 60,
+     "perfect": false,
+     "corrupted": false,
+     "t": "P",
+     "text": "+(120-139) to maximum Life",
+     "mlvl": 54,
+     "group": "IncreasedLife",
+     "key": "NP|IncreasedLife"
+    },
+    "pe": null,
+    "fin": "none",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "S",
+     "text": "+1 to Level of all Minion Skills",
+     "mlvl": 41,
+     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
+     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
+    },
+    "fin": "pess",
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "S",
+     "text": "+1 to Level of all Minion Skills",
+     "mlvl": 41,
+     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
+     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
+    },
+    "fin": "pess",
+    "des": 1,
+    "buy": "NP|LocalEnergyShieldPercent",
     "need": 3
    },
    {
@@ -2968,11 +3392,66 @@
      "group": "IncreasedLife",
      "key": "NP|IncreasedLife"
     },
-    "pe": null,
-    "fin": "repair",
-    "n": 3,
-    "des": 1,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "S",
+     "text": "+1 to Level of all Minion Skills",
+     "mlvl": 41,
+     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
+     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
+    },
+    "fin": "pess",
+    "des": 2,
+    "echo": 1,
+    "retry": 2,
     "need": 4
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 4
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NP|LocalEnergyShieldPercent",
+    "need": 4
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "S",
+     "text": "+1 to Level of all Minion Skills",
+     "mlvl": 41,
+     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
+     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
+    },
+    "fin": "pess",
+    "des": 2,
+    "echo": 1,
+    "need": 5
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "need": 5
    }
   ]
  }

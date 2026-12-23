@@ -404,7 +404,7 @@ function plans() {
     }
   // buy a base that already has one target (cheapest listings are usually magic), then do the rest
   if (!FROMBENCH()) {
-    const buyable = T.filter(k => k[0] === 'N').sort((a, b) => (tiersOf(a).filter(m => m.lvl >= need(a)).reduce((x, m) => x + (m.w ?? 1), 0) / tiersOf(a).reduce((x, m) => x + (m.w ?? 1), 0)) - (tiersOf(b).filter(m => m.lvl >= need(b)).reduce((x, m) => x + (m.w ?? 1), 0) / tiersOf(b).reduce((x, m) => x + (m.w ?? 1), 0))).slice(0, 2);
+    const mk = mustKeys(), buyable = mk ? mk.filter(k => k[0] === 'N').slice(0, 2) : T.filter(k => k[0] === 'N').sort((a, b) => (tiersOf(a).filter(m => m.lvl >= need(a)).reduce((x, m) => x + (m.w ?? 1), 0) / tiersOf(a).reduce((x, m) => x + (m.w ?? 1), 0)) - (tiersOf(b).filter(m => m.lvl >= need(b)).reduce((x, m) => x + (m.w ?? 1), 0) / tiersOf(b).reduce((x, m) => x + (m.w ?? 1), 0))).slice(0, 2);
     for (const k of buyable) {
       const start = { r: 'm', mods: [{ k, lvl: need(k) }], hid: null };
       for (const t of [1, 2]) for (const d of [{}, { des: 1 }, { des: 2, echo: 1, retry: 2 }]) for (const f of [{ fin: 'none' }, { fin: 'chaos', n: 5 }, ...(perT.length ? [{ fin: 'pess' }] : [])]) {
@@ -473,10 +473,16 @@ window.CRAFT_OPEN = r => { for (const sl in BY) for (const su in BY[sl]) if (BY[
 window.CRAFT_LOAD = e => { $('c-slot').value = e.slot; fillSub(e.sub); $('c-ilvl').value = e.ilvl; fillBase(e.base); if (B?.name !== e.base) return false;
   TGT = {}; for (const [k, t] of Object.entries(e.tgt)) if (tiersOf(k).length) TGT[k] = Math.min(t, tiersOf(k).length - 1); AUTO = new Set(); NICE = new Set((e.nice || []).filter(k => k in TGT)); save(); renderMods(); return true };
 // Value-aware simulation: average spend, average sale value, and how the tries end
+// Play a plan step by step like a profit crafter would: give up as soon as a must-have is out of reach
+// (missing, and its side is full), or still missing after the opening steps, instead of spending more on junk.
+function runEV(rt, it, st, V, opened = 0) { let spent = 0, d, g = opened;
+  while (g < 25 && (d = rt.next(it, st))) { const sp = ACT[d.a].run(it, d.t || 0, d.om || {}, d.e); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0); if (d.a === 'bone') autoReveal(it); g++;
+    const miss = V.must.filter(k => !hasT(it, k)); if (miss.length && (g >= 2 || miss.some(k => cnt(it, side(k)) >= 3))) break }
+  return { spent, value: valueOf(it, V) } }
 function simEV(rt, N, V, bp = 0) {
   let spend = 0, val = 0, pay = 0; const dist = [0, 0, 0, 0, 0, 0, 0];
-  for (let n = 0; n < N; n++) { const it = rt.start ? clone(rt.start) : START(), sp = []; rt.run(it, sp);
-    const c = sp.reduce((s, x) => s + cost(x), 0) + bp, v = valueOf(it, V); spend += c; val += v; if (v > c) pay++;
+  for (let n = 0; n < N; n++) { const it = rt.start ? clone(rt.start) : START(), r = runEV(rt, it, {}, V);
+    const c = r.spent + bp, v = r.value; spend += c; val += v; if (v > c) pay++;
     dist[V.must.every(k => hasT(it, k)) ? 1 + Math.min(5, goodN(it, V)) : 0]++ }
   return { cost: spend / N, ev: val / N, pay: pay / N, dist: dist.map(x => x / N) } }
 function simulate(rt, N) {
@@ -760,10 +766,8 @@ function playOut(rt, it0, st0, N) { let ok = 0, spent = 0;
     while (g++ < 25 && (d = rt.next(it, st))) { const sp = ACT[d.a].run(it, d.t || 0, d.om || {}, d.e); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0); if (d.a === 'bone') autoReveal(it) }
     if (allHit(it)) ok++ }
   return { p: ok / N, cost: spent / N } }
-function playOutEV(rt, it0, st0, N, V) { let val = 0, spent = 0;
-  for (let n = 0; n < N; n++) { const it = clone(it0), st = { ...st0 }; let d, g = 0;
-    while (g++ < 25 && (d = rt.next(it, st))) { const sp = ACT[d.a].run(it, d.t || 0, d.om || {}, d.e); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0); if (d.a === 'bone') autoReveal(it) }
-    val += valueOf(it, V) }
+function playOutEV(rt, it0, st0, N, V, opened = 2) { let val = 0, spent = 0;
+  for (let n = 0; n < N; n++) { const r = runEV(rt, clone(it0), { ...st0 }, V, opened); val += r.value; spent += r.spent }
   return { ev: val / N, cost: spent / N } }
 // why this item can't finish any more on this route (or '' if it still can)
 function deadEnd(rt, it) { if (rt.repairs) return ''; const miss = missing(it).filter(k => k[0] === 'N');
@@ -822,7 +826,7 @@ function renderGuide() {
   else if (cont && isFinite(fresh) && cont.cost > 1.15 * cont.p * fresh) { stop = true; verdict = `${CALL}Starting over is cheaper on average.` }
   else if (cont) verdict = `${KEEP}${pc(cont.p)} chance to finish from here.`;
   if (EVV && d && GUIDE.log.length) { // sell now, keep going (expected sale value minus what's left to spend), or throw away
-    const now = valueOf(it), c = playOutEV(rt, it, GUIDE.st, 500, EVV), net = c.ev - c.cost, fresh = Math.max(0, EVV.fresh || 0); stop = false;
+    const now = valueOf(it), c = playOutEV(rt, it, GUIDE.st, 500, EVV, GUIDE.log.length), net = c.ev - c.cost, fresh = Math.max(0, EVV.fresh || 0); stop = false;
     const worth = `<p class="note" style="margin:0 0 6px">Now worth: ${now > 0 ? `<b style="color:var(--ink)">${esc(EL.exDiv(now))}</b> (${goodN(it)} nice-to-have${goodN(it) === 1 ? '' : 's'})` : 'nothing yet (needs ' + mustKeys().filter(k => !hasT(it, k)).map(k => esc(label(k))).join(', ') + ')'}</p>`;
     if (now > 0 && now >= net) { stop = true; verdict = `${worth}<b style="color:var(--good)">Sell it now.</b> Going on is worth less on average (${esc(EL.exDiv(Math.max(0, net)))}).` }
     else if (net <= fresh) { stop = true; verdict = `${worth}<b style="color:var(--bad)">Throw it away.</b> ${fresh > 0 ? 'A new base is worth more on average.' : "From here it costs more than it's likely to sell for."}` }

@@ -448,7 +448,7 @@ window.CRAFT_EV = (rec, L, bp = 0, N = 400) => {
 };
 // start the step-by-step guide on a flexible recipe: it then advises sell / keep going / throw away at every step
 window.CRAFT_EVGUIDE = (rec, L, bp, cfg) => { if (!window.CRAFT_OPEN(rec)) return false; MUST = Object.keys(rec.must); EVV = { must: MUST, good: Object.keys(rec.good), L, bp: cfg.buy ? bp : 0 };
-  const rt = evPlan(cfg, rec), d = simulate(rt, 300); renderMods(); startGuide({ rt, p: d.p, cost: d.cost }); return true };
+  const rt = evPlan(cfg, rec), d = simulate(rt, 300), f = simEV(rt, 800, EVV, EVV.bp); EVV.fresh = f.ev - f.cost; renderMods(); startGuide({ rt, p: d.p, cost: d.cost }); return true };
 const evClear = () => { MUST = null; NEED_OVR = null; EVV = null };
 // open a ready-made recipe in the planner
 window.CRAFT_OPEN = r => { for (const sl in BY) for (const su in BY[sl]) if (BY[sl][su].some(b => b.name === r.base)) { if ($('c-frombench')) $('c-frombench').checked = false; if ($('c-need')) $('c-need').value = 'all'; evClear(); return window.CRAFT_LOAD({ slot: sl, sub: su, ilvl: r.ilvl, base: r.base, tgt: r.t || { ...r.must, ...r.good } }) } return false };
@@ -773,10 +773,10 @@ function renderGuide() {
   else if (cont && isFinite(fresh) && cont.cost > 1.15 * cont.p * fresh) { stop = true; verdict = `${CALL}Starting over is cheaper on average.` }
   else if (cont) verdict = `${KEEP}${pc(cont.p)} chance to finish from here.`;
   if (EVV && d && GUIDE.log.length) { // sell now, keep going (expected sale value minus what's left to spend), or throw away
-    const now = valueOf(it), c = playOutEV(rt, it, GUIDE.st, 300, EVV), net = c.ev - c.cost; stop = false;
+    const now = valueOf(it), c = playOutEV(rt, it, GUIDE.st, 500, EVV), net = c.ev - c.cost, fresh = Math.max(0, EVV.fresh || 0); stop = false;
     const worth = `<p class="note" style="margin:0 0 6px">Now worth: ${now > 0 ? `<b style="color:var(--ink)">${esc(EL.exDiv(now))}</b> (${goodN(it)} nice-to-have${goodN(it) === 1 ? '' : 's'})` : 'nothing yet (needs ' + MUST.filter(k => !hasT(it, k)).map(k => esc(label(k))).join(', ') + ')'}</p>`;
     if (now > 0 && now >= net) { stop = true; verdict = `${worth}<b style="color:var(--good)">Sell it now.</b> Going on is worth less on average (${esc(EL.exDiv(Math.max(0, net)))}).` }
-    else if (net <= 0) { stop = true; verdict = `${worth}<b style="color:var(--bad)">Throw it away.</b> From here it costs more than it's likely to sell for.` }
+    else if (net <= fresh) { stop = true; verdict = `${worth}<b style="color:var(--bad)">Throw it away.</b> ${fresh > 0 ? 'A new base is worth more on average.' : "From here it costs more than it's likely to sell for."}` }
     else verdict = `${worth}<b style="color:var(--good)">Keep going.</b> Worth about ${esc(EL.exDiv(net))} on average after costs.` }
   if (!d) { box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}<p>${verdict}</p>${restartBtn}</div></div>`; bindGuide(); return }
   const nm = stepName(d), price = nm.all.reduce((a, n) => a + (px(n) || 0), 0), od = stepOdds(d, it);

@@ -90,7 +90,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 66 · Dec 23 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 67 · Dec 23 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -295,6 +295,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
     <div id="g-box"></div>
     <div class="res" style="margin-top:10px"><div class="top" id="b-item"></div>
     <div class="body">
+      <div id="b-ctrl">
       <label for="b-find" style="margin-top:0">Find a currency, omen, essence or bone</label>
       <input id="b-find" type="search" autocomplete="off" placeholder="e.g. abrasion, perfect exalted, jawbone">
       <div class="sugg" id="b-findsugg"></div>
@@ -307,8 +308,13 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
       <div id="b-tierrow"><label for="b-tier">Version</label><select id="b-tier"></select></div>
       <label>Omens</label>
       <div id="b-omens" class="rlist"></div>
+      <div id="b-omdesc" class="note" style="margin:6px 0 0"></div>
       <div id="b-odds"></div>
-      <div class="row"><button class="btn" id="b-roll">Roll it</button><button class="btn alt" id="b-undo">Undo</button><button class="btn alt" id="b-reset">Reset</button></div>
+      <button class="btn" id="b-roll" style="width:100%;margin-top:10px">Roll it</button>
+      </div>
+      <div id="b-state" class="note" style="margin:0" hidden></div>
+      <div id="b-last" class="note" style="margin:8px 0 0"></div>
+      <div class="row" style="margin-top:8px"><button class="btn alt" id="b-undo">Undo</button><button class="btn alt" id="b-reset">Reset</button></div>
       <div id="b-revealbox" hidden></div>
       <div class="row"><button class="btn alt" id="b-manual">Match my item</button></div>
       <div id="b-man" hidden>
@@ -337,8 +343,10 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 .star{flex:none;width:48px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--gold);font-size:22px}
 #favs{display:flex;flex-wrap:wrap;gap:6px}
 #favs button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--gold);background:var(--p2);color:var(--gold);font-size:14px}
-.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
-.rlist label{margin:0;font-weight:500;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px;line-height:1.2}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:6px}
+.rlist label{margin:0;font-weight:500;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:15px;line-height:1.2}
+#b-item{scroll-margin-top:calc(env(safe-area-inset-top) + 80px)}
+.wos{margin-top:10px;padding:10px;border:1px solid var(--gold);border-radius:12px;background:var(--p2)}
 .rlist input{width:20px;height:20px;accent-color:var(--gold);flex:none}
 .rlist label:has(input:checked){border-color:var(--gold);background:var(--p2)}
 .grp{border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}

@@ -892,12 +892,12 @@ function bindGuide(d, s2) {
         if (d.a === 'frac') { m.f = 1; guideCommit(x, d, s2, `fractured ${label(m.k)}`) }
         else { x.mods.splice(i, 1); if (d.a === 'ess') x.mods.push({ k: d.e.key, lvl: d.e.mlvl, e: 1 }); guideCommit(x, d, s2, `− ${label(m.k)}${d.a === 'ess' ? `, + ${label(d.e.key)}` : ''}`) } };
       return }
-    box.innerHTML = `<p class="note">Copy what happened with “Match my item” on the bench below (and the Reveal box for bones), then tap Done.</p><div class="row"><button class="btn" id="g-ok">Done</button></div>`;
+    box.innerHTML = `<p class="note">Copy what happened with “Match my item” on the bench below (and the Well of Souls picker for bones), then tap Done.</p><div class="row"><button class="btn" id="g-ok">Done</button></div>`;
     $('g-ok').onclick = () => guideCommit(clone(ITEM), d, s2, 'entered on the bench') });
 }
 
 // ---------- UI: bench (step-by-step, mirrors your in-game item)
-function resetBench() { ITEM = newItem(); HIST = []; SPENT = 0; $('b-act').value = 'trans'; $('b-omens').innerHTML = ''; renderBench() }
+function resetBench() { ITEM = newItem(); HIST = []; SPENT = 0; WOS = null; $('b-last').textContent = ''; $('b-act').value = 'trans'; $('b-omens').innerHTML = ''; renderBench() }
 const GONE = new Set(['grAn', 'sinAl', 'dexAl', 'sinCor', 'dexCor', 'homEx', 'homCor']);
 const OMEN_LABEL = { sinEx: 'Prefix only', dexEx: 'Suffix only', grEx: 'Adds 2 mods', homEx: 'Same type as an existing mod', sinCor: 'Prefix only', dexCor: 'Suffix only', homCor: 'Same type as an existing mod', sinAl: 'Max prefixes', dexAl: 'Max suffixes', sinEr: 'Removes a prefix', dexEr: 'Removes a suffix', whit: 'Removes the lowest-level mod', sinAn: 'Removes a prefix', dexAn: 'Removes a suffix', grAn: 'Removes 2 mods', light: 'Removes only the desecrated mod', sinCr: 'Removes a prefix', dexCr: 'Removes a suffix', putre: 'Hides and replaces every mod, corrupts it', sinNe: 'Desecrated prefix', dexNe: 'Desecrated suffix', sov: 'Ulaman mod', liege: 'Amanamu mod', blood: 'Kurgal mod', echo: 'One reroll of the 3 options' };
 function renderBench() {
@@ -906,8 +906,12 @@ function renderBench() {
   const modLine = x => `<li class="${x.f ? 'fr' : ''}${x.d ? ' de' : ''}"><span>${esc(tiersOf(x.k).find(m => m.lvl === x.lvl)?.text || label(x.k))}${x.f ? ' <em>Fractured</em>' : ''}${x.d ? ' <em>Desecrated</em>' : ''}${x.e ? ' <em>Essence</em>' : ''}${x.b ? ' <em>Bloodforged</em>' : ''}</span><b class="${TGT[x.k] != null && x.lvl >= need(x.k) ? 't1' : 'tl'}">${side(x.k)} T${tierNo(x.k, x.lvl)}</b></li>`;
   $('b-item').innerHTML = `<div class="name" style="color:${it.r === 'r' ? 'var(--rare)' : it.r === 'm' ? 'var(--magic)' : 'var(--ink)'}">${esc(B.name)}</div>
     <div class="note" style="margin:0">${rar} · ilvl ${ILVL()}${SPENT ? ` · spent ${esc(EL.exDiv(SPENT))}` : ''}</div>
-    <ul class="mods">${B.imp ? `<li style="opacity:.75"><span>${esc(B.imp)} <em>Implicit</em></span></li>` : ''}${it.mods.map(modLine).join('')}${it.hid ? `<li class="de"><span>Unrevealed desecrated ${it.hid.s === 'P' ? 'prefix' : 'suffix'}${it.hidQ?.length ? ` (${it.hidQ.length} more after this)` : ''}</span><button class="copy" id="b-reveal">Reveal</button></li>` : ''}${!it.mods.length && !it.hid ? '<li><span style="color:var(--dim)">No mods yet</span></li>' : ''}</ul>
-    <div class="note" style="margin-top:6px">${Object.keys(TGT).length ? (missing(it).length ? `Missing: ${missing(it).map(k => esc(label(k))).join(', ')}` : 'All targets hit!') : 'Pick target mods above.'}</div>`;
+    <ul class="mods">${B.imp ? `<li style="opacity:.75"><span>${esc(B.imp)} <em>Implicit</em></span></li>` : ''}${it.mods.map(modLine).join('')}${it.hid ? `<li class="de"><span>Hidden desecrated ${it.hid.s === 'P' ? 'prefix' : 'suffix'}${it.hidQ?.length ? ` · ${it.hidQ.length} more to go` : ''}</span></li>` : ''}${!it.mods.length && !it.hid ? '<li><span style="color:var(--dim)">No mods yet</span></li>' : ''}</ul>
+    <div class="note" style="margin-top:6px">${Object.keys(TGT).length ? (missing(it).length ? `Missing: ${missing(it).map(k => esc(label(k))).join(', ')}` : 'All targets hit!') : 'Pick target mods above.'}</div>${it.hid ? wosHTML() : ''}`;
+  bindWos();
+  // while revealing, or once corrupted, the currency controls are hidden: only what you can do now is shown
+  const busy = !!it.hid, dead = !it.hid && it.corr; $('b-ctrl').hidden = busy || dead; $('b-state').hidden = !(busy || dead);
+  $('b-state').innerHTML = busy ? 'Pick a mod in the Well of Souls above to continue.' : dead ? 'Corrupted: this item can\'t be changed. Reset to start a new one.' : '';
   const a = $('b-act').value, A = ACT[a];
   $('b-tierrow').hidden = !(A.tiers || a === 'bone' || a === 'ess');
   if (a === 'bone') { const keep = $('b-tier').dataset.k === 'bone' ? $('b-tier').value : (ILVL() > 64 ? '1' : '0'); $('b-tier').innerHTML = (boneKind() === 'cra' ? ['Preserved Cranium'] : ['Gnawed', 'Preserved', 'Ancient'].map(x => x + ' ' + BONE[boneKind()])).map((n, i) => `<option value="${boneKind() === 'cra' ? 1 : i}">${esc(n)}${px(n) != null ? ' · ' + esc(EL.exDiv(px(n))) : ''}</option>`).join(''); $('b-tier').value = boneKind() === 'cra' ? '1' : keep }
@@ -921,14 +925,22 @@ function renderBench() {
     $('b-tier').dataset.k = 'forge';
     const prevM = {}; document.querySelectorAll('#b-omens select').forEach(x => prevM[x.dataset.i] = x.value);
     $('b-omens').innerHTML = it.mods.length ? it.mods.map((x, i) => `<label style="grid-column:1/-1"><span style="flex:1"><b>${esc(tiersOf(x.k).find(m => m.lvl === x.lvl)?.text || label(x.k))}</b><br><small>${side(x.k) === 'P' ? 'Prefix' : 'Suffix'}${x.d ? ' · desecrated, can\'t be marked' : ''}</small></span>${x.d ? '' : `<select data-i="${i}" style="width:auto;min-height:40px;font-size:14px"><option value="">Keep</option><option value="forge" ${prevM[i] === 'forge' ? 'selected' : ''}>Forgemark</option><option value="up" ${prevM[i] === 'up' ? 'selected' : ''}>Upgrade tier</option>${side(x.k) === 'S' && vial() ? `<option value="blood" ${prevM[i] === 'blood' ? 'selected' : ''}>Bloodvial</option>` : ''}</select>`}</label>`).join('') + `<p class="note" style="grid-column:1/-1;margin:0">Upgrade uses ${esc(FK.up)}${px(FK.up) != null ? ' (' + esc(EL.exDiv(px(FK.up))) + ')' : ''}. ${vial() ? `Bloodvial uses ${esc(vial())}${px(vial()) != null ? ' (' + esc(EL.exDiv(px(vial()))) + ')' : ''}, one per item.` : ''}</p>` : '<p class="note" style="margin:0">No mods to mark yet.</p>';
-    odds(); const rv = $('b-reveal'); if (rv) rv.onclick = reveal; return;
+    $('b-omdesc').textContent = ''; odds(); return;
   }
   const oms = A.omens || [];
   const prev = new Set([...document.querySelectorAll('#b-omens input:checked')].map(x => x.value));
-  $('b-omens').innerHTML = oms.length ? oms.map(o => `<label><input type="checkbox" value="${o}" ${prev.has(o) ? 'checked' : ''}><span><b>${esc(OMEN[o].replace('Omen of ', ''))}</b><br><small>${esc(OMEN_LABEL[o])}${GONE.has(o) ? ' · no longer drops' : ''}${px(OMEN[o]) != null ? ' · ' + esc(EL.exDiv(px(OMEN[o]))) : ''}</small></span></label>`).join('') : '<p class="note" style="margin:0">No omens for this one.</p>';
-  odds();
-  const rv = $('b-reveal'); if (rv) rv.onclick = reveal;
+  $('b-omens').innerHTML = oms.length ? oms.map(o => `<label><input type="checkbox" value="${o}" ${prev.has(o) ? 'checked' : ''}><span><b>${esc(OMEN[o].replace('Omen of ', ''))}</b>${px(OMEN[o]) != null ? `<br><small>${esc(EL.exDiv(px(OMEN[o])))}${GONE.has(o) ? ' · no longer drops' : ''}</small>` : ''}</span></label>`).join('') : '<p class="note" style="margin:0">No omens for this one.</p>';
+  omDesc(); odds();
 }
+function omDesc() { const on = [...document.querySelectorAll('#b-omens input:checked')].map(x => x.value); $('b-omdesc').textContent = on.map(o => `${OMEN[o].replace('Omen of ', '')}: ${OMEN_LABEL[o]}`).join(' · ') }
+// Well of Souls, inside the item card: 3 options (Abyssal Echoes: one reroll), pick one
+let WOS = null;
+function wosHTML() { if (!WOS || WOS.hid !== ITEM.hid) WOS = { hid: ITEM.hid, opts: revealOptions(ITEM) };
+  const tg = o => TGT[o[0]] != null && o[1] >= need(o[0]);
+  return `<div class="wos"><b style="color:var(--gold)">Well of Souls: pick one</b>${WOS.opts.map((o, i) => `<button class="opt" data-wos="${i}"><span>${esc(tiersOf(o[0]).find(m => m.lvl === o[1])?.text || label(o[0]))}</span>${tg(o) ? '<b class="t1">Target</b>' : `<b class="tl">T${tierNo(o[0], o[1])}</b>`}</button>`).join('')}${ITEM.hid.echo ? '<button class="btn alt" id="b-echo" style="margin-top:8px;width:100%">Abyssal Echoes: reroll once</button>' : ''}</div>` }
+function bindWos() { document.querySelectorAll('#b-item [data-wos]').forEach(b => b.onclick = () => { HIST.push([clone(ITEM), SPENT]); const o = WOS.opts[+b.dataset.wos]; applyReveal(ITEM, o); WOS = null;
+    $('b-last').textContent = `Took: ${tiersOf(o[0]).find(m => m.lvl === o[1])?.text || label(o[0])}`; renderBench() });
+  const e = $('b-echo'); if (e) e.onclick = () => { ITEM.hid.echo = false; WOS = { hid: ITEM.hid, opts: revealOptions(ITEM) }; renderBench() } }
 function benchArgs() { const a = $('b-act').value, om = {}; document.querySelectorAll('#b-omens input:checked').forEach(x => om[x.value] = 1); if (a === 'forge') { om.marks = {}; document.querySelectorAll('#b-omens select').forEach(x => { if (x.value) om.marks[x.dataset.i] = x.value }) } const tv = $('b-tier').value; const e = a === 'ess' ? ESS.find(x => x.name === tv && x.key) : null; return { a, t: a === 'ess' ? 0 : +tv || 0, om, e } }
 function check(it, { a, e }) { const A = ACT[a]; if (it.corr) return 'Corrupted: this item can\'t be changed any more'; const n = A.need(it); if (n !== true) return n; if (a === 'ess' && e) { if (it.mods.some(x => x.e)) return 'This item already has an essence mod (one per item).'; if (!(e.perfect || e.corrupted) && it.r !== 'm') return 'This essence needs a magic item.'; if ((e.perfect || e.corrupted) && it.r !== 'r') return 'Perfect and corrupted essences need a rare item.';
     if ((e.perfect || e.corrupted) && e.key && !open(it, side(e.key))) { const o = benchArgs().om || {}, other = side(e.key) === 'P' ? o.dexCr : o.sinCr; if (other) return `The ${side(e.key) === 'P' ? 'prefixes' : 'suffixes'} are full, so this essence has to remove one of them. Untick ${side(e.key) === 'P' ? 'Dextral' : 'Sinistral'} Crystallisation (or use ${side(e.key) === 'P' ? 'Sinistral' : 'Dextral'}).` }
@@ -959,7 +971,7 @@ function odds() {
   el.innerHTML = `<div class="kv2"><div>Adds a target<b>${pc(any / N)}</b></div><div>Loses a target<b style="color:${anyLoss ? 'var(--bad)' : 'inherit'}">${pc(anyLoss / N)}</b></div></div>${rows.length ? `<ul class="odds">${rows.join('')}</ul>` : ''}`;
 }
 $('b-act').onchange = () => { $('b-omens').innerHTML = ''; renderBench() };
-$('b-tier').onchange = odds; $('b-omens').onchange = odds;
+$('b-tier').onchange = odds; $('b-omens').onchange = () => { omDesc(); odds() };
 // search box: type part of any currency, omen-free version, essence (or the mod it adds) or bone, then tap it
 function benchIndex() {
   const out = [];
@@ -977,8 +989,12 @@ $('b-find').oninput = () => {
   box.querySelectorAll('button').forEach(b => b.onclick = () => { const x = hits[+b.dataset.i]; $('b-act').value = x.a; $('b-omens').innerHTML = ''; renderBench(); if (x.v != null) { $('b-tier').value = x.v; odds() } $('b-find').value = ''; box.innerHTML = ''; $('b-act').scrollIntoView({ behavior: 'smooth', block: 'center' }) });
 };
 
-$('b-roll').onclick = () => { const args = benchArgs(); if (check(ITEM, args) !== true) return; const it = clone(ITEM); const sp = ACT[args.a].run(it, args.t, args.om, args.e); if (!sp) return flash('That didn\'t do anything here. Check the item and omens.'); HIST.push([clone(ITEM), SPENT]); ITEM = it; SPENT += sp.reduce((s, x) => s + cost(x), 0); document.querySelectorAll('#b-omens input').forEach(x => x.checked = false); renderBench() };
-$('b-undo').onclick = () => { const h = HIST.pop(); if (h) { ITEM = h[0]; SPENT = h[1]; renderBench() } };
+$('b-roll').onclick = () => { const args = benchArgs(); if (check(ITEM, args) !== true) return; const it = clone(ITEM); const sp = ACT[args.a].run(it, args.t, args.om, args.e); if (!sp) return flash('That didn\'t do anything here. Check the item and omens.'); HIST.push([clone(ITEM), SPENT]); const before = ITEM; ITEM = it; SPENT += sp.reduce((s, x) => s + cost(x), 0); document.querySelectorAll('#b-omens input').forEach(x => x.checked = false);
+  const key = x => x.k + '|' + x.lvl, was = new Set(before.mods.map(key)), now = new Set(it.mods.map(key)), txt = x => tiersOf(x.k).find(m => m.lvl === x.lvl)?.text || label(x.k);
+  const add = it.mods.filter(x => !was.has(key(x))).map(txt), gone = before.mods.filter(x => !now.has(key(x))).map(txt);
+  $('b-last').innerHTML = it.hid ? 'Hidden mod added: pick it in the Well of Souls.' : [add.length ? `<b style="color:var(--good)">Added:</b> ${add.map(esc).join(', ')}` : '', gone.length ? `<b style="color:var(--bad)">Removed:</b> ${gone.map(esc).join(', ')}` : ''].filter(Boolean).join('<br>') || 'No change.';
+  renderBench(); if (it.hid) $('b-item').scrollIntoView({ behavior: 'smooth', block: 'start' }) };
+$('b-undo').onclick = () => { const h = HIST.pop(); if (h) { ITEM = h[0]; SPENT = h[1]; WOS = null; $('b-last').textContent = 'Undone.'; renderBench() } };
 $('b-reset').onclick = resetBench;
 function reveal() { let opts = revealOptions(ITEM); showReveal(opts, ITEM.hid.echo) }
 function showReveal(opts, canEcho) {

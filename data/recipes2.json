@@ -1,22 +1,21 @@
 [
  {
-  "id": "wand",
-  "name": "Caster wand",
-  "why": "+2 spell skills plus damage mods casters pay for.",
-  "base": "Dueling Wand",
+  "id": "coldstaff",
+  "name": "Cold caster staff",
+  "why": "Buy a magic staff with +5 cold spells, then add caster mods.",
+  "base": "Gelid Staff",
   "ilvl": 82,
-  "cat": "weapon.wand",
+  "cat": "weapon.staff",
   "must": {
-   "NP|GlobalIncreaseSpellSkillGemLevelWeapon": 1
+   "NP|GlobalIncreaseColdSpellSkillGemLevelWeapon": 0
   },
   "good": {
    "NS|IncreasedCastSpeed": 1,
-   "NP|WandMoreSpellDamage": 1,
    "NS|SpellCriticalStrikeChance": 1,
    "NS|SpellCriticalStrikeMultiplier": 1,
-   "NP|GlobalIncreaseFireSpellSkillGemLevelWeapon": 1,
-   "NP|GlobalIncreaseColdSpellSkillGemLevelWeapon": 1,
-   "NP|GlobalIncreaseLightningSpellSkillGemLevelWeapon": 1
+   "NP|StaffMoreSpellDamage": 1,
+   "NP|DamageGainedAsCold": 1,
+   "NP|GlobalIncreaseSpellSkillGemLevelWeapon": 1
   },
   "q": [
    {
@@ -28,7 +27,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "weapon.wand"
+         "option": "weapon.staff"
         },
         "rarity": {
          "option": "nonunique"
@@ -41,9 +40,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_124131830",
+         "id": "explicit.stat_2254480358",
          "value": {
-          "min": 2
+          "min": 5
          }
         }
        ]
@@ -63,7 +62,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "weapon.wand"
+         "option": "weapon.staff"
         },
         "rarity": {
          "option": "nonunique"
@@ -76,9 +75,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_124131830",
+         "id": "explicit.stat_2254480358",
          "value": {
-          "min": 2
+          "min": 5
          }
         }
        ]
@@ -92,41 +91,35 @@
         {
          "id": "explicit.stat_2891184298",
          "value": {
-          "min": 25
-         }
-        },
-        {
-         "id": "explicit.stat_586295982",
-         "value": {
-          "min": 47
+          "min": 38
          }
         },
         {
          "id": "explicit.stat_737908626",
          "value": {
-          "min": 54
+          "min": 80
          }
         },
         {
          "id": "explicit.stat_274716455",
          "value": {
-          "min": 30
+          "min": 45
          }
         },
         {
-         "id": "explicit.stat_591105508",
+         "id": "explicit.stat_2886964002",
          "value": {
-          "min": 3
+          "min": 77
          }
         },
         {
-         "id": "explicit.stat_2254480358",
+         "id": "explicit.stat_2505884597",
          "value": {
-          "min": 3
+          "min": 49
          }
         },
         {
-         "id": "explicit.stat_1545858329",
+         "id": "explicit.stat_124131830",
          "value": {
           "min": 3
          }
@@ -148,7 +141,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "weapon.wand"
+         "option": "weapon.staff"
         },
         "rarity": {
          "option": "nonunique"
@@ -161,9 +154,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_124131830",
+         "id": "explicit.stat_2254480358",
          "value": {
-          "min": 2
+          "min": 5
          }
         }
        ]
@@ -177,41 +170,35 @@
         {
          "id": "explicit.stat_2891184298",
          "value": {
-          "min": 25
-         }
-        },
-        {
-         "id": "explicit.stat_586295982",
-         "value": {
-          "min": 47
+          "min": 38
          }
         },
         {
          "id": "explicit.stat_737908626",
          "value": {
-          "min": 54
+          "min": 80
          }
         },
         {
          "id": "explicit.stat_274716455",
          "value": {
-          "min": 30
+          "min": 45
          }
         },
         {
-         "id": "explicit.stat_591105508",
+         "id": "explicit.stat_2886964002",
          "value": {
-          "min": 3
+          "min": 77
          }
         },
         {
-         "id": "explicit.stat_2254480358",
+         "id": "explicit.stat_2505884597",
          "value": {
-          "min": 3
+          "min": 49
          }
         },
         {
-         "id": "explicit.stat_1545858329",
+         "id": "explicit.stat_124131830",
          "value": {
           "min": 3
          }
@@ -233,7 +220,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "weapon.wand"
+         "option": "weapon.staff"
         },
         "rarity": {
          "option": "nonunique"
@@ -246,9 +233,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_124131830",
+         "id": "explicit.stat_2254480358",
          "value": {
-          "min": 2
+          "min": 5
          }
         }
        ]
@@ -262,41 +249,35 @@
         {
          "id": "explicit.stat_2891184298",
          "value": {
-          "min": 25
-         }
-        },
-        {
-         "id": "explicit.stat_586295982",
-         "value": {
-          "min": 47
+          "min": 38
          }
         },
         {
          "id": "explicit.stat_737908626",
          "value": {
-          "min": 54
+          "min": 80
          }
         },
         {
          "id": "explicit.stat_274716455",
          "value": {
-          "min": 30
+          "min": 45
          }
         },
         {
-         "id": "explicit.stat_591105508",
+         "id": "explicit.stat_2886964002",
          "value": {
-          "min": 3
+          "min": 77
          }
         },
         {
-         "id": "explicit.stat_2254480358",
+         "id": "explicit.stat_2505884597",
          "value": {
-          "min": 3
+          "min": 49
          }
         },
         {
-         "id": "explicit.stat_1545858329",
+         "id": "explicit.stat_124131830",
          "value": {
           "min": 3
          }
@@ -318,7 +299,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "weapon.wand"
+         "option": "weapon.staff"
         },
         "rarity": {
          "option": "nonunique"
@@ -331,9 +312,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_124131830",
+         "id": "explicit.stat_2254480358",
          "value": {
-          "min": 2
+          "min": 5
          }
         }
        ]
@@ -347,41 +328,35 @@
         {
          "id": "explicit.stat_2891184298",
          "value": {
-          "min": 25
-         }
-        },
-        {
-         "id": "explicit.stat_586295982",
-         "value": {
-          "min": 47
+          "min": 38
          }
         },
         {
          "id": "explicit.stat_737908626",
          "value": {
-          "min": 54
+          "min": 80
          }
         },
         {
          "id": "explicit.stat_274716455",
          "value": {
-          "min": 30
+          "min": 45
          }
         },
         {
-         "id": "explicit.stat_591105508",
+         "id": "explicit.stat_2886964002",
          "value": {
-          "min": 3
+          "min": 77
          }
         },
         {
-         "id": "explicit.stat_2254480358",
+         "id": "explicit.stat_2505884597",
          "value": {
-          "min": 3
+          "min": 49
          }
         },
         {
-         "id": "explicit.stat_1545858329",
+         "id": "explicit.stat_124131830",
          "value": {
           "min": 3
          }
@@ -403,7 +378,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "weapon.wand"
+         "option": "weapon.staff"
         },
         "rarity": {
          "option": "nonunique"
@@ -416,9 +391,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_124131830",
+         "id": "explicit.stat_2254480358",
          "value": {
-          "min": 2
+          "min": 5
          }
         }
        ]
@@ -432,41 +407,35 @@
         {
          "id": "explicit.stat_2891184298",
          "value": {
-          "min": 25
-         }
-        },
-        {
-         "id": "explicit.stat_586295982",
-         "value": {
-          "min": 47
+          "min": 38
          }
         },
         {
          "id": "explicit.stat_737908626",
          "value": {
-          "min": 54
+          "min": 80
          }
         },
         {
          "id": "explicit.stat_274716455",
          "value": {
-          "min": 30
+          "min": 45
          }
         },
         {
-         "id": "explicit.stat_591105508",
+         "id": "explicit.stat_2886964002",
          "value": {
-          "min": 3
+          "min": 77
          }
         },
         {
-         "id": "explicit.stat_2254480358",
+         "id": "explicit.stat_2505884597",
          "value": {
-          "min": 3
+          "min": 49
          }
         },
         {
-         "id": "explicit.stat_1545858329",
+         "id": "explicit.stat_124131830",
          "value": {
           "min": 3
          }
@@ -481,19 +450,18 @@
    }
   ],
   "mustTxt": [
-   "Level of all Spell Skills T2+"
+   "Level of all Cold Spell Skills T1+"
   ],
   "goodTxt": [
    "Cast Speed T2+",
-   "More Spell Damage T2+",
    "Critical Hit Chance for Spells T2+",
    "Critical Spell Damage Bonus T2+",
-   "Level of all Fire Spell Skills T2+",
-   "Level of all Cold Spell Skills T2+",
-   "Level of all Lightning Spell Skills T2+"
+   "More Spell Damage T2+",
+   "Gain % of Damage as Extra Cold Damage T2+",
+   "Level of all Spell Skills T2+"
   ],
   "bq": {
-   "NP|GlobalIncreaseSpellSkillGemLevelWeapon": {
+   "NP|GlobalIncreaseColdSpellSkillGemLevelWeapon": {
     "query": {
      "status": {
       "option": "securable"
@@ -503,9 +471,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_124131830",
+         "id": "explicit.stat_2254480358",
          "value": {
-          "min": 2
+          "min": 5
          }
         }
        ]
@@ -515,7 +483,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "weapon.wand"
+         "option": "weapon.staff"
         },
         "rarity": {
          "option": "magic"
@@ -541,15 +509,8 @@
     "t": 1,
     "e": null,
     "pe": null,
-    "fin": "none",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "des": 1,
+    "fin": "chaos",
+    "n": 12,
     "need": 1
    },
    {
@@ -558,8 +519,6 @@
     "pe": null,
     "fin": "chaos",
     "n": 5,
-    "des": 1,
-    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon",
     "need": 1
    },
    {
@@ -567,7 +526,16 @@
     "e": null,
     "pe": null,
     "fin": "none",
-    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon",
+    "buy": "NP|GlobalIncreaseColdSpellSkillGemLevelWeapon",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|GlobalIncreaseColdSpellSkillGemLevelWeapon",
     "need": 1
    },
    {
@@ -576,7 +544,666 @@
     "pe": null,
     "fin": "repair",
     "n": 3,
+    "des": 1,
     "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "start": "alch",
+    "fin": "none",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NP|GlobalIncreaseColdSpellSkillGemLevelWeapon",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|GlobalIncreaseColdSpellSkillGemLevelWeapon",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "start": "alch",
+    "fin": "frac",
+    "des": 1,
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "des": 1,
+    "echo": 1,
+    "retry": 2,
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "des": 1,
+    "buy": "NP|GlobalIncreaseColdSpellSkillGemLevelWeapon",
+    "need": 3
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "des": 1,
+    "buy": "NP|GlobalIncreaseColdSpellSkillGemLevelWeapon",
+    "need": 3
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "des": 1,
+    "echo": 1,
+    "retry": 2,
+    "need": 4
+   }
+  ]
+ },
+ {
+  "id": "asgloves",
+  "name": "ES gloves with attack speed",
+  "why": "Buy magic ES gloves with attack speed, then add ES and attack mods.",
+  "base": "Sirenscale Gloves",
+  "ilvl": 82,
+  "cat": "armour.gloves",
+  "must": {
+   "NS|IncreasedAttackSpeed": 1
+  },
+  "good": {
+   "NP|LocalEnergyShieldPercent": 1,
+   "NP|LocalEnergyShield": 1,
+   "NP|IncreasedLife": 1,
+   "NS|CriticalStrikeChance": 1,
+   "NS|GlobalIncreaseMeleeSkillGemLevel": 0,
+   "NP|IncreasedAccuracy": 1
+  },
+  "q": [
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.gloves"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_681332047",
+         "value": {
+          "min": 11
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.gloves"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_681332047",
+         "value": {
+          "min": 11
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 1
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 42
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_587431675",
+         "value": {
+          "min": 25
+         }
+        },
+        {
+         "id": "explicit.stat_9187492",
+         "value": {
+          "min": 2
+         }
+        },
+        {
+         "id": "explicit.stat_803737631",
+         "value": {
+          "min": 347
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.gloves"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_681332047",
+         "value": {
+          "min": 11
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 2
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 42
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_587431675",
+         "value": {
+          "min": 25
+         }
+        },
+        {
+         "id": "explicit.stat_9187492",
+         "value": {
+          "min": 2
+         }
+        },
+        {
+         "id": "explicit.stat_803737631",
+         "value": {
+          "min": 347
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.gloves"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_681332047",
+         "value": {
+          "min": 11
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 3
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 42
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_587431675",
+         "value": {
+          "min": 25
+         }
+        },
+        {
+         "id": "explicit.stat_9187492",
+         "value": {
+          "min": 2
+         }
+        },
+        {
+         "id": "explicit.stat_803737631",
+         "value": {
+          "min": 347
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.gloves"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_681332047",
+         "value": {
+          "min": 11
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 4
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 42
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_587431675",
+         "value": {
+          "min": 25
+         }
+        },
+        {
+         "id": "explicit.stat_9187492",
+         "value": {
+          "min": 2
+         }
+        },
+        {
+         "id": "explicit.stat_803737631",
+         "value": {
+          "min": 347
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   },
+   {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.gloves"
+        },
+        "rarity": {
+         "option": "nonunique"
+        }
+       }
+      }
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_681332047",
+         "value": {
+          "min": 11
+         }
+        }
+       ]
+      },
+      {
+       "type": "count",
+       "value": {
+        "min": 5
+       },
+       "filters": [
+        {
+         "id": "explicit.stat_4015621042",
+         "value": {
+          "min": 80
+         }
+        },
+        {
+         "id": "explicit.stat_4052037485",
+         "value": {
+          "min": 42
+         }
+        },
+        {
+         "id": "explicit.stat_3299347043",
+         "value": {
+          "min": 120
+         }
+        },
+        {
+         "id": "explicit.stat_587431675",
+         "value": {
+          "min": 25
+         }
+        },
+        {
+         "id": "explicit.stat_9187492",
+         "value": {
+          "min": 2
+         }
+        },
+        {
+         "id": "explicit.stat_803737631",
+         "value": {
+          "min": 347
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  ],
+  "mustTxt": [
+   "Attack Speed T2+"
+  ],
+  "goodTxt": [
+   "Energy Shield T2+",
+   "Max Energy Shield T2+",
+   "Max Life T2+",
+   "Critical Hit Chance T2+",
+   "Level of all Melee Skills T1+",
+   "Flat Accuracy Rating T2+"
+  ],
+  "bq": {
+   "NS|IncreasedAttackSpeed": {
+    "query": {
+     "status": {
+      "option": "securable"
+     },
+     "stats": [
+      {
+       "type": "and",
+       "filters": [
+        {
+         "id": "explicit.stat_681332047",
+         "value": {
+          "min": 11
+         }
+        }
+       ]
+      }
+     ],
+     "filters": {
+      "type_filters": {
+       "filters": {
+        "category": {
+         "option": "armour.gloves"
+        },
+        "rarity": {
+         "option": "magic"
+        }
+       }
+      },
+      "misc_filters": {
+       "filters": {
+        "ilvl": {
+         "min": 82
+        }
+       }
+      }
+     }
+    },
+    "sort": {
+     "price": "asc"
+    }
+   }
+  },
+  "cfgs": [
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "repair",
+    "n": 3,
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NS|IncreasedAttackSpeed",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NS|IncreasedAttackSpeed",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "start": "alch",
+    "fin": "chaos",
+    "n": 5,
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "des": 1,
+    "buy": "NS|IncreasedAttackSpeed",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NS|IncreasedAttackSpeed",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "des": 2,
+    "echo": 1,
+    "need": 3
    },
    {
     "t": 1,
@@ -584,7 +1211,18 @@
     "pe": null,
     "fin": "chaos",
     "n": 12,
-    "need": 2
+    "des": 2,
+    "echo": 1,
+    "retry": 2,
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NS|IncreasedAttackSpeed",
+    "need": 3
    },
    {
     "t": 1,
@@ -592,47 +1230,8 @@
     "pe": null,
     "fin": "chaos",
     "n": 5,
-    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "repair",
-    "n": 3,
     "des": 1,
-    "echo": 1,
-    "retry": 2,
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "forge",
-    "des": 1,
-    "echo": 1,
-    "retry": 2,
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "des": 2,
-    "echo": 1,
-    "retry": 2,
-    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon",
+    "buy": "NS|IncreasedAttackSpeed",
     "need": 3
    },
    {
@@ -643,28 +1242,28 @@
     "des": 2,
     "echo": 1,
     "retry": 2,
-    "buy": "NP|GlobalIncreaseSpellSkillGemLevelWeapon",
-    "need": 3
+    "buy": "NS|IncreasedAttackSpeed",
+    "need": 4
    }
   ]
  },
  {
-  "id": "evboots",
-  "name": "Speed boots (evasion)",
-  "why": "30%+ speed plus life and resistances.",
-  "base": "Drakeskin Boots",
+  "id": "amulet3",
+  "name": "+3 spell Gold Amulet",
+  "why": "Buy a magic amulet with +3 spell skills, then add Spirit, ES and caster mods.",
+  "base": "Gold Amulet",
   "ilvl": 82,
-  "cat": "armour.boots",
+  "cat": "accessory.amulet",
   "must": {
-   "NP|MovementVelocity": 1
+   "NS|GlobalIncreaseSpellSkillGemLevel": 0
   },
   "good": {
-   "NP|IncreasedLife": 1,
-   "NS|FireResistance": 1,
-   "NS|ColdResistance": 1,
-   "NS|LightningResistance": 1,
-   "NS|ChaosResistance": 1,
-   "NP|LocalEvasionRatingIncreasePercent": 1
+   "NP|BaseSpirit": 1,
+   "NP|GlobalEnergyShieldPercent": 1,
+   "NP|EnergyShield": 1,
+   "NS|IncreasedCastSpeed": 1,
+   "NS|AllResistances": 1,
+   "NP|IncreasedLife": 1
   },
   "q": [
    {
@@ -676,7 +1275,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "armour.boots"
+         "option": "accessory.amulet"
         },
         "rarity": {
          "option": "nonunique"
@@ -689,9 +1288,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_2250533757",
+         "id": "explicit.stat_124131830",
          "value": {
-          "min": 30
+          "min": 3
          }
         }
        ]
@@ -711,7 +1310,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "armour.boots"
+         "option": "accessory.amulet"
         },
         "rarity": {
          "option": "nonunique"
@@ -724,9 +1323,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_2250533757",
+         "id": "explicit.stat_124131830",
          "value": {
-          "min": 30
+          "min": 3
          }
         }
        ]
@@ -738,39 +1337,39 @@
        },
        "filters": [
         {
+         "id": "explicit.stat_3981240776",
+         "value": {
+          "min": 43
+         }
+        },
+        {
+         "id": "explicit.stat_2482852589",
+         "value": {
+          "min": 39
+         }
+        },
+        {
+         "id": "explicit.stat_3489782002",
+         "value": {
+          "min": 71
+         }
+        },
+        {
+         "id": "explicit.stat_2891184298",
+         "value": {
+          "min": 19
+         }
+        },
+        {
+         "id": "explicit.stat_2901986750",
+         "value": {
+          "min": 15
+         }
+        },
+        {
          "id": "explicit.stat_3299347043",
          "value": {
           "min": 120
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_2923486259",
-         "value": {
-          "min": 20
-         }
-        },
-        {
-         "id": "explicit.stat_124859000",
-         "value": {
-          "min": 80
          }
         }
        ]
@@ -790,7 +1389,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "armour.boots"
+         "option": "accessory.amulet"
         },
         "rarity": {
          "option": "nonunique"
@@ -803,9 +1402,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_2250533757",
+         "id": "explicit.stat_124131830",
          "value": {
-          "min": 30
+          "min": 3
          }
         }
        ]
@@ -817,39 +1416,39 @@
        },
        "filters": [
         {
+         "id": "explicit.stat_3981240776",
+         "value": {
+          "min": 43
+         }
+        },
+        {
+         "id": "explicit.stat_2482852589",
+         "value": {
+          "min": 39
+         }
+        },
+        {
+         "id": "explicit.stat_3489782002",
+         "value": {
+          "min": 71
+         }
+        },
+        {
+         "id": "explicit.stat_2891184298",
+         "value": {
+          "min": 19
+         }
+        },
+        {
+         "id": "explicit.stat_2901986750",
+         "value": {
+          "min": 15
+         }
+        },
+        {
          "id": "explicit.stat_3299347043",
          "value": {
           "min": 120
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_2923486259",
-         "value": {
-          "min": 20
-         }
-        },
-        {
-         "id": "explicit.stat_124859000",
-         "value": {
-          "min": 80
          }
         }
        ]
@@ -869,7 +1468,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "armour.boots"
+         "option": "accessory.amulet"
         },
         "rarity": {
          "option": "nonunique"
@@ -882,9 +1481,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_2250533757",
+         "id": "explicit.stat_124131830",
          "value": {
-          "min": 30
+          "min": 3
          }
         }
        ]
@@ -896,39 +1495,39 @@
        },
        "filters": [
         {
+         "id": "explicit.stat_3981240776",
+         "value": {
+          "min": 43
+         }
+        },
+        {
+         "id": "explicit.stat_2482852589",
+         "value": {
+          "min": 39
+         }
+        },
+        {
+         "id": "explicit.stat_3489782002",
+         "value": {
+          "min": 71
+         }
+        },
+        {
+         "id": "explicit.stat_2891184298",
+         "value": {
+          "min": 19
+         }
+        },
+        {
+         "id": "explicit.stat_2901986750",
+         "value": {
+          "min": 15
+         }
+        },
+        {
          "id": "explicit.stat_3299347043",
          "value": {
           "min": 120
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_2923486259",
-         "value": {
-          "min": 20
-         }
-        },
-        {
-         "id": "explicit.stat_124859000",
-         "value": {
-          "min": 80
          }
         }
        ]
@@ -948,7 +1547,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "armour.boots"
+         "option": "accessory.amulet"
         },
         "rarity": {
          "option": "nonunique"
@@ -961,9 +1560,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_2250533757",
+         "id": "explicit.stat_124131830",
          "value": {
-          "min": 30
+          "min": 3
          }
         }
        ]
@@ -975,39 +1574,39 @@
        },
        "filters": [
         {
+         "id": "explicit.stat_3981240776",
+         "value": {
+          "min": 43
+         }
+        },
+        {
+         "id": "explicit.stat_2482852589",
+         "value": {
+          "min": 39
+         }
+        },
+        {
+         "id": "explicit.stat_3489782002",
+         "value": {
+          "min": 71
+         }
+        },
+        {
+         "id": "explicit.stat_2891184298",
+         "value": {
+          "min": 19
+         }
+        },
+        {
+         "id": "explicit.stat_2901986750",
+         "value": {
+          "min": 15
+         }
+        },
+        {
          "id": "explicit.stat_3299347043",
          "value": {
           "min": 120
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_2923486259",
-         "value": {
-          "min": 20
-         }
-        },
-        {
-         "id": "explicit.stat_124859000",
-         "value": {
-          "min": 80
          }
         }
        ]
@@ -1027,7 +1626,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "armour.boots"
+         "option": "accessory.amulet"
         },
         "rarity": {
          "option": "nonunique"
@@ -1040,9 +1639,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_2250533757",
+         "id": "explicit.stat_124131830",
          "value": {
-          "min": 30
+          "min": 3
          }
         }
        ]
@@ -1054,39 +1653,39 @@
        },
        "filters": [
         {
+         "id": "explicit.stat_3981240776",
+         "value": {
+          "min": 43
+         }
+        },
+        {
+         "id": "explicit.stat_2482852589",
+         "value": {
+          "min": 39
+         }
+        },
+        {
+         "id": "explicit.stat_3489782002",
+         "value": {
+          "min": 71
+         }
+        },
+        {
+         "id": "explicit.stat_2891184298",
+         "value": {
+          "min": 19
+         }
+        },
+        {
+         "id": "explicit.stat_2901986750",
+         "value": {
+          "min": 15
+         }
+        },
+        {
          "id": "explicit.stat_3299347043",
          "value": {
           "min": 120
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_2923486259",
-         "value": {
-          "min": 20
-         }
-        },
-        {
-         "id": "explicit.stat_124859000",
-         "value": {
-          "min": 80
          }
         }
        ]
@@ -1099,18 +1698,18 @@
    }
   ],
   "mustTxt": [
-   "Movement Speed T2+"
+   "Level of all Spell Skills T1+"
   ],
   "goodTxt": [
-   "Max Life T2+",
-   "Fire Resistance T2+",
-   "Cold Resistance T2+",
-   "Lightning Resistance T2+",
-   "Chaos Resistance T2+",
-   "Evasion Rating T2+"
+   "Spirit T2+",
+   "Maximum Energy Shield T2+",
+   "Max Energy Shield T2+",
+   "Cast Speed T2+",
+   "All Elemental Resistances T2+",
+   "Max Life T2+"
   ],
   "bq": {
-   "NP|MovementVelocity": {
+   "NS|GlobalIncreaseSpellSkillGemLevel": {
     "query": {
      "status": {
       "option": "securable"
@@ -1120,9 +1719,9 @@
        "type": "and",
        "filters": [
         {
-         "id": "explicit.stat_2250533757",
+         "id": "explicit.stat_124131830",
          "value": {
-          "min": 30
+          "min": 3
          }
         }
        ]
@@ -1132,7 +1731,7 @@
       "type_filters": {
        "filters": {
         "category": {
-         "option": "armour.boots"
+         "option": "accessory.amulet"
         },
         "rarity": {
          "option": "magic"
@@ -1158,136 +1757,9 @@
     "t": 1,
     "e": null,
     "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "buy": "NP|MovementVelocity",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "P",
-     "text": "30% increased Movement Speed",
-     "mlvl": 82,
-     "group": "MovementVelocity",
-     "key": "NP|MovementVelocity"
-    },
-    "fin": "pess",
-    "buy": "NP|MovementVelocity",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "forge",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "P",
-     "text": "30% increased Movement Speed",
-     "mlvl": 82,
-     "group": "MovementVelocity",
-     "key": "NP|MovementVelocity"
-    },
-    "fin": "pess",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "P",
-     "text": "30% increased Movement Speed",
-     "mlvl": 82,
-     "group": "MovementVelocity",
-     "key": "NP|MovementVelocity"
-    },
-    "fin": "pess",
-    "buy": "NP|MovementVelocity",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "buy": "NP|MovementVelocity",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "P",
-     "text": "30% increased Movement Speed",
-     "mlvl": 82,
-     "group": "MovementVelocity",
-     "key": "NP|MovementVelocity"
-    },
     "start": "alch",
-    "fin": "pess",
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "P",
-     "text": "30% increased Movement Speed",
-     "mlvl": 82,
-     "group": "MovementVelocity",
-     "key": "NP|MovementVelocity"
-    },
-    "fin": "pess",
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
     "fin": "none",
-    "buy": "NP|MovementVelocity",
-    "need": 3
+    "need": 1
    },
    {
     "t": 1,
@@ -1295,26 +1767,37 @@
     "pe": null,
     "fin": "chaos",
     "n": 5,
-    "buy": "NP|MovementVelocity",
-    "need": 3
+    "des": 1,
+    "need": 1
    },
    {
     "t": 1,
     "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "P",
-     "text": "30% increased Movement Speed",
-     "mlvl": 82,
-     "group": "MovementVelocity",
-     "key": "NP|MovementVelocity"
-    },
-    "fin": "pess",
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NS|GlobalIncreaseSpellSkillGemLevel",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NS|GlobalIncreaseSpellSkillGemLevel",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "start": "alch",
+    "fin": "chaos",
+    "n": 5,
     "des": 1,
-    "need": 4
+    "echo": 1,
+    "retry": 2,
+    "need": 2
    },
    {
     "t": 2,
@@ -1322,15 +1805,29 @@
     "pe": null,
     "fin": "repair",
     "n": 3,
-    "need": 4
+    "des": 1,
+    "echo": 1,
+    "retry": 2,
+    "need": 2
    },
    {
     "t": 1,
     "e": null,
     "pe": null,
-    "fin": "none",
-    "buy": "NP|MovementVelocity",
-    "need": 4
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NS|GlobalIncreaseSpellSkillGemLevel",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "des": 1,
+    "buy": "NS|GlobalIncreaseSpellSkillGemLevel",
+    "need": 2
    },
    {
     "t": 2,
@@ -1338,8 +1835,7 @@
     "pe": null,
     "fin": "none",
     "des": 1,
-    "buy": "NP|MovementVelocity",
-    "need": 4
+    "need": 3
    },
    {
     "t": 2,
@@ -1348,14 +1844,46 @@
     "fin": "forge",
     "des": 2,
     "echo": 1,
-    "need": 5
+    "retry": 2,
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "des": 1,
+    "buy": "NS|GlobalIncreaseSpellSkillGemLevel",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "des": 1,
+    "buy": "NS|GlobalIncreaseSpellSkillGemLevel",
+    "need": 3
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "des": 2,
+    "echo": 1,
+    "retry": 2,
+    "buy": "NS|GlobalIncreaseSpellSkillGemLevel",
+    "need": 4
    }
   ]
  },
  {
   "id": "esboots",
   "name": "Speed boots (energy shield)",
-  "why": "30%+ speed plus ES, life and resistances.",
+  "why": "Buy magic boots with 30% speed, then add ES, life and resistances.",
   "base": "Sekhema Sandals",
   "ilvl": 82,
   "cat": "armour.boots",
@@ -1863,67 +2391,15 @@
     "e": null,
     "pe": null,
     "fin": "chaos",
-    "n": 5,
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "repair",
-    "n": 3,
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "des": 1,
-    "buy": "NP|MovementVelocity",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "buy": "NP|MovementVelocity",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
     "n": 12,
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "P",
-     "text": "30% increased Movement Speed",
-     "mlvl": 82,
-     "group": "MovementVelocity",
-     "key": "NP|MovementVelocity"
-    },
-    "fin": "pess",
-    "need": 2
+    "need": 1
    },
    {
     "t": 1,
     "e": null,
     "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "buy": "NP|MovementVelocity",
-    "need": 2
+    "fin": "forge",
+    "need": 1
    },
    {
     "t": 1,
@@ -1941,7 +2417,7 @@
     },
     "fin": "pess",
     "buy": "NP|MovementVelocity",
-    "need": 2
+    "need": 1
    },
    {
     "t": 1,
@@ -1958,7 +2434,16 @@
      "key": "NP|MovementVelocity"
     },
     "fin": "pess",
-    "need": 3
+    "des": 1,
+    "buy": "NP|MovementVelocity",
+    "need": 1
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "forge",
+    "need": 2
    },
    {
     "t": 1,
@@ -1966,7 +2451,45 @@
     "pe": null,
     "fin": "chaos",
     "n": 12,
-    "des": 1,
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "chaos",
+    "n": 5,
+    "buy": "NP|MovementVelocity",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NP|MovementVelocity",
+    "need": 2
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "forge",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "need": 3
+   },
+   {
+    "t": 1,
+    "e": null,
+    "pe": null,
+    "fin": "none",
+    "buy": "NP|MovementVelocity",
     "need": 3
    },
    {
@@ -1988,29 +2511,30 @@
     "need": 3
    },
    {
-    "t": 1,
+    "t": 2,
     "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "buy": "NP|MovementVelocity",
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 12,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
     "des": 1,
+    "echo": 1,
+    "retry": 2,
     "need": 4
    },
    {
     "t": 2,
     "e": null,
     "pe": null,
-    "fin": "chaos",
-    "n": 12,
+    "fin": "forge",
     "des": 1,
     "need": 4
    },
@@ -2019,15 +2543,6 @@
     "e": null,
     "pe": null,
     "fin": "none",
-    "buy": "NP|MovementVelocity",
-    "need": 4
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
     "des": 1,
     "buy": "NP|MovementVelocity",
     "need": 4
@@ -2036,667 +2551,11 @@
     "t": 1,
     "e": null,
     "pe": null,
-    "fin": "frac",
-    "des": 1,
-    "need": 5
-   },
-   {
-    "t": 2,
-    "e": null,
-    "pe": null,
-    "fin": "repair",
-    "n": 3,
-    "need": 5
-   }
-  ]
- },
- {
-  "id": "eschest",
-  "name": "ES body armour",
-  "why": "High %ES plus Spirit, flat ES, life and resistances.",
-  "base": "Feathered Raiment",
-  "ilvl": 82,
-  "cat": "armour.chest",
-  "must": {
-   "NP|LocalEnergyShieldPercent": 1
-  },
-  "good": {
-   "NP|BaseSpirit": 1,
-   "NP|LocalEnergyShield": 1,
-   "NP|IncreasedLife": 2,
-   "NS|FireResistance": 1,
-   "NS|ColdResistance": 1,
-   "NS|LightningResistance": 1
-  },
-  "q": [
-   {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.chest"
-        },
-        "rarity": {
-         "option": "nonunique"
-        }
-       }
-      }
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 92
-         }
-        }
-       ]
-      }
-     ]
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.chest"
-        },
-        "rarity": {
-         "option": "nonunique"
-        }
-       }
-      }
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 92
-         }
-        }
-       ]
-      },
-      {
-       "type": "count",
-       "value": {
-        "min": 1
-       },
-       "filters": [
-        {
-         "id": "explicit.stat_3981240776",
-         "value": {
-          "min": 54
-         }
-        },
-        {
-         "id": "explicit.stat_4052037485",
-         "value": {
-          "min": 81
-         }
-        },
-        {
-         "id": "explicit.stat_3299347043",
-         "value": {
-          "min": 180
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        }
-       ]
-      }
-     ]
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.chest"
-        },
-        "rarity": {
-         "option": "nonunique"
-        }
-       }
-      }
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 92
-         }
-        }
-       ]
-      },
-      {
-       "type": "count",
-       "value": {
-        "min": 2
-       },
-       "filters": [
-        {
-         "id": "explicit.stat_3981240776",
-         "value": {
-          "min": 54
-         }
-        },
-        {
-         "id": "explicit.stat_4052037485",
-         "value": {
-          "min": 81
-         }
-        },
-        {
-         "id": "explicit.stat_3299347043",
-         "value": {
-          "min": 180
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        }
-       ]
-      }
-     ]
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.chest"
-        },
-        "rarity": {
-         "option": "nonunique"
-        }
-       }
-      }
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 92
-         }
-        }
-       ]
-      },
-      {
-       "type": "count",
-       "value": {
-        "min": 3
-       },
-       "filters": [
-        {
-         "id": "explicit.stat_3981240776",
-         "value": {
-          "min": 54
-         }
-        },
-        {
-         "id": "explicit.stat_4052037485",
-         "value": {
-          "min": 81
-         }
-        },
-        {
-         "id": "explicit.stat_3299347043",
-         "value": {
-          "min": 180
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        }
-       ]
-      }
-     ]
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.chest"
-        },
-        "rarity": {
-         "option": "nonunique"
-        }
-       }
-      }
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 92
-         }
-        }
-       ]
-      },
-      {
-       "type": "count",
-       "value": {
-        "min": 4
-       },
-       "filters": [
-        {
-         "id": "explicit.stat_3981240776",
-         "value": {
-          "min": 54
-         }
-        },
-        {
-         "id": "explicit.stat_4052037485",
-         "value": {
-          "min": 81
-         }
-        },
-        {
-         "id": "explicit.stat_3299347043",
-         "value": {
-          "min": 180
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        }
-       ]
-      }
-     ]
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.chest"
-        },
-        "rarity": {
-         "option": "nonunique"
-        }
-       }
-      }
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 92
-         }
-        }
-       ]
-      },
-      {
-       "type": "count",
-       "value": {
-        "min": 5
-       },
-       "filters": [
-        {
-         "id": "explicit.stat_3981240776",
-         "value": {
-          "min": 54
-         }
-        },
-        {
-         "id": "explicit.stat_4052037485",
-         "value": {
-          "min": 81
-         }
-        },
-        {
-         "id": "explicit.stat_3299347043",
-         "value": {
-          "min": 180
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        }
-       ]
-      }
-     ]
-    },
-    "sort": {
-     "price": "asc"
-    }
-   }
-  ],
-  "mustTxt": [
-   "Energy Shield T2+"
-  ],
-  "goodTxt": [
-   "Spirit T2+",
-   "Max Energy Shield T2+",
-   "Max Life T3+",
-   "Fire Resistance T2+",
-   "Cold Resistance T2+",
-   "Lightning Resistance T2+"
-  ],
-  "bq": {
-   "NP|LocalEnergyShieldPercent": {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 92
-         }
-        }
-       ]
-      }
-     ],
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.chest"
-        },
-        "rarity": {
-         "option": "magic"
-        }
-       }
-      },
-      "misc_filters": {
-       "filters": {
-        "ilvl": {
-         "min": 82
-        }
-       }
-      }
-     }
-    },
-    "sort": {
-     "price": "asc"
-    }
-   }
-  },
-  "cfgs": [
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "forge",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 12,
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
     "fin": "none",
-    "des": 1,
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "forge",
-    "des": 1,
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "des": 1,
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "repair",
-    "n": 3,
-    "des": 1,
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "repair",
-    "n": 3,
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "des": 1,
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 12,
-    "des": 1,
-    "echo": 1,
-    "retry": 2,
-    "need": 4
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "repair",
-    "n": 3,
-    "des": 1,
-    "echo": 1,
-    "retry": 2,
-    "need": 4
-   },
-   {
-    "t": 2,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
     "des": 2,
     "echo": 1,
     "retry": 2,
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 4
-   },
-   {
-    "t": 2,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "buy": "NP|LocalEnergyShieldPercent",
+    "buy": "NP|MovementVelocity",
     "need": 4
    },
    {
@@ -2706,751 +2565,31 @@
     "fin": "forge",
     "des": 2,
     "echo": 1,
-    "retry": 2,
-    "need": 5
-   }
-  ]
- },
- {
-  "id": "eshelm",
-  "name": "ES helmet",
-  "why": "High %ES plus flat ES, life and resistances.",
-  "base": "Ancestral Tiara",
-  "ilvl": 82,
-  "cat": "armour.helmet",
-  "must": {
-   "NP|LocalEnergyShieldPercent": 1
-  },
-  "good": {
-   "NP|LocalEnergyShield": 1,
-   "NP|IncreasedLife": 2,
-   "NS|FireResistance": 1,
-   "NS|ColdResistance": 1,
-   "NS|LightningResistance": 1,
-   "NS|GlobalIncreaseMinionSpellSkillGemLevel": 0
-  },
-  "q": [
-   {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.helmet"
-        },
-        "rarity": {
-         "option": "nonunique"
-        }
-       }
-      }
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 80
-         }
-        }
-       ]
-      }
-     ]
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.helmet"
-        },
-        "rarity": {
-         "option": "nonunique"
-        }
-       }
-      }
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 80
-         }
-        }
-       ]
-      },
-      {
-       "type": "count",
-       "value": {
-        "min": 1
-       },
-       "filters": [
-        {
-         "id": "explicit.stat_4052037485",
-         "value": {
-          "min": 48
-         }
-        },
-        {
-         "id": "explicit.stat_3299347043",
-         "value": {
-          "min": 120
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_2162097452",
-         "value": {
-          "min": 2
-         }
-        }
-       ]
-      }
-     ]
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.helmet"
-        },
-        "rarity": {
-         "option": "nonunique"
-        }
-       }
-      }
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 80
-         }
-        }
-       ]
-      },
-      {
-       "type": "count",
-       "value": {
-        "min": 2
-       },
-       "filters": [
-        {
-         "id": "explicit.stat_4052037485",
-         "value": {
-          "min": 48
-         }
-        },
-        {
-         "id": "explicit.stat_3299347043",
-         "value": {
-          "min": 120
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_2162097452",
-         "value": {
-          "min": 2
-         }
-        }
-       ]
-      }
-     ]
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.helmet"
-        },
-        "rarity": {
-         "option": "nonunique"
-        }
-       }
-      }
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 80
-         }
-        }
-       ]
-      },
-      {
-       "type": "count",
-       "value": {
-        "min": 3
-       },
-       "filters": [
-        {
-         "id": "explicit.stat_4052037485",
-         "value": {
-          "min": 48
-         }
-        },
-        {
-         "id": "explicit.stat_3299347043",
-         "value": {
-          "min": 120
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_2162097452",
-         "value": {
-          "min": 2
-         }
-        }
-       ]
-      }
-     ]
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.helmet"
-        },
-        "rarity": {
-         "option": "nonunique"
-        }
-       }
-      }
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 80
-         }
-        }
-       ]
-      },
-      {
-       "type": "count",
-       "value": {
-        "min": 4
-       },
-       "filters": [
-        {
-         "id": "explicit.stat_4052037485",
-         "value": {
-          "min": 48
-         }
-        },
-        {
-         "id": "explicit.stat_3299347043",
-         "value": {
-          "min": 120
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_2162097452",
-         "value": {
-          "min": 2
-         }
-        }
-       ]
-      }
-     ]
-    },
-    "sort": {
-     "price": "asc"
-    }
-   },
-   {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.helmet"
-        },
-        "rarity": {
-         "option": "nonunique"
-        }
-       }
-      }
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 80
-         }
-        }
-       ]
-      },
-      {
-       "type": "count",
-       "value": {
-        "min": 5
-       },
-       "filters": [
-        {
-         "id": "explicit.stat_4052037485",
-         "value": {
-          "min": 48
-         }
-        },
-        {
-         "id": "explicit.stat_3299347043",
-         "value": {
-          "min": 120
-         }
-        },
-        {
-         "id": "explicit.stat_3372524247",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_4220027924",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_1671376347",
-         "value": {
-          "min": 36
-         }
-        },
-        {
-         "id": "explicit.stat_2162097452",
-         "value": {
-          "min": 2
-         }
-        }
-       ]
-      }
-     ]
-    },
-    "sort": {
-     "price": "asc"
-    }
-   }
-  ],
-  "mustTxt": [
-   "Energy Shield T2+"
-  ],
-  "goodTxt": [
-   "Max Energy Shield T2+",
-   "Max Life T3+",
-   "Fire Resistance T2+",
-   "Cold Resistance T2+",
-   "Lightning Resistance T2+",
-   "Level of all Minion Skills T1+"
-  ],
-  "bq": {
-   "NP|LocalEnergyShieldPercent": {
-    "query": {
-     "status": {
-      "option": "securable"
-     },
-     "stats": [
-      {
-       "type": "and",
-       "filters": [
-        {
-         "id": "explicit.stat_4015621042",
-         "value": {
-          "min": 80
-         }
-        }
-       ]
-      }
-     ],
-     "filters": {
-      "type_filters": {
-       "filters": {
-        "category": {
-         "option": "armour.helmet"
-        },
-        "rarity": {
-         "option": "magic"
-        }
-       }
-      },
-      "misc_filters": {
-       "filters": {
-        "ilvl": {
-         "min": 82
-        }
-       }
-      }
-     }
-    },
-    "sort": {
-     "price": "asc"
-    }
-   }
-  },
-  "cfgs": [
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "start": "alch",
-    "fin": "none",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of the Body",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "P",
-     "text": "+(120-139) to maximum Life",
-     "mlvl": 54,
-     "group": "IncreasedLife",
-     "key": "NP|IncreasedLife"
-    },
-    "pe": null,
-    "fin": "forge",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 1
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 12,
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of the Body",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "P",
-     "text": "+(120-139) to maximum Life",
-     "mlvl": 54,
-     "group": "IncreasedLife",
-     "key": "NP|IncreasedLife"
-    },
-    "pe": null,
-    "fin": "none",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 2
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of the Body",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "P",
-     "text": "+(120-139) to maximum Life",
-     "mlvl": 54,
-     "group": "IncreasedLife",
-     "key": "NP|IncreasedLife"
-    },
-    "pe": null,
-    "fin": "none",
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "S",
-     "text": "+1 to Level of all Minion Skills",
-     "mlvl": 41,
-     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
-     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
-    },
-    "fin": "pess",
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "S",
-     "text": "+1 to Level of all Minion Skills",
-     "mlvl": 41,
-     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
-     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
-    },
-    "fin": "pess",
-    "des": 1,
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 3
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "S",
-     "text": "+1 to Level of all Minion Skills",
-     "mlvl": 41,
-     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
-     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
-    },
-    "fin": "pess",
-    "need": 4
-   },
-   {
-    "t": 1,
-    "e": {
-     "name": "Greater Essence of the Body",
-     "lvl": 60,
-     "perfect": false,
-     "corrupted": false,
-     "t": "P",
-     "text": "+(120-139) to maximum Life",
-     "mlvl": 54,
-     "group": "IncreasedLife",
-     "key": "NP|IncreasedLife"
-    },
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "S",
-     "text": "+1 to Level of all Minion Skills",
-     "mlvl": 41,
-     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
-     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
-    },
-    "fin": "pess",
-    "des": 2,
-    "echo": 1,
-    "retry": 2,
-    "need": 4
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "chaos",
-    "n": 5,
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 4
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": null,
-    "fin": "none",
-    "buy": "NP|LocalEnergyShieldPercent",
-    "need": 4
-   },
-   {
-    "t": 1,
-    "e": null,
-    "pe": {
-     "name": "Essence of Hysteria",
-     "lvl": 1,
-     "perfect": false,
-     "corrupted": true,
-     "t": "S",
-     "text": "+1 to Level of all Minion Skills",
-     "mlvl": 41,
-     "group": "GlobalIncreaseMinionSpellSkillGemLevel",
-     "key": "NS|GlobalIncreaseMinionSpellSkillGemLevel"
-    },
-    "fin": "pess",
-    "des": 2,
-    "echo": 1,
     "need": 5
    },
    {
     "t": 2,
     "e": null,
     "pe": null,
-    "fin": "chaos",
-    "n": 5,
+    "fin": "forge",
+    "need": 5
+   },
+   {
+    "t": 2,
+    "e": null,
+    "pe": {
+     "name": "Essence of Hysteria",
+     "lvl": 1,
+     "perfect": false,
+     "corrupted": true,
+     "t": "P",
+     "text": "30% increased Movement Speed",
+     "mlvl": 82,
+     "group": "MovementVelocity",
+     "key": "NP|MovementVelocity"
+    },
+    "fin": "pess",
+    "buy": "NP|MovementVelocity",
     "need": 5
    }
   ]

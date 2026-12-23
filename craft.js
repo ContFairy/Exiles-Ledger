@@ -463,6 +463,14 @@ window.CRAFT_EV = (rec, L, bp = 0, N = 400) => {
       return { cfg, need: cfg.need || 0, buy: cfg.buy || '', buyName: cfg.buy ? label(cfg.buy) : '', ...s, pDone: d.p, steps: rt.steps() } });
   } finally { $('c-ilvl').value = sv.il; if ($('c-frombench')) $('c-frombench').checked = sv.fb; MUST = sv.m; NEED_OVR = sv.n; EVV = sv.v; if (sv.b) setup(sv.b); TGT = sv.tgt }
 };
+// Base crafting: chance that Transmutation (+ Augmentation if there's room) on a white base hits the must-have, and orbs per try
+window.CRAFT_BASE = (rec, N = 6000) => { const base = G.bases.find(x => x.name === rec.base); if (!base) return null; const k = Object.keys(rec.must)[0];
+  const sv = { b: B, tgt: TGT, il: $('c-ilvl').value, m: MUST, n: NEED_OVR };
+  try { $('c-ilvl').value = rec.ilvl; setup(base); TGT = { [k]: rec.must[k] }; MUST = null; NEED_OVR = null; if (!tiersOf(k).length) return null;
+    return [0, 1].map(t => { let hit = 0, spent = 0; for (let i = 0; i < N; i++) { const it = { r: 'n', mods: [], hid: null }; let sp = ACT.trans.run(it, t) || [];
+        if (!hasT(it, k) && it.mods.length < 2) sp = sp.concat(ACT.aug.run(it, t) || []); spent += sp.reduce((a, y) => a + cost(y), 0); if (hasT(it, k)) hit++ }
+      return { t, p: hit / N, orb: spent / N, steps: [`${NAMES.trans[t]} on a white ${rec.base}, item level ${rec.minIlvl}+`, `${NAMES.aug[t]} if it has only one mod`, `Hit ${label(k)} T1? List it as a magic item. Missed? Next base.`] } });
+  } finally { $('c-ilvl').value = sv.il; MUST = sv.m; NEED_OVR = sv.n; if (sv.b) setup(sv.b); TGT = sv.tgt } };
 // start the step-by-step guide on a flexible recipe: it then advises sell / keep going / throw away at every step
 window.CRAFT_EVGUIDE = (rec, L, bp, cfg) => { if (!window.CRAFT_OPEN(rec)) return false; MUST = Object.keys(rec.must); EVV = { must: MUST, good: Object.keys(rec.good), L, bp: cfg.buy ? bp : 0 };
   const rt = evPlan(cfg, rec), d = simulate(rt, 300), f = simEV(rt, 800, EVV, EVV.bp); EVV.fresh = f.ev - f.cost; renderMods(); startGuide({ rt, p: d.p, cost: d.cost }); return true };

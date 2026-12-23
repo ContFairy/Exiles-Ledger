@@ -2593,5 +2593,465 @@
     "need": 5
    }
   ]
+ },
+ {
+  "id": "bcold",
+  "name": "Sell +5 cold staff bases",
+  "why": "Roll white Gelid Staves, sell the magic ones that hit +5 to cold spells.",
+  "base": "Gelid Staff",
+  "kind": "base",
+  "ilvl": 82,
+  "must": {
+   "NP|GlobalIncreaseColdSpellSkillGemLevelWeapon": 0
+  },
+  "good": {},
+  "mustTxt": [
+   "Level of all Cold Spell Skills T1"
+  ],
+  "minIlvl": 78,
+  "sq": {
+   "query": {
+    "status": {
+     "option": "securable"
+    },
+    "type": "Gelid Staff",
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_2254480358",
+        "value": {
+         "min": 5
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "rarity": {
+        "option": "magic"
+       }
+      }
+     },
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "false"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  },
+  "wq": {
+   "query": {
+    "status": {
+     "option": "securable"
+    },
+    "type": "Gelid Staff",
+    "stats": [
+     {
+      "type": "and",
+      "filters": []
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "rarity": {
+        "option": "normal"
+       }
+      }
+     },
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "false"
+       },
+       "ilvl": {
+        "min": 78
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ {
+  "id": "bfire",
+  "name": "Sell +5 fire staff bases",
+  "why": "Roll white Ashen Staves, sell the magic ones that hit +5 to fire spells.",
+  "base": "Ashen Staff",
+  "kind": "base",
+  "ilvl": 82,
+  "must": {
+   "NP|GlobalIncreaseFireSpellSkillGemLevelWeapon": 0
+  },
+  "good": {},
+  "mustTxt": [
+   "Level of all Fire Spell Skills T1"
+  ],
+  "minIlvl": 78,
+  "sq": {
+   "query": {
+    "status": {
+     "option": "securable"
+    },
+    "type": "Ashen Staff",
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_591105508",
+        "value": {
+         "min": 5
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "rarity": {
+        "option": "magic"
+       }
+      }
+     },
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "false"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  },
+  "wq": {
+   "query": {
+    "status": {
+     "option": "securable"
+    },
+    "type": "Ashen Staff",
+    "stats": [
+     {
+      "type": "and",
+      "filters": []
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "rarity": {
+        "option": "normal"
+       }
+      }
+     },
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "false"
+       },
+       "ilvl": {
+        "min": 78
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ {
+  "id": "blight",
+  "name": "Sell +5 lightning staff bases",
+  "why": "Roll white Voltaic Staves, sell the magic ones that hit +5 to lightning spells.",
+  "base": "Voltaic Staff",
+  "kind": "base",
+  "ilvl": 82,
+  "must": {
+   "NP|GlobalIncreaseLightningSpellSkillGemLevelWeapon": 0
+  },
+  "good": {},
+  "mustTxt": [
+   "Level of all Lightning Spell Skills T1"
+  ],
+  "minIlvl": 78,
+  "sq": {
+   "query": {
+    "status": {
+     "option": "securable"
+    },
+    "type": "Voltaic Staff",
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_1545858329",
+        "value": {
+         "min": 5
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "rarity": {
+        "option": "magic"
+       }
+      }
+     },
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "false"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  },
+  "wq": {
+   "query": {
+    "status": {
+     "option": "securable"
+    },
+    "type": "Voltaic Staff",
+    "stats": [
+     {
+      "type": "and",
+      "filters": []
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "rarity": {
+        "option": "normal"
+       }
+      }
+     },
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "false"
+       },
+       "ilvl": {
+        "min": 78
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ {
+  "id": "bamu",
+  "name": "Sell +3 spell amulet bases",
+  "why": "Roll white Gold Amulets, sell the magic ones that hit +3 to spell skills.",
+  "base": "Gold Amulet",
+  "kind": "base",
+  "ilvl": 82,
+  "must": {
+   "NS|GlobalIncreaseSpellSkillGemLevel": 0
+  },
+  "good": {},
+  "mustTxt": [
+   "Level of all Spell Skills T1"
+  ],
+  "minIlvl": 75,
+  "sq": {
+   "query": {
+    "status": {
+     "option": "securable"
+    },
+    "type": "Gold Amulet",
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_124131830",
+        "value": {
+         "min": 3
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "rarity": {
+        "option": "magic"
+       }
+      }
+     },
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "false"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  },
+  "wq": {
+   "query": {
+    "status": {
+     "option": "securable"
+    },
+    "type": "Gold Amulet",
+    "stats": [
+     {
+      "type": "and",
+      "filters": []
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "rarity": {
+        "option": "normal"
+       }
+      }
+     },
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "false"
+       },
+       "ilvl": {
+        "min": 75
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ {
+  "id": "bminion",
+  "name": "Sell +3 minion amulet bases",
+  "why": "Roll white Gold Amulets, sell the magic ones that hit +3 to minion skills.",
+  "base": "Gold Amulet",
+  "kind": "base",
+  "ilvl": 82,
+  "must": {
+   "NS|GlobalIncreaseMinionSpellSkillGemLevel": 0
+  },
+  "good": {},
+  "mustTxt": [
+   "Level of all Minion Skills T1"
+  ],
+  "minIlvl": 75,
+  "sq": {
+   "query": {
+    "status": {
+     "option": "securable"
+    },
+    "type": "Gold Amulet",
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_2162097452",
+        "value": {
+         "min": 3
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "rarity": {
+        "option": "magic"
+       }
+      }
+     },
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "false"
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  },
+  "wq": {
+   "query": {
+    "status": {
+     "option": "securable"
+    },
+    "type": "Gold Amulet",
+    "stats": [
+     {
+      "type": "and",
+      "filters": []
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "rarity": {
+        "option": "normal"
+       }
+      }
+     },
+     "misc_filters": {
+      "filters": {
+       "corrupted": {
+        "option": "false"
+       },
+       "ilvl": {
+        "min": 75
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
  }
 ]

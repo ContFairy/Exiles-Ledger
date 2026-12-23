@@ -57,6 +57,8 @@ def main():
     res = {'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'league': lg, 'r': {}, 'b': {}}
     seen = {}  # the same base search is shared between recipes
     for r in R:
+        if r.get('kind') == 'base':  # base crafting: what the magic base sells for, and what a white base costs
+            res['r'][r['id']] = {'sell': price(lg, r['sq']), 'white': price(lg, r['wq'])}; print(r['id'], res['r'][r['id']]); continue
         # q is a value ladder: must-haves alone, then with at least 1, 2 and 3 of the nice-to-haves
         qs = r['q'] if isinstance(r['q'], list) else [r['q']]
         res['r'][r['id']] = [price(lg, q) for q in qs]; print(r['id'], res['r'][r['id']])

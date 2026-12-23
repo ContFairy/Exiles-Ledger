@@ -90,7 +90,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 60 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 61 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -230,10 +230,10 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <div id="pf-rec"></div>
   <details class="raw" style="margin-top:14px"><summary>How this is worked out</summary>
     <ul class="pl">
-      <li><b>Sells for:</b> the 3rd cheapest instant-buyout listing with these mods, checked every 3 hours. Treat it as a ceiling.</li>
-      <li><b>Cost to finish:</b> the cheapest plan the crafter found, run 500 times at today's currency prices, including the tries that fail. If the plan buys a base, every try needs a new base.</li>
-      <li><b>Risk:</b> what an unlucky run costs (enough tries to be 90% sure of one success) vs the sell price. Low: even that still pays. High: it costs over twice the sell price.</li>
-      <li>Failed crafts usually still sell for something. That isn't counted, so profit leans low.</li>
+      <li><b>Sells for:</b> the 3rd cheapest instant-buyout listing with the must-haves plus at least 0, 1, 2 or 3 nice-to-haves, checked every 3 hours. Treat it as a ceiling.</li>
+      <li><b>Per try:</b> the best plan the crafter found, run 400 times at today's currency prices. Each try ends as junk or sells by how many nice-to-haves landed. If the plan buys a base, every try needs a new base.</li>
+      <li><b>Risk:</b> how many tries sell for more than they cost. Low: 40% or more. High: under 15%.</li>
+      <li>Junk is counted as worth nothing, so profit leans low.</li>
     </ul>
   </details>
   <h3 style="margin-top:18px">Your saved crafts</h3>
@@ -1025,58 +1025,61 @@ const tEx=([a,c])=>{const v=c==='exalted'?1:c==='divine'?LG?.divine:c==='chaos'?
 // a fair price from the cheapest listings: the 3rd cheapest, so one lowball or bait listing doesn't set it
 const fair=o=>{if(!o||!o.p)return null;const v=o.p.map(tEx).filter(x=>x!=null).sort((a,b)=>a-b);return v.length?v[Math.min(2,v.length-1)]:null};
 let PFR=null,PFP=null,PFE=null,pfBusy=false;
-async function pfLoad(){const g=f=>fetch('data/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);[PFR,PFP]=await Promise.all([g('recipes.json'),g('craftprices.json')])}
+async function pfLoad(){const g=f=>fetch('data/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);[PFR,PFP]=await Promise.all([g('recipes2.json'),g('craftprices2.json')])}
+// value ladder: fair price of [must only, +1, +2, +3 nice-to-haves], never going down as more land
+const ladder=id=>{const a=(PFP?.r?.[id]||[]).map(fair);let m=0;return a.map(v=>v==null?null:(m=Math.max(m,v)))};
 async function pfRun(){
   if(pfBusy)return;pfBusy=true;const el=$('pf-rec');
   try{
     await pfLoad();if(!PFR){el.innerHTML='<p class="note">Couldn\'t load the crafts. Check your connection.</p>';return}
-    if(!Object.keys(PX).length||!window.CRAFT_EVAL){el.innerHTML='<p class="note">Waiting for prices…</p>';return}
+    if(!Object.keys(PX).length||!window.CRAFT_EV){el.innerHTML='<p class="note">Waiting for prices…</p>';return}
     const out=[];
     for(let i=0;i<PFR.length;i++){el.innerHTML=`<div class="prog" role="status">Working out costs… ${i+1}/${PFR.length}</div>`;await new Promise(r=>setTimeout(r,30));
-      const r=PFR[i],ev=window.CRAFT_EVAL(r,500)||[],sell=fair(PFP?.r?.[r.id]);
-      const opts=ev.filter(o=>o.p>0).map(o=>{const bp=o.buy?fair(PFP?.b?.[r.id+'|'+o.buy]):0;return o.buy&&bp==null?null:{...o,bp,total:(o.cost+bp)/o.p}}).filter(Boolean).sort((a,b)=>a.total-b.total);
-      const best=opts[0];out.push({r,best,alt:opts.find(o=>best&&!!o.buy!==!!best.buy),sell,n:PFP?.r?.[r.id]?.n??null})}
+      const r=PFR[i],L=ladder(r.id),mk=Object.keys(r.must)[0],bp=fair(PFP?.b?.[r.id+'|'+mk]);
+      if(!L.length||L[0]==null){out.push({r,L,best:null});continue}
+      const ev=(window.CRAFT_EV(r,L.map(v=>v??0),bp??0,400)||[]).filter(o=>!o.buy||bp!=null).map(o=>({...o,bp:o.buy?bp:0,profit:o.ev-o.cost})).sort((a,b)=>b.profit-a.profit);
+      out.push({r,L,best:ev[0]||null,alt:ev.find(o=>ev[0]&&!!o.buy!==!!ev[0].buy),n:PFP?.r?.[r.id]?.[0]?.n??null})}
     PFE=out;pfDraw();
   }finally{pfBusy=false}
 }
 const tUrl=q=>`https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(LG?.league||'Standard')}?q=${encodeURIComponent(JSON.stringify({...q,query:{...q.query,status:{option:'any'}}}))}`;
 function pfDraw(){
-  if(!PFE)return;const D=LG?.divine||0,hrs=PFP?.updated?(Date.now()-Date.parse(PFP.updated))/36e5:null;
-  $('pf-age').textContent=PFP?.updated?`Sell prices checked ${hrs<1?'under an hour':Math.round(hrs)+' h'} ago. Costs use today's currency prices.`:'Sell prices not checked yet: tap Check price on each craft.';
-  // unlucky run: what you spend to be 90% sure of one success. Risk = how that compares with the sell price
-  const bad=b=>(b.cost+b.bp)*Math.max(1,Math.ceil(Math.log(.1)/Math.log(1-Math.min(b.p,.999))));
-  const rr=x=>!x.best?99:x.sell!=null?bad(x.best)/x.sell:x.best.p>=.25?.9:x.best.p>=.08?1.5:3;
-  const risk=x=>{const v=rr(x);return v<=1?['Low risk','var(--good)']:v<=2?['Medium risk','var(--gold)']:['High risk','var(--bad)']};
-  const L=PFE.map(x=>({...x,profit:x.best&&x.sell!=null?x.sell-x.best.total:null})),srt=$('pf-sort').value;
-  const k={profit:x=>x.profit??-1e12,ret:x=>x.profit!=null?x.profit/x.best.total:-1e12,safe:x=>-rr(x),risk:x=>x.best?rr(x):-1,cheap:x=>x.best?-x.best.total:-1e12}[srt];
-  L.sort((a,b)=>k(b)-k(a));
-  const win=L.filter(x=>x.profit>0).length,priced=L.filter(x=>x.profit!=null).length;
-  $('pf-rec').innerHTML=(priced?`<p style="margin:12px 0 0;font-weight:700;color:${win?'var(--good)':'var(--bad)'}">${win?`${win} of ${priced} crafts pay right now.`:'Nothing here pays right now. Rares are selling cheap.'}</p>`:'')+L.map(x=>{const r=x.r,b=x.best;if(!b)return `<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px"><b style="color:var(--rare)">${esc(r.name)}</b><p class="note">No plan finishes it at the moment.</p></div></div>`;
-    const [rk,rc]=risk(x),pos=x.profit!=null&&x.profit>0,url=tUrl(r.q);
-    const tries=Math.max(1,Math.round(1/b.p));
+  if(!PFE)return;const hrs=PFP?.updated?(Date.now()-Date.parse(PFP.updated))/36e5:null,cm=m=>window.cleanMod?cleanMod(m):m;
+  $('pf-age').textContent=PFP?.updated?`Prices checked ${hrs<1?'under an hour':Math.round(hrs)+' h'} ago.`:'Prices not checked yet.';
+  const risk=b=>b.pay>=.4?['Low risk','var(--good)']:b.pay>=.15?['Medium risk','var(--gold)']:['High risk','var(--bad)'];
+  const srt=$('pf-sort').value,k={profit:x=>x.best?x.best.profit:-1e12,ret:x=>x.best?x.best.profit/Math.max(1,x.best.cost):-1e12,safe:x=>x.best?x.best.pay:-1,risk:x=>x.best?Math.max(...x.L.map(v=>v||0))-x.best.pay*1e-6:-1,cheap:x=>x.best?-x.best.cost:-1e12}[srt];
+  const L=[...PFE].sort((a,b)=>k(b)-k(a)),win=L.filter(x=>x.best?.profit>0).length,priced=L.filter(x=>x.best).length;
+  const pct=p=>p>=.1?Math.round(p*100)+'%':p>0?(p*100).toFixed(1)+'%':'0%';
+  $('pf-rec').innerHTML=(priced?`<p style="margin:12px 0 0;font-weight:700;color:${win?'var(--good)':'var(--bad)'}">${win?`${win} of ${priced} crafts pay on average right now.`:'Nothing here pays on average right now.'}</p>`:'')+L.map(x=>{const r=x.r,b=x.best;
+    if(!b)return `<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px"><b style="color:var(--rare)">${esc(r.name)}</b><p class="note">No prices yet.</p></div></div>`;
+    const [rk,rc]=risk(b),pos=b.profit>0,lad=['Must-haves only','+1','+2','+3','+4','+5'].map((t,i)=>x.L[i]!=null?`${t}: <b style="color:var(--ink)">${esc(exDiv(x.L[i]))}</b>`:'').filter(Boolean).join(' · ');
+    const ends=['Junk','Must-haves only','+1','+2','+3','+4','+5'].map((t,i)=>b.dist[i]>=.005?`${t} ${pct(b.dist[i])}`:'').filter(Boolean).join(' · ');
     return `<div class="res" style="margin-top:12px"><div class="body" style="padding-top:12px">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-family:Cinzel,serif;color:var(--rare);font-size:17px">${esc(r.name)}</b><span style="color:${rc};font-size:13px;font-weight:700;white-space:nowrap">${rk}</span></div>
-      <div class="note" style="margin:2px 0 0">${esc(r.why)}</div>
-      <div class="note" style="margin:4px 0 0;color:var(--ink)">${esc(r.base)} · ${r.mods.map(m=>esc(window.cleanMod?cleanMod(m):m)).join(' · ')}</div>
-      <div style="font-size:22px;font-weight:700;margin-top:8px;color:${x.profit==null?'var(--dim)':pos?'var(--good)':'var(--bad)'}">${x.profit==null?'Sell price unknown':(pos?'+':'−')+esc(exDiv(Math.abs(x.profit)))+(pos?' profit each':' loss each')}</div>
+      <div class="note" style="margin:2px 0 0">${esc(r.why)} ${esc(r.base)}, item level ${r.ilvl}.</div>
+      <p style="margin:8px 0 0"><b>Must have:</b> ${r.mustTxt.map(m=>esc(cm(m))).join(', ')}</p>
+      <p style="margin:4px 0 0"><b>Nice to have:</b> ${r.goodTxt.map(m=>esc(cm(m))).join(', ')}</p>
+      <div style="font-size:22px;font-weight:700;margin-top:8px;color:${pos?'var(--good)':'var(--bad)'}">${pos?'+':'−'}${esc(exDiv(Math.abs(b.profit)))} per try on average</div>
       <div class="row" style="margin-top:6px;gap:14px;flex-wrap:wrap">
-        <div><div class="note" style="margin:0">Cost to finish</div><b>${esc(exDiv(b.total))}</b></div>
-        <div><div class="note" style="margin:0">Sells for</div><b>${x.sell!=null?esc(exDiv(x.sell)):'?'}</b></div>
-        <div><div class="note" style="margin:0">Works per try</div><b>${b.p>=.1?Math.round(b.p*100):(b.p*100).toFixed(1)}%</b></div>
+        <div><div class="note" style="margin:0">Cost per try</div><b>${esc(exDiv(b.cost))}</b></div>
+        <div><div class="note" style="margin:0">Avg sale</div><b>${esc(exDiv(b.ev))}</b></div>
+        <div><div class="note" style="margin:0">Pays off</div><b>${pct(b.pay)} of tries</b></div>
       </div>
-      <p class="note" style="margin:6px 0 0">About ${tries} tr${tries>1?'ies':'y'} · bad luck: ${esc(exDiv(bad(b)))}${x.n!=null?` · ${x.n} listed${x.n<5?' (price is a guess)':''}`:''}</p>
+      <p class="note" style="margin:8px 0 0">Sells for: ${lad}</p>
+      <p class="note" style="margin:4px 0 0">How tries end: ${ends}</p>
       <details style="margin-top:6px"><summary class="note" style="margin:0;color:var(--gold)">How to craft it</summary>
         ${b.buy?`<p class="note" style="margin:6px 0 0;color:var(--ink)">Buy a magic base with ${esc(b.buyName)} (about ${esc(exDiv(b.bp))}), then:</p>`:''}
         <ol class="pl" style="margin-top:6px">${(b.buy?b.steps.slice(1):b.steps).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
-        ${x.alt?`<p class="note" style="margin:4px 0 0">${x.alt.buy?`Buying a base with ${esc(x.alt.buyName)} instead`:'From scratch instead'}: about ${esc(exDiv(x.alt.total))} each.</p>`:''}
+        <p class="note" style="margin:4px 0 0">The guide aims for ${b.need} nice-to-have${b.need===1?'':'s'} and tells you after every step whether to sell, keep going or throw it away.</p>
+        ${x.alt?`<p class="note" style="margin:4px 0 0">${x.alt.buy?`Buying a base instead`:'From scratch instead'}: ${x.alt.profit>0?'+':'−'}${esc(exDiv(Math.abs(x.alt.profit)))} per try.</p>`:''}
       </details>
       <div class="row" style="margin-top:8px;flex-wrap:wrap">
-        <a class="btn alt" href="${esc(url)}" target="_blank" rel="noopener" style="flex:1 1 120px;display:flex;align-items:center;justify-content:center;text-decoration:none">Check price</a>
+        <a class="btn alt" href="${esc(tUrl(r.q[Math.min(2,r.q.length-1)]))}" target="_blank" rel="noopener" style="flex:1 1 120px;display:flex;align-items:center;justify-content:center;text-decoration:none">Check price</a>
         ${b.buy&&r.bq?.[b.buy]?`<a class="btn alt" href="${esc(tUrl(r.bq[b.buy]))}" target="_blank" rel="noopener" style="flex:1 1 120px;display:flex;align-items:center;justify-content:center;text-decoration:none">Find the base</a>`:''}
         <button class="btn" data-pfr="${esc(r.id)}" style="flex:1 1 120px">Craft it step by step</button>
       </div></div></div>`}).join('');
-  $('pf-rec').querySelectorAll('[data-pfr]').forEach(btn=>btn.onclick=()=>{const r=PFR.find(x=>x.id===btn.dataset.pfr);if(!r)return;
-    if(window.CRAFT_OPEN&&window.CRAFT_OPEN(r)){show('craft');setTimeout(()=>$('go-craft').click(),50)}else btn.textContent='Base not found'});
+  $('pf-rec').querySelectorAll('[data-pfr]').forEach(btn=>btn.onclick=()=>{const x=PFE.find(y=>y.r.id===btn.dataset.pfr);if(!x||!x.best)return;
+    if(window.CRAFT_EVGUIDE&&window.CRAFT_EVGUIDE(x.r,x.L.map(v=>v??0),x.best.bp||0,x.best.cfg)){show('craft');setTimeout(()=>$('g-box').scrollIntoView({behavior:'smooth',block:'start'}),80)}else btn.textContent='Base not found'});
 }
 $('pf-sort').value=store.get('pfSort','profit');$('pf-sort').onchange=()=>{store.set('pfSort',$('pf-sort').value);pfDraw()};
 $('pf-go').onclick=()=>{PFE=null;pfRun()};

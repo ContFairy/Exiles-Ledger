@@ -69,7 +69,7 @@ const label = k => { if (LBL[k]) return LBL[k]; const ts = tiersOf(k); if (!ts[0
   let j = 0; const out = base.replace(NUM, n => { const i = j++; return nums.some(a => a[i] !== n) ? '#' : n });
   return (LBL[k] = cleanMod(out)) };
 // Plain mod name for people: no # placeholders ("#% increased Cast Speed" -> "Cast Speed", "+# to maximum Life" -> "Max Life")
-const cleanMod = s => s.split(/\n| \/ /).map(l => { l = l.replace(/^Adds # to # /, 'Adds ').replace(/^#% increased /, '').replace(/^[+-]?#%? to maximum /, 'Max ').replace(/^[+-]?#%? to /, '').replace(/^[+-]?#%? /, '')
+const cleanMod = s => s.split(/\n| \/ /).map(l => { l = l.replace(/^Adds # to # /, 'Adds ').replace(/^#% increased /, '').replace(/^[+-]?#%? to maximum /, 'Max ').replace(/^[+-]?# to (.*(Rating|Armour))$/, 'Flat $1').replace(/^[+-]?#%? to /, '').replace(/^[+-]?#%? /, '')
     .replace(/ [+-]?#%/g, ' %').replace(/ [+-]?# /g, ' ').replace(/ [+-]?#$/, '');
   return l.charAt(0).toUpperCase() + l.slice(1) }).join(' & ');
 window.cleanMod = cleanMod;
@@ -299,8 +299,13 @@ function crOmen(it, e) { const s = side(e.key), o = s === 'P' ? 'S' : 'P', junk 
   const rem = t => it.mods.filter(x => side(x.k) === t && !x.f), use = open(it, s) && rem(o).length && (rem(o).some(junk) || !rem(s).some(junk)) ? o : s;
   return use === 'P' ? 'sinCr' : 'dexCr' }
 const hitsN = it => Object.keys(TGT).filter(k => hasT(it, k)).length;
-const NEEDN = () => { const n = Object.keys(TGT).length, v = document.getElementById('c-need')?.value; return v === '1' ? Math.max(1, n - 1) : n };
-const done = it => hitsN(it) >= NEEDN();
+// Flexible crafts (Craft for profit): MUST mods are required; NEED_OVR = how many targets in total count as done
+let MUST = null, NEED_OVR = null, EVV = null;
+const NEEDN = () => { if (NEED_OVR != null) return NEED_OVR; const n = Object.keys(TGT).length, v = document.getElementById('c-need')?.value; return v === '1' ? Math.max(1, n - 1) : n };
+const done = it => hitsN(it) >= NEEDN() && (!MUST || MUST.every(k => hasT(it, k)));
+// What a finished item sells for: needs every must-have, then the value ladder by how many nice-to-haves it has
+const valueOf = (it, V = EVV) => { if (!V || it.corr && !V.corrOk) return 0; if (!V.must.every(k => hasT(it, k))) return 0; const n = V.good.filter(k => hasT(it, k)).length; return V.L[Math.min(n, V.L.length - 1)] || 0 };
+const goodN = (it, V = EVV) => V ? V.good.filter(k => hasT(it, k)).length : 0;
 const FROMBENCH = () => !!document.getElementById('c-frombench')?.checked;
 const START = () => FROMBENCH() && typeof ITEM !== 'undefined' && ITEM ? clone(ITEM) : newItem();
 function smartPlan(cfg) {
@@ -428,11 +433,35 @@ window.CRAFT_EVAL = (rec, N = 500) => {
       const s = simulate(rt, N); return { buy: cfg.buy || '', buyName: cfg.buy ? label(cfg.buy) : '', p: s.p, cost: s.cost, name: rt.name, steps: rt.steps() } });
   } finally { $('c-ilvl').value = sv.il; if ($('c-frombench')) $('c-frombench').checked = sv.fb; if ($('c-need')) $('c-need').value = sv.nd; if (sv.b) setup(sv.b); TGT = sv.tgt }
 };
+// Flexible recipe (must-haves + nice-to-haves): expected profit per try for each stored plan, at live prices.
+// L = sale value ladder [must only, +1, +2, +3 nice-to-haves]; bp = price of a bought base
+const evSetup = rec => { const base = G.bases.find(x => x.name === rec.base); if (!base) return null; $('c-ilvl').value = rec.ilvl; setup(base);
+  TGT = {}; for (const [k, t] of Object.entries({ ...rec.must, ...rec.good })) { if (!tiersOf(k).length) return null; TGT[k] = Math.min(t, tiersOf(k).length - 1) }
+  MUST = Object.keys(rec.must); return true };
+const evPlan = (cfg, rec) => { NEED_OVR = Object.keys(rec.must).length + (cfg.need || 0); const rt = smartPlan(cfg); if (cfg.buy) rt.start = { r: 'm', mods: [{ k: cfg.buy, lvl: need(cfg.buy) }], hid: null }; return rt };
+window.CRAFT_EV = (rec, L, bp = 0, N = 400) => {
+  const sv = { b: B, tgt: TGT, il: $('c-ilvl').value, fb: $('c-frombench')?.checked, m: MUST, n: NEED_OVR, v: EVV };
+  try { if ($('c-frombench')) $('c-frombench').checked = false; if (!evSetup(rec)) return null; const V = { must: MUST, good: Object.keys(rec.good), L };
+    return rec.cfgs.map(cfg => { const rt = evPlan(cfg, rec), s = simEV(rt, N, V, cfg.buy ? bp : 0), d = simulate(rt, Math.min(N, 300));
+      return { cfg, need: cfg.need || 0, buy: cfg.buy || '', buyName: cfg.buy ? label(cfg.buy) : '', ...s, pDone: d.p, steps: rt.steps() } });
+  } finally { $('c-ilvl').value = sv.il; if ($('c-frombench')) $('c-frombench').checked = sv.fb; MUST = sv.m; NEED_OVR = sv.n; EVV = sv.v; if (sv.b) setup(sv.b); TGT = sv.tgt }
+};
+// start the step-by-step guide on a flexible recipe: it then advises sell / keep going / throw away at every step
+window.CRAFT_EVGUIDE = (rec, L, bp, cfg) => { if (!window.CRAFT_OPEN(rec)) return false; MUST = Object.keys(rec.must); EVV = { must: MUST, good: Object.keys(rec.good), L, bp: cfg.buy ? bp : 0 };
+  const rt = evPlan(cfg, rec), d = simulate(rt, 300); renderMods(); startGuide({ rt, p: d.p, cost: d.cost }); return true };
+const evClear = () => { MUST = null; NEED_OVR = null; EVV = null };
 // open a ready-made recipe in the planner
-window.CRAFT_OPEN = r => { for (const sl in BY) for (const su in BY[sl]) if (BY[sl][su].some(b => b.name === r.base)) { if ($('c-frombench')) $('c-frombench').checked = false; if ($('c-need')) $('c-need').value = 'all'; return window.CRAFT_LOAD({ slot: sl, sub: su, ilvl: r.ilvl, base: r.base, tgt: r.t }) } return false };
+window.CRAFT_OPEN = r => { for (const sl in BY) for (const su in BY[sl]) if (BY[sl][su].some(b => b.name === r.base)) { if ($('c-frombench')) $('c-frombench').checked = false; if ($('c-need')) $('c-need').value = 'all'; evClear(); return window.CRAFT_LOAD({ slot: sl, sub: su, ilvl: r.ilvl, base: r.base, tgt: r.t || { ...r.must, ...r.good } }) } return false };
 // open a saved craft in the planner
 window.CRAFT_LOAD = e => { $('c-slot').value = e.slot; fillSub(e.sub); $('c-ilvl').value = e.ilvl; fillBase(e.base); if (B?.name !== e.base) return false;
   TGT = {}; for (const [k, t] of Object.entries(e.tgt)) if (tiersOf(k).length) TGT[k] = Math.min(t, tiersOf(k).length - 1); AUTO = new Set(); save(); renderMods(); return true };
+// Value-aware simulation: average spend, average sale value, and how the tries end
+function simEV(rt, N, V, bp = 0) {
+  let spend = 0, val = 0, pay = 0; const dist = [0, 0, 0, 0, 0, 0, 0];
+  for (let n = 0; n < N; n++) { const it = rt.start ? clone(rt.start) : START(), sp = []; rt.run(it, sp);
+    const c = sp.reduce((s, x) => s + cost(x), 0) + bp, v = valueOf(it, V); spend += c; val += v; if (v > c) pay++;
+    dist[V.must.every(k => hasT(it, k)) ? 1 + Math.min(5, goodN(it, V)) : 0]++ }
+  return { cost: spend / N, ev: val / N, pay: pay / N, dist: dist.map(x => x / N) } }
 function simulate(rt, N) {
   let ok = 0, spend = 0; const per = Object.fromEntries(Object.keys(TGT).map(k => [k, 0]));
   for (let n = 0; n < N; n++) {
@@ -571,7 +600,7 @@ $('d-go').onclick = () => {
 
 // ---------- UI: planner
 const pc = p => p <= 0 ? '<0.1%' : p < .001 ? '<0.1%' : p < .1 ? +(p * 100).toFixed(1) + '%' : Math.round(p * 100) + '%';
-$('go-craft').onclick = async () => {
+$('go-craft').onclick = async () => { evClear();
   const el = $('r-craft'), wait = () => new Promise(r => setTimeout(r, 0));
   // 1. try every combination of tools quickly, then re-run the most promising ones with many more crafts
   const P = plans(), first = [];
@@ -682,6 +711,11 @@ function playOut(rt, it0, st0, N) { let ok = 0, spent = 0;
     while (g++ < 25 && (d = rt.next(it, st))) { const sp = ACT[d.a].run(it, d.t || 0, d.om || {}, d.e); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0); if (d.a === 'bone') autoReveal(it) }
     if (allHit(it)) ok++ }
   return { p: ok / N, cost: spent / N } }
+function playOutEV(rt, it0, st0, N, V) { let val = 0, spent = 0;
+  for (let n = 0; n < N; n++) { const it = clone(it0), st = { ...st0 }; let d, g = 0;
+    while (g++ < 25 && (d = rt.next(it, st))) { const sp = ACT[d.a].run(it, d.t || 0, d.om || {}, d.e); if (!sp) break; spent += sp.reduce((a, y) => a + cost(y), 0); if (d.a === 'bone') autoReveal(it) }
+    val += valueOf(it, V) }
+  return { ev: val / N, cost: spent / N } }
 // why this item can't finish any more on this route (or '' if it still can)
 function deadEnd(rt, it) { if (rt.repairs) return ''; const miss = missing(it).filter(k => k[0] === 'N');
   const blk = miss.find(k => it.mods.some(x => groupOf(x.k) === groupOf(k) && !x.e)); if (blk) return `it rolled ${label(blk)} below T${TGT[blk] + 1}, and this route has no way to take it off`;
@@ -720,15 +754,17 @@ function renderGuide() {
   const box = $('g-box'); if (!GUIDE) { box.innerHTML = ''; return }
   const rt = GUIDE.rt, it = ITEM;
   // a bought base isn't free: restarting means buying another, so its price counts toward starting over
-  const bpKey = rt.cfg?.buy ? 'bp:' + B.name + '|' + rt.cfg.buy : '', bp = bpKey ? +store.get(bpKey, 0) || 0 : 0;
+  const bpKey = rt.cfg?.buy && !EVV ? 'bp:' + B.name + '|' + rt.cfg.buy : '', bp = bpKey ? +store.get(bpKey, 0) || 0 : 0;
   const head = `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 style="margin:0">Step by step</h3><button class="copy" id="g-stop">Stop</button></div>
     <p class="note" style="margin:2px 0 8px">Try ${GUIDE.tries}${GUIDE.p > 0 ? ` · ${pc(GUIDE.p)} per full try` : ''}${SPENT ? ` · spent ${esc(EL.exDiv(SPENT))}` : ''}</p>
     ${bpKey ? `<div class="row" style="align-items:center;margin:0 0 8px;gap:8px"><label for="g-bp" style="margin:0;flex:1;font-weight:500">Base price</label><input id="g-bp" type="number" inputmode="decimal" min="0" step="any" value="${bp || ''}" style="flex:0 0 90px"><span class="note" style="margin:0">ex</span></div>${bp ? '' : '<p class="note" style="margin:-4px 0 8px">Add it so the guide knows when to start over.</p>'}` : ''}
     ${GUIDE.log.length ? `<ol class="pl" style="margin:0 0 8px;color:var(--dim)">${GUIDE.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol>` : ''}`;
   const restartBtn = `<button class="btn" id="g-restart" style="width:100%;margin-top:8px">New base</button>`;
+  if (EVV) { const now = valueOf(it); if (allHit(it) || !rt.next(clone(it), { ...GUIDE.st })) {
+      box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}${now > 0 ? `<div class="loot" data-r="5" style="--rc:#ff9a1f"><div class="rw">Sell it</div><div class="sub">Worth about ${esc(EL.exDiv(now))}</div></div><p>${goodN(it)} of the nice-to-haves landed. Spent ${esc(EL.exDiv(SPENT + (EVV.bp || 0)))}${EVV.bp ? ' with the base' : ''}.</p>` : `<p><b style="color:var(--bad)">Throw it away.</b> It's missing a must-have, so it won't sell.</p>`}${restartBtn}</div></div>`; bindGuide(); return } }
   if (allHit(it)) { box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}<div class="loot" data-r="5" style="--rc:#ff9a1f"><div class="rw">Done!</div><div class="sub">Every target hit</div></div><p>Stop here.${GUIDE.tries > 1 ? ` Took ${GUIDE.tries} tries.` : ''}</p></div></div>`; bindGuide(); return }
   const s2 = { ...GUIDE.st }, d = rt.next(clone(it), s2);
-  const N = 400, dead = GUIDE.log.length && d ? deadEnd(rt, it) : '', cont = d && !dead && GUIDE.log.length ? playOut(rt, it, GUIDE.st, N) : null, fresh = GUIDE.p > 0 && (!bpKey || bp) ? (GUIDE.cost + bp) / GUIDE.p : Infinity;
+  const N = 400, dead = GUIDE.log.length && d ? deadEnd(rt, it) : '', cont = d && !dead && GUIDE.log.length && !EVV ? playOut(rt, it, GUIDE.st, N) : null, fresh = GUIDE.p > 0 && (!bpKey || bp) ? (GUIDE.cost + bp) / GUIDE.p : Infinity;
   const CALL = '<b style="color:var(--bad)">Start over.</b> ', KEEP = '<b style="color:var(--good)">Keep going.</b> ';
   let verdict = '', stop = false;
   if (!d) { stop = true; verdict = `${CALL}Nothing left to try. Still missing ${missing(it).map(k => esc(label(k))).join(', ')}.` }
@@ -736,6 +772,12 @@ function renderGuide() {
   else if (cont && cont.p === 0) { if (GUIDE.p > 2 / N) { stop = true; verdict = `${CALL}A new base has better odds.` } else verdict = `${KEEP}Long shot, but a new base is no better.` }
   else if (cont && isFinite(fresh) && cont.cost > 1.15 * cont.p * fresh) { stop = true; verdict = `${CALL}Starting over is cheaper on average.` }
   else if (cont) verdict = `${KEEP}${pc(cont.p)} chance to finish from here.`;
+  if (EVV && d && GUIDE.log.length) { // sell now, keep going (expected sale value minus what's left to spend), or throw away
+    const now = valueOf(it), c = playOutEV(rt, it, GUIDE.st, 300, EVV), net = c.ev - c.cost; stop = false;
+    const worth = `<p class="note" style="margin:0 0 6px">Now worth: ${now > 0 ? `<b style="color:var(--ink)">${esc(EL.exDiv(now))}</b> (${goodN(it)} nice-to-have${goodN(it) === 1 ? '' : 's'})` : 'nothing yet (needs ' + MUST.filter(k => !hasT(it, k)).map(k => esc(label(k))).join(', ') + ')'}</p>`;
+    if (now > 0 && now >= net) { stop = true; verdict = `${worth}<b style="color:var(--good)">Sell it now.</b> Going on is worth less on average (${esc(EL.exDiv(Math.max(0, net)))}).` }
+    else if (net <= 0) { stop = true; verdict = `${worth}<b style="color:var(--bad)">Throw it away.</b> From here it costs more than it's likely to sell for.` }
+    else verdict = `${worth}<b style="color:var(--good)">Keep going.</b> Worth about ${esc(EL.exDiv(net))} on average after costs.` }
   if (!d) { box.innerHTML = `<div class="res" style="margin-bottom:12px"><div class="body" style="padding-top:12px">${head}<p>${verdict}</p>${restartBtn}</div></div>`; bindGuide(); return }
   const nm = stepName(d), price = nm.all.reduce((a, n) => a + (px(n) || 0), 0), od = stepOdds(d, it);
   const marks = d.a === 'forge' ? `<ul class="pl">${Object.entries(d.om.marks).map(([i, m]) => `<li>${m === 'blood' ? `${esc(vial())} on` : `${esc(FORGE[forgeKind()].mark[2])} on`} ${esc(label(it.mods[i].k))}</li>`).join('')}</ul>` : '';
@@ -757,7 +799,7 @@ function renderGuide() {
 }
 function bindGuide(d, s2) {
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
-  on('g-stop', () => { GUIDE = null; renderGuide() });
+  on('g-stop', () => { GUIDE = null; evClear(); renderGuide() });
   const bpi = $('g-bp'); if (bpi && GUIDE?.rt?.cfg?.buy) bpi.onchange = () => { store.set('bp:' + B.name + '|' + GUIDE.rt.cfg.buy, +bpi.value || 0); renderGuide() };
   on('g-restart', () => { GUIDE.tries++; GUIDE.st = {}; GUIDE.log = []; GUIDE.stack = []; resetBench(); if (GUIDE.start) { ITEM = clone(GUIDE.start); renderBench() } renderGuide() });
   on('g-undo', () => { const h = GUIDE.stack.pop(); if (!h) return; ITEM = h.item; SPENT = h.spent; GUIDE.st = h.st; GUIDE.log.length = h.log; renderBench(); renderGuide() });

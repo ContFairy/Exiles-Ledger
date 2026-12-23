@@ -90,7 +90,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label for="league">League</label><select id="league" aria-label="League"></select>
   <p id="feedline" class="note" style="margin-top:8px">Loading prices…</p>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 59 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
+  <p class="note" style="margin-top:14px">Version 60 · Dec 22 · Don't like the new layout? <a href="classic/" style="color:var(--gold)">Open the classic layout</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -230,7 +230,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <div id="pf-rec"></div>
   <details class="raw" style="margin-top:14px"><summary>How this is worked out</summary>
     <ul class="pl">
-      <li><b>Sells for:</b> the 3rd cheapest of the cheapest online listings with these mods, checked on the trade site every 3 hours. Listings aren't sales, so treat it as a ceiling.</li>
+      <li><b>Sells for:</b> the 3rd cheapest instant-buyout listing with these mods, checked every 3 hours. Treat it as a ceiling.</li>
       <li><b>Cost to finish:</b> the cheapest plan the crafter found, run 500 times at today's currency prices, including the tries that fail. If the plan buys a base, every try needs a new base.</li>
       <li><b>Risk:</b> what an unlucky run costs (enough tries to be 90% sure of one success) vs the sell price. Low: even that still pays. High: it costs over twice the sell price.</li>
       <li>Failed crafts usually still sell for something. That isn't counted, so profit leans low.</li>

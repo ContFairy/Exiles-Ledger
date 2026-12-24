@@ -99,7 +99,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Colors</label>
   <div class="themes" id="themes"><button data-th="violet"><i style="background:#0e0f1c"></i><i style="background:#1b1d33"></i><i style="background:#aca6ff"></i><span>Violet</span></button><button data-th="blood"><i style="background:#130c0d"></i><i style="background:#251719"></i><i style="background:#f2686a"></i><span>Blood red</span></button></div>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 76 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 77 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -228,6 +228,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <div data-pp="start">
     <div id="st-list"><h2 class="q">What should I craft?</h2>
       <p class="lead">Buy plain white items, use two orbs on each, and sell the lucky ones.</p>
+      <div class="ask" style="margin-top:0">How much can you afford to lose?</div><div class="seg on" id="st-bud"></div>
       <div id="st-out"><div class="prog" role="status">Working out what pays…</div></div></div>
     <div class="wiz" id="wz-st" hidden>
       <div class="steps"></div>
@@ -680,6 +681,23 @@ $('gear').onclick=()=>$('sheet').classList.add('on');
 const setTheme=t=>{document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='blood'?'#130c0d':'#0e0f1c';store.set('theme',t);document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t))};
 document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));setTheme(store.get('theme','violet')==='blood'?'blood':'violet');
 document.addEventListener('click',e=>{if(e.target.matches('.sheet')||e.target.closest('[data-close]'))e.target.closest('.sheet').classList.remove('on')});
+// swipe a bottom sheet down to close it; the page behind never moves
+{let R=null;
+  const start=e=>{const root=e.target.closest?.('.sheet.on,.cs-wrap');if(!root||e.touches.length>1){R=null;return}
+    const card=root.querySelector('.card,.cs-sheet'),inList=e.target.closest('.cs-list'),sc=root.matches('.sheet')?card:inList;
+    R={root,card,sc,on:card.contains(e.target),y:e.touches[0].clientY,x:e.touches[0].clientX,t:Date.now(),mode:'',dy:0}};
+  const move=e=>{if(!R||!R.root.isConnected)return;const dy=e.touches[0].clientY-R.y,dx=e.touches[0].clientX-R.x;
+    if(!R.mode){if(Math.abs(dy)<4&&Math.abs(dx)<4)return;
+      const can=R.sc&&R.sc.scrollHeight>R.sc.clientHeight+1;
+      R.mode=R.on&&dy>0&&dy>Math.abs(dx)&&!(can&&R.sc.scrollTop>0)?'drag':R.on&&can?'scroll':'block'}
+    if(R.mode==='scroll')return;if(e.cancelable)e.preventDefault();
+    if(R.mode==='drag'){R.dy=Math.max(0,dy);R.card.style.animation='none';R.card.style.transition='none';R.card.style.transform=`translateY(${R.dy}px)`}};
+  const end=()=>{if(!R)return;const {root,card,dy,t,mode}=R;R=null;if(mode!=='drag')return;
+    const go=dy>90||dy>30&&dy/(Date.now()-t)>.5;card.style.transition='transform .2s ease-out';card.style.transform=go?'translateY(100%)':'';
+    setTimeout(()=>{if(go){if(root.matches('.sheet'))root.classList.remove('on');else root.querySelector('[data-x]')?.click()}
+      if(!go||root.matches('.sheet'))card.style.transition=card.style.transform=card.style.animation=''},go?190:210)};
+  document.addEventListener('touchstart',start,{passive:true});document.addEventListener('touchmove',move,{passive:false});
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)}
 // ---------- one step at a time: progress bar on top, one pane showing, Back / Next pinned at the bottom
 const wizard=(el,labels,h)=>{
   const panes=[...el.querySelectorAll(':scope>.pane')],bar=el.querySelector('.steps'),back=el.querySelector('.back'),next=el.querySelector('.next');
@@ -1396,24 +1414,36 @@ async function stRun(){
   if(!ST){const g=f=>fetch('data/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);[ST,STP]=await Promise.all([g('hits.json'),g('hitprices.json')])}
   if(!ST||!STP){ST=null;el.innerHTML='<p class="lead">Prices are not in yet. Try again in a bit.</p>';return}
   // asking prices run high, so every sale is counted at 80%. Rolls with under 5 for sale don't count toward profit
-  const out=[];for(const b of ST){const white=fair(STP.w[b.id]);if(white==null)continue;
-    const val=b.hits.map(h=>{const d=STP.h[h.id];return d&&d.n>=5?(fair(d)||0)*.8:0});
+  // rolls whose odds are only estimated count at half: a wrong guess there makes a loser look like a winner
+  const guess=(b,h)=>{const B=G.byName[b.base.toLowerCase()],P=G.wp[B.page],T=craftTags(B);return h.need.some(([k,l])=>G.mods.some(m=>m.t+'|'+m.group===k&&m.lvl>=l&&wtm(m,T)>0&&(P?.w[m.i]==null||P.e.includes(m.i))))};
+  STALL=[];for(const b of ST){const white=fair(STP.w[b.id]);if(white==null)continue;
+    const val=b.hits.map(h=>{const d=STP.h[h.id];return d&&d.n>=5?(fair(d)||0)*.8:0}),est=b.hits.map(h=>guess(b,h));
     const rolls=CRAFT_ROLL(b);if(!rolls)continue;
-    const best=rolls.map(r=>{const cost=white+r.cost,O=r.out.map(([m,p])=>[Math.max(0,...val.map((v,i)=>m>>i&1?v:0)),p,m]);return {...r,cost,O,ev:O.reduce((a,[v,p])=>a+(v>=cost?v*p:0),0)-cost}}).sort((a,c)=>c.ev-a.ev)[0];if(!best)continue;
-    const hits=b.hits.map((h,i)=>({...h,v:val[i],ask:fair(STP.h[h.id]),n:STP.h[h.id]?.n||0,p:best.O.reduce((a,[,p,m])=>a+(m>>i&1?p:0),0)})).filter(h=>h.v>=best.cost&&h.p>0).sort((a,c)=>c.v-a.v);
+    STALL.push({...b,white,val,est,rolls:rolls.map(r=>{const cost=white+r.cost,O=r.out.map(([m,p])=>{const [v,i]=val.reduce((a,v,i)=>m>>i&1&&v>a[0]?[v,i]:a,[0,-1]);return [v,i>=0&&est[i]?p/2:p,m]});return {...r,cost,O,ev:O.reduce((a,[v,p])=>a+(v>=cost?v*p:0),0)-cost}})})}
+  stPick()}
+// for a budget, the orbs that give each base the best chance to finish ahead (100 tries at most: nobody rolls more in one go)
+let STALL=[],STB$=store.get('stBud',150);
+const stBuds=()=>[50,150,LG?.divine||300,(LG?.divine||300)*5];
+function stPick(){const B=stBuds(),bi=Math.max(0,B.findIndex(x=>x===STB$)),bud=B[STB$===150?1:bi];
+  $('st-bud').innerHTML=['50 ex','150 ex','1 div','5 div'].map((t,i)=>`<button data-b="${i}" aria-selected="${B[i]===bud}">${t}</button>`).join('');
+  $('st-bud').querySelectorAll('button').forEach(b=>b.onclick=()=>{STB$=B[+b.dataset.b];store.set('stBud',STB$);stPick()});
+  const out=[];for(const b of STALL){
+    const T=b.rolls.map(r=>{const n=Math.min(100,Math.floor(bud/r.cost));return {r,n,a:n>=5&&r.ev>0?stAhead({best:r},n,900):0}}).sort((x,y)=>y.a-x.a||y.r.ev-x.r.ev)[0],best=T.r;
+    const hits=b.hits.map((h,i)=>({...h,v:b.val[i],est:b.est[i],ask:fair(STP.h[h.id]),n:STP.h[h.id]?.n||0,p:best.O.reduce((a,[,p,m])=>a+(m>>i&1?p:0),0)})).filter(h=>h.v>=best.cost&&h.p>0).sort((a,c)=>c.v-a.v);
     if(!hits.length)continue;const pay=best.O.reduce((a,[v,p])=>a+(v>=best.cost?p:0),0);
-    out.push({...b,white,best,hits,pay,aim:hits.reduce((a,h)=>h.v*h.p>a.v*a.p?h:a)})}
-  STB=out.sort((a,b)=>b.best.ev-a.best.ev);stDraw()}
+    out.push({...b,best,hits,pay,n:T.n,ahead:T.a,aim:hits.reduce((a,h)=>h.v*h.p>a.v*a.p?h:a)})}
+  STB=out.sort((a,b)=>b.ahead-a.ahead||b.best.ev-a.best.ev);stDraw()}
 // chance to end a batch ahead: play the batch many times
-const stAhead=(b,n)=>{let ok=0;const N=3000,O=b.best.O.filter(o=>o[0]>=b.best.cost),C=b.best.cost*n;for(let k=0;k<N;k++){let s=0;for(let i=0;i<n;i++){let r=Math.random();for(const [v,p] of O){r-=p;if(r<0){s+=v;break}}}if(s>=C)ok++}return ok/N};
+const stAhead=(b,n,N=3000)=>{let ok=0;const O=b.best.O.filter(o=>o[0]>=b.best.cost),C=b.best.cost*n;for(let k=0;k<N;k++){let s=0;for(let i=0;i<n;i++){let r=Math.random();for(const [v,p] of O){r-=p;if(r<0){s+=v;break}}}if(s>=C)ok++}return ok/N};
 function stDraw(){const el=$('st-out');if(!STB.length){el.innerHTML='<p class="lead">No prices yet. Try again in a bit.</p>';return}
-  const hrs=Math.round((Date.now()-Date.parse(STP.updated))/36e5),win=STB.filter(b=>b.best.ev>0),rest=STB.filter(b=>b.best.ev<=0);
-  const card=b=>`<button class="pc" data-st="${b.id}"><span><b>${esc(b.base)}</b><small>${esc(exDiv(b.best.cost))} a try · ${oneIn(b.pay)} worth selling</small><small>Aim for: ${esc(nice1(b.aim.txt))}, ${esc(exDiv(b.aim.v))}</small></span><span class="cost" style="color:${b.best.ev>0?'var(--good)':'var(--bad)'}">${b.best.ev>0?'+':'−'}${esc(exDiv(Math.abs(b.best.ev)))}</span></button>`;
-  el.innerHTML=`${win.length?`<h4 class="mh"><span>Pays on average</span><span>per try</span></h4><div class="pcs">${win.map(card).join('')}</div>`:'<p class="lead">Nothing pays on average right now.</p>'}
-    ${rest.length?`<details class="fold" ${win.length?'':'open'}><summary>Loses money right now</summary><div class="pcs" style="margin-top:4px">${rest.map(card).join('')}</div></details>`:''}
+  const hrs=Math.round((Date.now()-Date.parse(STP.updated))/36e5),win=STB.filter(b=>b.ahead>0),rest=STB.filter(b=>!b.ahead);
+  const card=(b,i)=>`<button class="pc" data-st="${b.id}"><span><b>${i===0?'Best pick: ':''}${esc(b.base)}</b><small>${b.n} tries at ${esc(exDiv(b.best.cost))} each</small><small>Aim for: ${esc(nice1(b.aim.txt))}, ${esc(exDiv(b.aim.v))}</small>${b.aim.est?'<small>Odds are a guess, counted at half</small>':''}</span><span class="cost">${Math.round(b.ahead*100)}%</span></button>`;
+  const lose=b=>`<div class="sc" style="margin-top:8px"><div class="n"><span>${esc(b.base)}</span><span>${esc(exDiv(b.best.cost))} a try</span></div><p style="margin:0">${b.best.ev>0?'Needs a bigger budget.':'Loses money on average.'}</p></div>`;
+  el.innerHTML=`${win.length?`<h4 class="mh"><span>Craft this</span><span>chance to profit</span></h4><div class="pcs">${win.slice(0,4).map(card).join('')}</div>${win[0].ahead<.5?`<p class="note" style="font-size:15px">You'll probably lose it at this budget. The wins are big but rare.</p>`:''}`:'<p class="lead">Nothing pays at this budget right now.</p>'}
+    ${rest.length?`<details class="fold"><summary>Skip these</summary><div>${rest.map(lose).join('')}</div></details>`:''}
     <p class="note">Sales counted at 80% of asking price. Checked ${hrs<1?'under an hour':hrs+' h'} ago.</p>`;
   el.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>stOpen(STB.find(b=>b.id===x.dataset.st)))}
-function stOpen(b){STW.b=b;STH=null;$('st-list').hidden=true;$('wz-st').hidden=false;stBuy();
+function stOpen(b){STW.b=b;STH=null;STN=b.n;$('st-list').hidden=true;$('wz-st').hidden=false;stBuy();
   $('st-2').innerHTML=`<h2 class="q">Use two orbs on each</h2>
     <div class="sc"><div class="n"><span>First</span><span>${esc(exDiv(PX[b.best.orbs[0]]))}</span></div><div class="u">${esc(b.best.orbs[0])}</div><p>Turns the white item blue and adds one mod.</p></div>
     <div class="sc" style="margin-top:10px"><div class="n"><span>Then</span><span>${esc(exDiv(PX[b.best.orbs[1]]))}</span></div><div class="u">${esc(b.best.orbs[1])}</div><p>Adds a second mod.</p></div>
@@ -1428,7 +1458,7 @@ function stBuy(){const b=STW.b,tot=b.best.cost*STN,any=1-(1-b.pay)**STN;
   $('st-1').innerHTML=`<h2 class="q">Buy white ${esc(b.base)}s</h2>
     <div class="sc"><p>Item level <b>${b.ilvl} or higher</b>, about <b>${esc(exDiv(b.white))}</b> each. Below that the best rolls can't appear.</p>
       <a class="btn" href="${esc(stQ(b))}" target="_blank" rel="noopener" style="margin-top:14px">Find them on trade</a></div>
-    <div class="ask">How many?</div><div class="seg on">${[5,10,20,50].map(n=>`<button data-n="${n}" aria-selected="${n===STN}">${n}</button>`).join('')}</div>
+    <div class="ask">How many?</div><div class="seg on">${[...new Set([5,10,20,50,b.n])].filter(n=>n<=Math.max(b.n,20)).sort((x,y)=>x-y).slice(-4).map(n=>`<button data-n="${n}" aria-selected="${n===STN}">${n}</button>`).join('')}</div>
     <div class="kv2" style="margin-top:0"><div>Total with orbs<b>${esc(exDiv(tot))}</b></div><div>Get at least one good roll<b>${Math.round(any*100)}%</b></div><div>End up ahead<b>${Math.round(stAhead(b,STN)*100)}%</b></div><div>Average result<b style="color:${b.best.ev>0?'var(--good)':'var(--bad)'}">${b.best.ev>0?'+':'−'}${esc(exDiv(Math.abs(b.best.ev*STN)))}</b></div></div>
     <p class="note" style="font-size:15px">Only spend what you can lose. One big hit pays for many misses.</p>`;
   $('st-1').querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{STN=+x.dataset.n;stBuy()})}

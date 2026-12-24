@@ -130,10 +130,10 @@ const side = k => k[1];
 
 // ---------- item model
 const newItem = () => ({ r: 'n', mods: [] }); // r: n normal, m magic, r rare
-const clone = it => ({ r: it.r, mods: it.mods.map(x => ({ ...x })), hid: it.hid ? { ...it.hid } : null, corr: it.corr, ...(it.hidQ?.length ? { hidQ: it.hidQ.map(h => ({ ...h })) } : {}) });
+const clone = it => ({ r: it.r, mods: it.mods.map(x => ({ ...x })), hid: it.hid ? { ...it.hid } : null, corr: it.corr, ...(it.xs ? { xs: it.xs } : {}), ...(it.hidQ?.length ? { hidQ: it.hidQ.map(h => ({ ...h })) } : {}) });
 const cnt = (it, s) => it.mods.filter(x => side(x.k) === s).length + (it.hid && it.hid.s === s ? 1 : 0);
 const cap = it => it.r === 'r' ? 3 : it.r === 'm' ? 1 : 0;
-const open = (it, s) => cnt(it, s) < cap(it);
+const open = (it, s) => cnt(it, s) < cap(it) + (it.xs === s && it.r === 'r' ? 1 : 0); // xs: a rune gave it one more slot (game only)
 function tagsOn(it) { const s = new Set(); for (const x of it.mods) for (const m of tiersOf(x.k)) (m.tags || []).forEach(t => s.add(t)); return s }
 function pool(it, o = {}) {
   const il = ILVL(), minL = o.minL || 0, groups = new Set(it.mods.map(x => groupOf(x.k)));
@@ -668,7 +668,7 @@ const withBase = (name, ilvl, f, rune) => { const base = G.bases.find(x => x.nam
   try { $('c-ilvl').value = ilvl; if ($('c-frombench')) $('c-frombench').checked = false; setup(base, rune || ''); return f(base) }
   finally { $('c-ilvl').value = sv.il; if ($('c-frombench')) $('c-frombench').checked = sv.fb; MUST = sv.m; NEED_OVR = sv.n; NICE = sv.nice; if (sv.b) setup(sv.b); TGT = sv.tgt } };
 // the crafting game (game.js) rolls with the same engine and odds as the planner
-window.CRAFT_SIM = (name, ilvl, f) => withBase(name, ilvl, b => f({ cls: b.cls, ACT, ESS, NG, pool, open, label, tiersOf, tierNo, tierLetter, clone, removable, side, groupOf, revealOptions, applyReveal, MINL, availIdx, WPN }));
+window.CRAFT_SIM = (name, ilvl, f, rune) => withBase(name, ilvl, b => f({ cls: b.cls, ACT, ESS, NG, pool, open, label, tiersOf, tierNo, tierLetter, clone, removable, side, groupOf, revealOptions, applyReveal, MINL, availIdx, WPN }), rune);
 window.CRAFT_BASES = () => { const o = []; for (const t of Object.keys(BY).sort()) for (const su in BY[t]) for (const b of [...BY[t][su]].sort((a, b) => b.req - a.req)) if (b.cls !== 'Jewel') o.push({ name: b.name, type: t, sub: su === '—' ? '' : su, req: b.req }); return o };
 const availIdx = k => tiersOf(k).map((m, i) => m.lvl <= ILVL() ? i : -1).filter(i => i >= 0);
 // every normal mod the base can roll at this item level, best rollable tier, and an S–F letter for how much buyers want it

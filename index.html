@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 87 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 88 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -644,6 +644,8 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .pr details summary,.dock details summary{padding:10px 0!important;margin:0!important;color:var(--ink)!important;font-weight:600}
 .drop:has(~#r-price .res),.drop:has(~#r-rem .res){min-height:0;padding:10px 14px}.drop:has(~#r-price .res) .hint,.drop:has(~#r-rem .res) .hint{display:none}.drop:has(~#r-price .res) svg,.drop:has(~#r-rem .res) svg{width:30px;height:30px}
 /* Last Exalt */
+.gm-ex{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--dim)}.gm-ex span{display:flex;align-items:center;gap:6px}.gm-ex i,.gm-sk i{width:14px;height:14px;border-radius:50%;border:2px solid var(--dim);flex:none}.gm-ex i.on,.gm-sk i.on{background:var(--uniq);border-color:var(--uniq)}
+.gm-sk{display:grid;gap:8px}.gm-sk button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:none;color:inherit;font:inherit}.gm-sk button[aria-pressed=true]{border-color:var(--gold)}.gm-sk b,.gm-sk small{display:block}.gm-sk small{color:var(--dim);font-size:14px}.gm-no .pcs{display:grid}[data-rune] .cost,[data-rune] .cost small{text-align:right}
 .gm-no{margin:14px 0 4px;font-size:14px;color:var(--mut,var(--dim))}.gm-no summary{padding:10px 0;cursor:pointer}.gm-no div{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.gm-no span{text-align:right}
 
 .gm-top{position:sticky;top:calc(env(safe-area-inset-top) + var(--ab,56px));z-index:15;display:flex;justify-content:space-between;align-items:flex-end;margin:0 -18px;padding:4px 18px 6px;background:var(--bg)}.gm-top small,.gm-off small{display:block;color:var(--dim);font-size:14px}.gm-top b{font:700 34px/1 var(--fh)}.gm-top .r,.gm-off .r{text-align:right}

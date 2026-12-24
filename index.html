@@ -99,7 +99,10 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Colors</label>
   <div class="themes" id="themes"><button data-th="violet"><i style="background:#0e0f1c"></i><i style="background:#1b1d33"></i><i style="background:#aca6ff"></i><span>Violet</span></button><button data-th="blood"><i style="background:#130c0d"></i><i style="background:#251719"></i><i style="background:#f2686a"></i><span>Blood red</span></button></div>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 78 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <label>Your data</label>
+  <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
+  <p class="note">Game progress, favourites and settings live only on this phone.</p>
+  <p class="note" style="margin-top:14px">Version 79 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -375,6 +378,8 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <div id="ow-l"></div><button class="btn" id="ow-go" style="width:100%;margin:14px 0">Find ways to improve it</button>
   <input type="search" id="ow-q" aria-label="Search mods" placeholder="Add a mod it has"><div class="mcs" id="ow-c" style="margin-top:10px"></div></div></div>
 <div class="sheet" id="sh-ess" role="dialog" aria-label="Essences"><div class="card"><div class="grab"></div><h2>Pick a mod</h2><div class="pcs" id="ge-l" style="margin-top:12px"></div></div></div>
+<div class="sheet" id="sh-curse" role="dialog" aria-label="Curses"><div class="card"><div class="grab"></div><h2>Curses</h2><div class="pcs" id="gc-l" style="margin:12px 0"></div><button class="btn" data-close style="width:100%">Done</button></div></div>
+<div class="sheet" id="sh-trophy" role="dialog" aria-label="Trophy"><div class="card"><div class="grab"></div><h2 id="gt-h"></h2><div id="gt-l" style="margin-top:12px"></div></div></div>
 <div class="sheet" id="sh-vaal" role="dialog" aria-label="Vaal Orb"><div class="card"><div class="grab"></div><h2>Vaal Orb</h2><div id="gv-l"></div><button class="btn" style="width:100%" onclick="GAME.vaal()">Do it</button><button class="btn alt" data-close style="width:100%;margin-top:10px">Not yet</button></div></div>
 <div class="sheet" id="sh-slot" role="dialog" aria-label="Item type"><div class="card"><div class="grab"></div><h2 id="sl-h"></h2><div class="slots" id="sl-l" style="margin-top:12px"></div></div></div>
 <div id="c-flash" class="toast" role="status" hidden></div>
@@ -654,7 +659,14 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .gm-tally{margin-top:12px}.gm-tally>div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;margin-top:6px;border-radius:10px;background:var(--panel);font-size:15px;animation:gmhit2 .4s backwards cubic-bezier(.2,1.5,.4,1)}.gm-tally b{color:var(--mc,var(--uniq));font-size:17px}.gm-tally .x{background:var(--sel);font-weight:700}@keyframes gmhit2{from{transform:translateX(-24px);opacity:0}}
 .gm-sale{margin-top:14px;text-align:center;font-size:17px;color:var(--dim)}.gm-sale b{display:block;font:700 46px/1 var(--fh);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.gm-mod.fresh,.gm-tally>div{animation:none}}
-#v-game .pc:disabled{opacity:.5}
+#v-game .pc:disabled,#v-game .btn:disabled{opacity:.5}
+.gm-diff{display:flex;align-items:stretch;border:2px solid var(--dc);border-radius:18px;background:var(--panel);overflow:hidden}.gm-diff>button{flex:0 0 52px;border:0;background:none;color:var(--ink);font-size:32px}.gm-diff>button:disabled{opacity:.2}.gm-diff>div{flex:1;padding:14px 0;text-align:center}.gm-diff b{display:block;font:700 30px/1.1 var(--fh);color:var(--dc)}.gm-diff small{display:block;font-size:15px;color:var(--dim)}
+.gm-slot{margin-top:10px}.gm-reel{position:relative;overflow:hidden;height:92px;border-radius:16px;background:var(--panel)}.gm-reel[hidden],.got[hidden]{display:none}.gm-reel::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--gold)}
+.strip{display:flex;height:100%;will-change:transform}.strip>div{flex:0 0 112px;margin:8px 3px;display:flex;flex-direction:column;justify-content:center;text-align:center;border-radius:12px;background:var(--bg);border-bottom:4px solid var(--mc)}.strip b{font-size:15px;line-height:1.1}.strip small{font-size:13px;color:var(--mc)}
+.got{position:relative;border:2px solid var(--mc);border-radius:18px}.got .copy{position:absolute;right:10px;top:10px;min-height:40px;background:var(--bg)}.got .gm-n{padding-right:84px}.got.pop{animation:gmpop .45s cubic-bezier(.2,1.7,.4,1)}@keyframes gmpop{from{transform:scale(.8);opacity:0}}
+.gm-wall{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gm-wall button{position:relative;padding:14px;border:2px solid var(--soft);border-radius:16px;background:var(--panel);color:var(--ink);text-align:left}.gm-wall i{position:absolute;right:12px;top:10px;font:700 18px var(--fh);color:var(--dim)}.gm-wall b{display:block;font:700 26px/1.1 var(--fh)}.gm-wall span{display:block;font-size:15px;line-height:1.2;margin-top:4px}.gm-wall em{display:flex;gap:4px;margin-top:9px}.gm-wall u{flex:1;height:5px;border-radius:3px;background:var(--mc)}
+.gm-wall .m0{border-color:#ffce5a;grid-column:1/-1}.gm-wall .m0 b{font-size:40px;color:#ffce5a}.gm-wall .m1{border-color:#c9d3e0}.gm-wall .m2{border-color:#d08a55}
+#gc-l [aria-pressed=true]{border-color:var(--bad);background:var(--sel)}.gm-sale .gm-tr{display:block;margin-top:6px;color:#ffce5a;font-weight:700}
 /* home */
 .hero{padding:0;border:0;border-radius:0;background:none}
 .bigscan{margin-top:12px;padding:18px;border-radius:18px;background:var(--gold);color:var(--ai);box-shadow:none}
@@ -1807,6 +1819,18 @@ window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX},get LG(){return LG}
 </script>
 
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>
+// backup: everything this app keeps on the phone, as one file
+{const $=i=>document.getElementById(i),say=UI.toast;try{navigator.storage?.persist?.()}catch{}
+$('bk-save').onclick=async()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('el_'))d[k]=localStorage.getItem(k)}
+  const day=new Date().toISOString().slice(0,10),f=new File([JSON.stringify({app:'exiles-ledger',v:1,day,data:d})],`exiles-ledger-${day}.json`,{type:'application/json'});
+  try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('bk-load').onclick=()=>$('bk-file').click();
+$('bk-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='exiles-ledger'||typeof j.data!=='object')throw 0;
+  const ks=Object.keys(j.data).filter(k=>/^el_\w+$/.test(k)&&typeof j.data[k]==='string');ks.forEach(k=>JSON.parse(j.data[k]));
+  if(!confirm(`Replace what's on this phone with the backup from ${String(j.day).slice(0,10)}?`))return;ks.forEach(k=>localStorage.setItem(k,j.data[k]));location.reload()}catch{say("That isn't a backup file.")}}}
+</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>

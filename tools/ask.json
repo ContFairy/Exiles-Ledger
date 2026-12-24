@@ -1,6 +1,6 @@
 {
- "Crimson Amulet": {
-  "type": "Crimson Amulet",
+ "Pearl Ring": {
+  "type": "Pearl Ring",
   "stats": [
    {
     "type": "and",
@@ -27,8 +27,8 @@
    }
   }
  },
- "Azure Amulet": {
-  "type": "Azure Amulet",
+ "Prismatic Ring": {
+  "type": "Prismatic Ring",
   "stats": [
    {
     "type": "and",
@@ -55,8 +55,8 @@
    }
   }
  },
- "Dusk Amulet": {
-  "type": "Dusk Amulet",
+ "Gold Ring": {
+  "type": "Gold Ring",
   "stats": [
    {
     "type": "and",
@@ -83,8 +83,8 @@
    }
   }
  },
- "Gloam Amulet": {
-  "type": "Gloam Amulet",
+ "Vitalic Ring": {
+  "type": "Vitalic Ring",
   "stats": [
    {
     "type": "and",
@@ -111,8 +111,8 @@
    }
   }
  },
- "Penumbra Amulet": {
-  "type": "Penumbra Amulet",
+ "Mnemonic Ring": {
+  "type": "Mnemonic Ring",
   "stats": [
    {
     "type": "and",
@@ -139,8 +139,8 @@
    }
   }
  },
- "Tenebrous Amulet": {
-  "type": "Tenebrous Amulet",
+ "Kinetic Ring": {
+  "type": "Kinetic Ring",
   "stats": [
    {
     "type": "and",
@@ -167,8 +167,8 @@
    }
   }
  },
- "Twisted Amulet": {
-  "type": "Twisted Amulet",
+ "Grasping Ring": {
+  "type": "Grasping Ring",
   "stats": [
    {
     "type": "and",
@@ -195,8 +195,8 @@
    }
   }
  },
- "Distorted Amulet": {
-  "type": "Distorted Amulet",
+ "Breach Ring": {
+  "type": "Breach Ring",
   "stats": [
    {
     "type": "and",
@@ -223,8 +223,8 @@
    }
   }
  },
- "Amber Amulet": {
-  "type": "Amber Amulet",
+ "Refined Breach Ring": {
+  "type": "Refined Breach Ring",
   "stats": [
    {
     "type": "and",
@@ -251,8 +251,8 @@
    }
   }
  },
- "Jade Amulet": {
-  "type": "Jade Amulet",
+ "Unset Ring": {
+  "type": "Unset Ring",
   "stats": [
    {
     "type": "and",
@@ -279,8 +279,8 @@
    }
   }
  },
- "Lapis Amulet": {
-  "type": "Lapis Amulet",
+ "Oneiric Ring": {
+  "type": "Oneiric Ring",
   "stats": [
    {
     "type": "and",
@@ -307,8 +307,8 @@
    }
   }
  },
- "Lunar Amulet": {
-  "type": "Lunar Amulet",
+ "Biostatic Ring": {
+  "type": "Biostatic Ring",
   "stats": [
    {
     "type": "and",
@@ -335,8 +335,8 @@
    }
   }
  },
- "Bloodstone Amulet": {
-  "type": "Bloodstone Amulet",
+ "Toxic Quiver": {
+  "type": "Toxic Quiver",
   "stats": [
    {
     "type": "and",
@@ -363,8 +363,8 @@
    }
   }
  },
- "Stellar Amulet": {
-  "type": "Stellar Amulet",
+ "Serrated Quiver": {
+  "type": "Serrated Quiver",
   "stats": [
    {
     "type": "and",
@@ -391,8 +391,8 @@
    }
   }
  },
- "Solar Amulet": {
-  "type": "Solar Amulet",
+ "Primed Quiver": {
+  "type": "Primed Quiver",
   "stats": [
    {
     "type": "and",
@@ -419,8 +419,8 @@
    }
   }
  },
- "Pearlescent Amulet": {
-  "type": "Pearlescent Amulet",
+ "Penetrating Quiver": {
+  "type": "Penetrating Quiver",
   "stats": [
    {
     "type": "and",
@@ -447,8 +447,8 @@
    }
   }
  },
- "Gold Amulet": {
-  "type": "Gold Amulet",
+ "Volant Quiver": {
+  "type": "Volant Quiver",
   "stats": [
    {
     "type": "and",
@@ -475,8 +475,8 @@
    }
   }
  },
- "Corona Amulet": {
-  "type": "Corona Amulet",
+ "Visceral Quiver": {
+  "type": "Visceral Quiver",
   "stats": [
    {
     "type": "and",
@@ -503,8 +503,8 @@
    }
   }
  },
- "Lament Amulet": {
-  "type": "Lament Amulet",
+ "Glorious Plate": {
+  "type": "Glorious Plate",
   "stats": [
    {
     "type": "and",
@@ -531,8 +531,8 @@
    }
   }
  },
- "Portent Amulet": {
-  "type": "Portent Amulet",
+ "Conqueror Plate": {
+  "type": "Conqueror Plate",
   "stats": [
    {
     "type": "and",
@@ -559,8 +559,8 @@
    }
   }
  },
- "Absent Amulet": {
-  "type": "Absent Amulet",
+ "Ornate Plate": {
+  "type": "Ornate Plate",
   "stats": [
    {
     "type": "and",
@@ -587,8 +587,8 @@
    }
   }
  },
- "Rawhide Belt": {
-  "type": "Rawhide Belt",
+ "Utzaal Cuirass": {
+  "type": "Utzaal Cuirass",
   "stats": [
    {
     "type": "and",
@@ -615,8 +615,8 @@
    }
   }
  },
- "Linen Belt": {
-  "type": "Linen Belt",
+ "Warlord Cuirass": {
+  "type": "Warlord Cuirass",
   "stats": [
    {
     "type": "and",
@@ -643,8 +643,8 @@
    }
   }
  },
- "Wide Belt": {
-  "type": "Wide Belt",
+ "Revered Vestments": {
+  "type": "Revered Vestments",
   "stats": [
    {
     "type": "and",
@@ -671,8 +671,8 @@
    }
   }
  },
- "Long Belt": {
-  "type": "Long Belt",
+ "Corvus Mantle": {
+  "type": "Corvus Mantle",
   "stats": [
    {
     "type": "and",
@@ -699,8 +699,8 @@
    }
   }
  },
- "Plate Belt": {
-  "type": "Plate Belt",
+ "Conjurer Mantle": {
+  "type": "Conjurer Mantle",
   "stats": [
    {
     "type": "and",
@@ -727,8 +727,8 @@
    }
   }
  },
- "Ornate Belt": {
-  "type": "Ornate Belt",
+ "Death Mantle": {
+  "type": "Death Mantle",
   "stats": [
    {
     "type": "and",
@@ -755,8 +755,8 @@
    }
   }
  },
- "Invoking Belt": {
-  "type": "Invoking Belt",
+ "Seastorm Mantle": {
+  "type": "Seastorm Mantle",
   "stats": [
    {
     "type": "and",
@@ -783,8 +783,8 @@
    }
   }
  },
- "Sinew Belt": {
-  "type": "Sinew Belt",
+ "Heroic Armour": {
+  "type": "Heroic Armour",
   "stats": [
    {
     "type": "and",
@@ -811,8 +811,8 @@
    }
   }
  },
- "Forking Belt": {
-  "type": "Forking Belt",
+ "Dastard Armour": {
+  "type": "Dastard Armour",
   "stats": [
    {
     "type": "and",
@@ -839,8 +839,8 @@
    }
   }
  },
- "Mail Belt": {
-  "type": "Mail Belt",
+ "Tournament Mail": {
+  "type": "Tournament Mail",
   "stats": [
    {
     "type": "and",
@@ -867,8 +867,8 @@
    }
   }
  },
- "Stalking Belt": {
-  "type": "Stalking Belt",
+ "Shrouded Mail": {
+  "type": "Shrouded Mail",
   "stats": [
    {
     "type": "and",
@@ -895,8 +895,8 @@
    }
   }
  },
- "Double Belt": {
-  "type": "Double Belt",
+ "Overclad Armour": {
+  "type": "Overclad Armour",
   "stats": [
    {
     "type": "and",
@@ -923,8 +923,8 @@
    }
   }
  },
- "Heavy Belt": {
-  "type": "Heavy Belt",
+ "Thane Mail": {
+  "type": "Thane Mail",
   "stats": [
    {
     "type": "and",
@@ -951,8 +951,8 @@
    }
   }
  },
- "Utility Belt": {
-  "type": "Utility Belt",
+ "Sacrificial Regalia": {
+  "type": "Sacrificial Regalia",
   "stats": [
    {
     "type": "and",
@@ -979,8 +979,8 @@
    }
   }
  },
- "Fine Belt": {
-  "type": "Fine Belt",
+ "Grasping Mail": {
+  "type": "Grasping Mail",
   "stats": [
    {
     "type": "and",
@@ -1007,8 +1007,8 @@
    }
   }
  },
- "Iron Ring": {
-  "type": "Iron Ring",
+ "Havoc Raiment": {
+  "type": "Havoc Raiment",
   "stats": [
    {
     "type": "and",
@@ -1035,8 +1035,8 @@
    }
   }
  },
- "Lazuli Ring": {
-  "type": "Lazuli Ring",
+ "Arcane Raiment": {
+  "type": "Arcane Raiment",
   "stats": [
    {
     "type": "and",
@@ -1063,8 +1063,8 @@
    }
   }
  },
- "Abyssal Signet": {
-  "type": "Abyssal Signet",
+ "Flowing Raiment": {
+  "type": "Flowing Raiment",
   "stats": [
    {
     "type": "and",
@@ -1091,8 +1091,8 @@
    }
   }
  },
- "Two-Stone Ring": {
-  "type": "Two-Stone Ring",
+ "Enlightened Robe": {
+  "type": "Enlightened Robe",
   "stats": [
    {
     "type": "and",
@@ -1119,8 +1119,8 @@
    }
   }
  },
- "Dusk Ring": {
-  "type": "Dusk Ring",
+ "Sacramental Robe": {
+  "type": "Sacramental Robe",
   "stats": [
    {
     "type": "and",
@@ -1147,8 +1147,8 @@
    }
   }
  },
- "Gloam Ring": {
-  "type": "Gloam Ring",
+ "Feathered Raiment": {
+  "type": "Feathered Raiment",
   "stats": [
    {
     "type": "and",
@@ -1175,8 +1175,8 @@
    }
   }
  },
- "Penumbra Ring": {
-  "type": "Penumbra Ring",
+ "Exquisite Vest": {
+  "type": "Exquisite Vest",
   "stats": [
    {
     "type": "and",
@@ -1203,8 +1203,8 @@
    }
   }
  },
- "Tenebrous Ring": {
-  "type": "Tenebrous Ring",
+ "Swiftstalker Coat": {
+  "type": "Swiftstalker Coat",
   "stats": [
    {
     "type": "and",
@@ -1231,8 +1231,8 @@
    }
   }
  },
- "Ruby Ring": {
-  "type": "Ruby Ring",
+ "Belted Coat": {
+  "type": "Belted Coat",
   "stats": [
    {
     "type": "and",
@@ -1259,8 +1259,8 @@
    }
   }
  },
- "Sapphire Ring": {
-  "type": "Sapphire Ring",
+ "Adorned Coat": {
+  "type": "Adorned Coat",
   "stats": [
    {
     "type": "and",
@@ -1287,8 +1287,8 @@
    }
   }
  },
- "Topaz Ring": {
-  "type": "Topaz Ring",
+ "Wyrmscale Coat": {
+  "type": "Wyrmscale Coat",
   "stats": [
    {
     "type": "and",
@@ -1315,8 +1315,8 @@
    }
   }
  },
- "Amethyst Ring": {
-  "type": "Amethyst Ring",
+ "Corsair Coat": {
+  "type": "Corsair Coat",
   "stats": [
    {
     "type": "and",
@@ -1343,8 +1343,8 @@
    }
   }
  },
- "Emerald Ring": {
-  "type": "Emerald Ring",
+ "Reckoner Jacket": {
+  "type": "Reckoner Jacket",
   "stats": [
    {
     "type": "and",

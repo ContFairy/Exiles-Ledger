@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 93 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 94 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -295,7 +295,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
     <div class="flds">
       <div><label for="c-sub">Type</label><select id="c-sub"></select></div>
       <div><label for="c-ilvl">Item level</label><input type="number" id="c-ilvl" inputmode="numeric" min="1" max="100" value="82"></div>
-      <div class="w"><label for="c-base">Base</label><div style="display:flex;gap:8px"><select id="c-base" style="flex:1"></select><button class="star" id="c-fav" aria-label="Save as favourite">☆</button></div></div>
+      <div class="w"><label for="c-base">Base</label><div style="display:flex;gap:8px"><select id="c-base" style="flex:1"></select><button class="star" id="c-fav" aria-label="Save as favourite">☆</button></div><div class="gm-imp" id="c-imp"></div></div>
       <div class="w" id="c-runerow" hidden><label for="c-rune">Rune that unlocks mods</label><select id="c-rune"></select></div>
     </div>
   </div>
@@ -645,6 +645,7 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .pr details summary,.dock details summary{padding:10px 0!important;margin:0!important;color:var(--ink)!important;font-weight:600}
 .drop:has(~#r-price .res),.drop:has(~#r-rem .res){min-height:0;padding:10px 14px}.drop:has(~#r-price .res) .hint,.drop:has(~#r-rem .res) .hint{display:none}.drop:has(~#r-price .res) svg,.drop:has(~#r-rem .res) svg{width:30px;height:30px}
 /* Last Exalt */
+.gm-imp{margin-top:10px;font-size:15px;line-height:1.35;color:var(--dim)}.gm-imp:empty{display:none}.gm-item .gm-imp{padding-bottom:9px;border-bottom:1px solid var(--line)}
 #coin{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 28px);background:radial-gradient(circle at 50% 56%,#1d1a2e 0,#07070d 62%);color:#f3f0ff;animation:fadein .3s;overflow:hidden}
 #coin::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 120px 30px #ff2a2a;opacity:0;pointer-events:none}#coin.beat::before{animation:cnbeat .5s}@keyframes cnbeat{25%{opacity:.34}}
 #coin.win{background:radial-gradient(circle at 50% 56%,#8a6410 0,#2a1d05 45%,#0b0803 80%)}#coin.lose{background:radial-gradient(circle at 50% 56%,#4a0d10 0,#160405 60%,#070203 90%);animation:lquake .5s}

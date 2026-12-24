@@ -58,7 +58,7 @@ window.CRAFT_RUNES = name => { const b = G.bases.find(x => x.name === name); ret
 const runeFlt = () => B.rune ? [{ id: 'rune.stat_' + RUNES[B.rune][3] }] : [];
 function setup(base, rune = base.rune || '') {
   if (rune && RUNES[rune]?.[2].includes(base.cls)) base = { ...base, rune, tags: new Set([...base.tags, RUNES[rune][0]]) }; else if (base.rune) base = G.byName[base.name.toLowerCase()] || base;
-  B = base; NG = {}; DG = {}; EG = {}; BG = {}; for (const x in LBL) delete LBL[x];
+  B = base; setSlots(base); NG = {}; DG = {}; EG = {}; BG = {}; for (const x in LBL) delete LBL[x];
   const ct = new Set([...base.tags].filter(t => !t.startsWith('genesis_'))); // Genesis Tree mods can't be crafted onto a normal ring or belt
   for (const m of G.mods) if (wt(m, ct) > 0) (NG['N' + m.t + '|' + m.group] ||= []).push(m);
   for (const m of G.des) if (wt(m, base.tags) > 0) (DG['D' + m.t + '|' + m.group] ||= []).push(m);
@@ -133,7 +133,9 @@ const newItem = () => ({ r: 'n', mods: [] }); // r: n normal, m magic, r rare
 const clone = it => ({ r: it.r, mods: it.mods.map(x => ({ ...x })), hid: it.hid ? { ...it.hid } : null, corr: it.corr, ...(it.xs ? { xs: it.xs } : {}), ...(it.hidQ?.length ? { hidQ: it.hidQ.map(h => ({ ...h })) } : {}) });
 const cnt = (it, s) => it.mods.filter(x => side(x.k) === s).length + (it.hid && it.hid.s === s ? 1 : 0);
 const cap = it => it.r === 'r' ? 3 : it.r === 'm' ? 1 : 0;
-const open = (it, s) => cnt(it, s) < cap(it) + (it.xs === s && it.r === 'r' ? 1 : 0); // xs: a rune gave it one more slot (game only)
+// how many of each side a rare on this base can hold: 3, unless its implicit says otherwise (Dusk Ring and friends)
+const SP = { P: 3, S: 3 }, setSlots = b => { for (const [s, w] of [['P', 'Prefix'], ['S', 'Suffix']]) SP[s] = Math.max(0, 3 + +((b.imp || '').match(new RegExp(`([+-]\\d) ${w} Modifiers? allowed`))?.[1] || 0)) };
+const open = (it, s) => cnt(it, s) < (it.r === 'r' ? SP[s] + (it.xs === s ? 1 : 0) : cap(it)); // xs: a rune gave it one more slot (game only)
 function tagsOn(it) { const s = new Set(); for (const x of it.mods) for (const m of tiersOf(x.k)) (m.tags || []).forEach(t => s.add(t)); return s }
 function pool(it, o = {}) {
   const il = ILVL(), minL = o.minL || 0, groups = new Set(it.mods.map(x => groupOf(x.k)));
@@ -180,7 +182,7 @@ const ACT = {
       it.mods.push({ k: e.key, lvl: e.mlvl, ...(e.name === 'Essence of the Breach' ? { f: 1 } : { e: 1 }) }); return [e.name, ...(e.perfect || e.corrupted ? used(om) : [])];
     } },
   frac: { name: 'Fracturing', need: it => (it.r === 'r' && it.mods.filter(x => !x.d && !x.f).length >= 4 && !it.mods.some(x => x.f)) || 'Needs a rare with 4+ fracturable mods (desecrated ones don\'t count) and nothing fractured', run(it) { const c = it.mods.filter(x => !x.d); if (!c.length) return null; rnd(c).f = 1; return ['Fracturing Orb'] } },
-  putre: { name: 'Putrefaction', lines: () => B.cls === 'Jewel' ? ['P', 'P', 'S', 'S'] : ['P', 'P', 'P', 'S', 'S', 'S'], omens: [], need: it => (it.r === 'r' && !it.corr && !it.mods.some(x => x.d) && !it.hid) || 'Needs an uncorrupted rare with no desecrated mod', run(it, t, om) {
+  putre: { name: 'Putrefaction', lines: () => B.cls === 'Jewel' ? ['P', 'P', 'S', 'S'] : [...Array(SP.P).fill('P'), ...Array(SP.S).fill('S')], omens: [], need: it => (it.r === 'r' && !it.corr && !it.mods.some(x => x.d) && !it.hid) || 'Needs an uncorrupted rare with no desecrated mod', run(it, t, om) {
       // Omen of Putrefaction: every mod is replaced by unrevealed desecrated mods (all 6 slots on gear) and the item is corrupted.
       // Reveal each at the Well of Souls: pick 1 of 3 (Omen of Abyssal Echoes: one reroll of that reveal).
       it.mods = []; it.corr = 1; const echoes = om.echoes || 0; let e = 0;
@@ -456,10 +458,10 @@ function smartPlan(cfg) {
     const hasDes = it.mods.some(x => x.d) || !!it.hid, tries = st.des || 0, maxTries = cfg.des ? 1 + (cfg.retry || 0) : 0;
     const reserve = cfg.des && cfg.fin !== 'cycle' && !hasDes && tries < maxTries ? 1 : 0;
     // 1. fill open slots toward the sides that still need a mod
-    if (!st.filled) { if (it.mods.length + (it.hid ? 1 : 0) < 6 - reserve) { const s = sideOf(it, true); const ms = missing(it).filter(k => k[0] === 'N' && side(k) === s);
+    if (!st.filled) { if (it.mods.length + (it.hid ? 1 : 0) < SP.P + SP.S - reserve) { const s = sideOf(it, true); const ms = missing(it).filter(k => k[0] === 'N' && side(k) === s);
         if (s && ms.length) { const om = { [s === 'P' ? 'sinEx' : 'dexEx']: 1 };
           if (cfg.hom) { const tg = tagsOn(it); if (tg.size && ms.some(k => tiersOf(k).some(m => (m.tags || []).some(x => tg.has(x))))) om.homEx = 1 }
-          if (cfg.gr && ms.length >= 2 && 3 - cnt(it, s) >= 2 && it.mods.length + (it.hid ? 1 : 0) + 2 <= 6 - reserve) om.grEx = 1;
+          if (cfg.gr && ms.length >= 2 && SP[s] - cnt(it, s) >= 2 && it.mods.length + (it.hid ? 1 : 0) + 2 <= SP.P + SP.S - reserve) om.grEx = 1;
           return { a: 'exalt', t, om } } } st.filled = 1 }
     if (cfg.fin === 'cycle') return cycNext(it, st);
     // 2. desecration fishing (with Omen of Light retries)
@@ -668,7 +670,9 @@ const withBase = (name, ilvl, f, rune) => { const base = G.bases.find(x => x.nam
   try { $('c-ilvl').value = ilvl; if ($('c-frombench')) $('c-frombench').checked = false; setup(base, rune || ''); return f(base) }
   finally { $('c-ilvl').value = sv.il; if ($('c-frombench')) $('c-frombench').checked = sv.fb; MUST = sv.m; NEED_OVR = sv.n; NICE = sv.nice; if (sv.b) setup(sv.b); TGT = sv.tgt } };
 // the crafting game (game.js) rolls with the same engine and odds as the planner
-window.CRAFT_SIM = (name, ilvl, f, rune) => withBase(name, ilvl, b => f({ cls: b.cls, ACT, ESS, NG, pool, open, label, tiersOf, tierNo, tierLetter, clone, removable, side, groupOf, revealOptions, applyReveal, MINL, availIdx, WPN }), rune);
+window.CRAFT_SIM = (name, ilvl, f, rune) => withBase(name, ilvl, b => f({ cls: b.cls, ACT, ESS, NG, pool, open, label, tiersOf, tierNo, tierLetter, clone, removable, side, groupOf, revealOptions, applyReveal, MINL, availIdx, WPN, slots: { ...SP } }), rune);
+// implicit lines, tidied up. Bases with a list of possible skills just say so
+window.CRAFT_IMP = name => { const b = G.byName[name.toLowerCase()], l = (b?.imp || '').split('\n').filter(Boolean), v = l.some(x => x.startsWith('{variant')); return [...l.filter(x => !x.startsWith('{variant')), ...(v ? ['Grants a random skill'] : [])] };
 window.CRAFT_BASES = () => { const o = []; for (const t of Object.keys(BY).sort()) for (const su in BY[t]) for (const b of [...BY[t][su]].sort((a, b) => b.req - a.req)) if (b.cls !== 'Jewel') o.push({ name: b.name, type: t, sub: su === '—' ? '' : su, req: b.req }); return o };
 const availIdx = k => tiersOf(k).map((m, i) => m.lvl <= ILVL() ? i : -1).filter(i => i >= 0);
 // every normal mod the base can roll at this item level, best rollable tier, and an S–F letter for how much buyers want it
@@ -744,7 +748,7 @@ const uiRune = () => $('c-rune')?.value || '';
 function fillRune(b, want) { const l = runesFor(b.cls), el = $('c-rune'); $('c-runerow').hidden = !l.length; el.innerHTML = '<option value="">None</option>' + l.map(r => `<option value="${esc(r)}">${esc(r)}: ${RUNES[r][1]} mods</option>`).join(''); el.value = l.includes(want) ? want : '' }
 const save = () => store.set('craft', { rune: uiRune(), slot: $('c-slot').value, sub: $('c-sub').value, base: $('c-base').value, ilvl: $('c-ilvl').value });
 let WANTRUNE = null;
-function onBase() { const b = curBase(); if (!b) return; OWN = null; if ($('c-frombench')) $('c-frombench').checked = false; ownBtn(); fillRune(b, WANTRUNE ?? uiRune()); setup(b, uiRune()); if (GUIDE) { GUIDE = null; renderGuide() } TGT = {}; AUTO = new Set(); NICE = new Set(); evClear(); defUI(); $('c-fav').textContent = store.get('favs', []).some(f => f.base === b.name) ? '★' : '☆'; save(); renderMods(); resetBench() }
+function onBase() { const b = curBase(); if (!b) return; OWN = null; if ($('c-frombench')) $('c-frombench').checked = false; ownBtn(); fillRune(b, WANTRUNE ?? uiRune()); setup(b, uiRune()); if (GUIDE) { GUIDE = null; renderGuide() } TGT = {}; AUTO = new Set(); NICE = new Set(); evClear(); defUI(); $('c-fav').textContent = store.get('favs', []).some(f => f.base === b.name) ? '★' : '☆'; save(); $('c-imp').innerHTML = CRAFT_IMP(b.name).map(esc).join('<br>'); renderMods(); resetBench() }
 $('c-slot').onchange = () => { fillSub(); fillBase() };
 $('c-sub').onchange = () => fillBase(); $('c-base').onchange = onBase;
 $('c-ilvl').oninput = () => { const v0 = resT(); if (v0) setRes(v0.tot); save(); renderMods(); renderBench(); $('d-res').innerHTML = '' };
@@ -781,8 +785,8 @@ function renderMods() {
   needUI(); $('go-craft').disabled = !ks.length; CW?.refresh();
 }
 $('c-tabs').onclick = e => { const b = e.target.closest('button'); if (b) { MTAB = b.dataset.t; renderMods() } };
-const sideFull = k => Object.keys(TGT).filter(x => x !== k && side(x) === side(k) && !NICE.has(x)).length >= 3;
-function setRes(tot) { for (const k in TGT) if (isV(k)) delete TGT[k]; if (!tot) return true; const ks = resKeys(tot), left = 3 - Object.keys(TGT).filter(x => side(x) === 'S' && !NICE.has(x)).length;
+const sideFull = k => Object.keys(TGT).filter(x => x !== k && side(x) === side(k) && !NICE.has(x)).length >= SP[side(k)];
+function setRes(tot) { for (const k in TGT) if (isV(k)) delete TGT[k]; if (!tot) return true; const ks = resKeys(tot), left = SP.S - Object.keys(TGT).filter(x => side(x) === 'S' && !NICE.has(x)).length;
   if (resSum(3) < tot) { flash(`The most this base can roll is about ${Math.floor(resSum(3))}%.`); return false }
   if (ks.length > left) { flash(`${tot}% needs ${ks.length} suffixes. Drop another suffix or lower it.`); return false }
   for (const k of ks) TGT[k] = 0; return true }
@@ -799,7 +803,7 @@ function addMod(k) {
   if (k[0] === 'D' && Object.keys(TGT).some(x => x[0] === 'D')) return flash('Only one desecrated mod fits on an item.');
   if (k[0] === 'B' && Object.keys(TGT).some(x => x[0] === 'B')) return flash('Only one Bloodforged mod fits on an item.');
   if (Object.keys(TGT).some(x => groupOf(x) === groupOf(k))) return flash('That mod shares a group with one you already picked.');
-  if (sideFull(k)) { NICE.add(k); flash(`Added as nice to have: there's only room for 3 ${side(k) === 'P' ? 'prefixes' : 'suffixes'}.`) }
+  if (sideFull(k)) { NICE.add(k); flash(`Added as nice to have: there's only room for ${SP[side(k)]} ${side(k) === 'P' ? 'prefix' : 'suffix'}${SP[side(k)] === 1 ? '' : 'es'}.`) }
   const il = ILVL(), ts = tiersOf(k), i = ts.findIndex(m => m.lvl <= il); TGT[k] = Math.min(ts.length - 1, i + Math.min(2, ts.filter(m => m.lvl <= il).length - 1)) }
 const dropMod = k => { delete TGT[k]; AUTO.delete(k); NICE.delete(k) };
 // tap once: must have, twice: nice to have, three times: off
@@ -812,7 +816,7 @@ function drawPicked() { const il = ILVL(), ks = Object.keys(TGT).sort((a, b) => 
     <select data-t="${esc(k)}" aria-label="Lowest tier you want">${tiersOf(k).map((m, i) => `<option value="${i}" ${m.lvl > il ? 'disabled' : ''} ${TGT[k] === i ? 'selected' : ''}>T${i + 1}+ ${m.lvl > il ? '(ilvl ' + m.lvl + ') ' : ''}${esc(tierVal(m))}</option>`).join('')}</select><button data-rm="${esc(k)}" aria-label="Remove ${esc(label(k))}">✕</button></div></div>`).join('') || (v ? '' : '<p class="note">Nothing picked.</p>') }
 $('pk-list').addEventListener('change', e => { const t = e.target; if (t.dataset.t) { TGT[t.dataset.t] = +t.value; renderMods(); renderBench() } });
 $('pk-list').addEventListener('click', e => { if (e.target.closest('[data-rres]')) { setRes(0); renderMods(); renderBench(); return } if (e.target.closest('[data-res]')) { $('sh-pick').classList.remove('on'); return openRes() } const n = e.target.closest('[data-nice]'), x = e.target.closest('[data-rm]'); if (!n && !x) return;
-  if (x) dropMod(x.dataset.rm); else { const k = n.dataset.nice; if (!NICE.has(k)) NICE.add(k); else if (sideFull(k)) return flash(`Only 3 ${side(k) === 'P' ? 'prefixes' : 'suffixes'} can be must-haves.`); else NICE.delete(k) }
+  if (x) dropMod(x.dataset.rm); else { const k = n.dataset.nice; if (!NICE.has(k)) NICE.add(k); else if (sideFull(k)) return flash(`Only ${SP[side(k)]} ${side(k) === 'P' ? 'prefix' : 'suffix'}${SP[side(k)] === 1 ? '' : 'es'} can be must-have${SP[side(k)] === 1 ? '' : 's'}.`); else NICE.delete(k) }
   renderMods(); renderBench() });
 // "Count it done when": with nice-to-haves, it's every must-have plus N of them
 function needUI() { const el = $('c-need'); if (!el) return; const cur = el.value, n = Math.min(NICE.size, 5);
@@ -935,7 +939,7 @@ $('d-go').onclick = () => {
   const want = ['d-ar', 'd-ev', 'd-es'].map((id, i) => B.def[i] ? Math.max(0, parseInt($(id).value) || 0) : 0), q = Math.max(0, Math.min(50, parseInt($('d-q').value) || 0));
   if (!want.some(x => x)) { $('d-res').innerHTML = '<div class="err">Type at least one number.</div>'; return }
   for (const k of AUTO) delete TGT[k]; AUTO = new Set();
-  const otherP = Object.keys(TGT).filter(k => side(k) === 'P').length, slots = 3 - otherP;
+  const otherP = Object.keys(TGT).filter(k => side(k) === 'P').length, slots = SP.P - otherP;
   const names = ['Armour', 'Evasion', 'Energy shield'], fmt = d => [0, 1, 2].filter(i => want[i]).map(i => `${d[i].toLocaleString()} ${names[i].toLowerCase()}`).join(' · ');
   if (slots <= 0) { $('d-res').innerHTML = '<div class="err">All 3 prefixes are already used by mods you picked. Remove one to make room for defence mods.</div>'; renderMods(); return }
   const r = solveDef(want, q, slots);
@@ -1092,7 +1096,7 @@ function playOutEV(rt, it0, st0, N, V, opened = 2) { let val = 0, spent = 0;
 // why this item can't finish any more on this route (or '' if it still can)
 function deadEnd(rt, it) { if (rt.repairs) return ''; const miss = missing(it).filter(k => k[0] === 'N');
   const blk = miss.find(k => it.mods.some(x => groupOf(x.k) === groupOf(k) && !x.e)); if (blk) return `it rolled ${label(blk)} below T${TGT[blk] + 1}, and this route has no way to take it off`;
-  for (const s of ['P', 'S']) { const n = miss.filter(k => side(k) === s).length, free = 3 - cnt(it, s); if (n > free) return `there's no ${s === 'P' ? 'prefix' : 'suffix'} room left for ${miss.filter(k => side(k) === s).map(lb).filter(uniq).join(' and ')}` }
+  for (const s of ['P', 'S']) { const n = miss.filter(k => side(k) === s).length, free = SP[s] - cnt(it, s); if (n > free) return `there's no ${s === 'P' ? 'prefix' : 'suffix'} room left for ${miss.filter(k => side(k) === s).map(lb).filter(uniq).join(' and ')}` }
   return '' }
 function stepName(d) {
   const om = Object.keys(d.om || {}).filter(k => k !== 'marks' && k !== 'echoes' && d.om[k]).map(k => OMEN[k]).concat(d.om?.echoes ? [`${d.om.echoes} ${OMEN.echo} (one per reveal)`] : []);

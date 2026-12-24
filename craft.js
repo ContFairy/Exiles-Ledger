@@ -672,7 +672,7 @@ const withBase = (name, ilvl, f, rune) => { const base = G.bases.find(x => x.nam
 // the crafting game (game.js) rolls with the same engine and odds as the planner
 window.CRAFT_SIM = (name, ilvl, f, rune) => withBase(name, ilvl, b => f({ cls: b.cls, ACT, ESS, NG, pool, open, label, tiersOf, tierNo, tierLetter, clone, removable, side, groupOf, revealOptions, applyReveal, MINL, availIdx, WPN, slots: { ...SP } }), rune);
 // implicit lines, tidied up. Bases with a list of possible skills just say so
-window.CRAFT_IMP = name => { const b = G.byName[name.toLowerCase()], l = (b?.imp || '').split('\n').filter(Boolean), v = l.some(x => x.startsWith('{variant')); return [...l.filter(x => !x.startsWith('{variant')), ...(v ? ['Grants a random skill'] : [])] };
+window.CRAFT_IMP = name => { const b = G.byName[name.toLowerCase()], l = (/(Tournament|Shrouded) Mail$/.test(b?.name) ? b.imp.replace('Fire Resistance', 'Fire, Cold or Lightning Resistance') : b?.imp || '').split('\n').filter(Boolean), v = l.some(x => x.startsWith('{variant')); return [...l.filter(x => !x.startsWith('{variant')), ...(v ? ['Grants a random skill'] : [])] };
 window.CRAFT_BASES = () => { const o = []; for (const t of Object.keys(BY).sort()) for (const su in BY[t]) for (const b of [...BY[t][su]].sort((a, b) => b.req - a.req)) if (b.cls !== 'Jewel') o.push({ name: b.name, type: t, sub: su === '—' ? '' : su, req: b.req }); return o };
 const availIdx = k => tiersOf(k).map((m, i) => m.lvl <= ILVL() ? i : -1).filter(i => i >= 0);
 // every normal mod the base can roll at this item level, best rollable tier, and an S–F letter for how much buyers want it
@@ -748,7 +748,7 @@ const uiRune = () => $('c-rune')?.value || '';
 function fillRune(b, want) { const l = runesFor(b.cls), el = $('c-rune'); $('c-runerow').hidden = !l.length; el.innerHTML = '<option value="">None</option>' + l.map(r => `<option value="${esc(r)}">${esc(r)}: ${RUNES[r][1]} mods</option>`).join(''); el.value = l.includes(want) ? want : '' }
 const save = () => store.set('craft', { rune: uiRune(), slot: $('c-slot').value, sub: $('c-sub').value, base: $('c-base').value, ilvl: $('c-ilvl').value });
 let WANTRUNE = null;
-function onBase() { const b = curBase(); if (!b) return; OWN = null; if ($('c-frombench')) $('c-frombench').checked = false; ownBtn(); fillRune(b, WANTRUNE ?? uiRune()); setup(b, uiRune()); if (GUIDE) { GUIDE = null; renderGuide() } TGT = {}; AUTO = new Set(); NICE = new Set(); evClear(); defUI(); $('c-fav').textContent = store.get('favs', []).some(f => f.base === b.name) ? '★' : '☆'; save(); $('c-imp').innerHTML = CRAFT_IMP(b.name).map(esc).join('<br>'); renderMods(); resetBench() }
+function onBase() { const b = curBase(); if (!b) return; OWN = null; if ($('c-frombench')) $('c-frombench').checked = false; ownBtn(); fillRune(b, WANTRUNE ?? uiRune()); setup(b, uiRune()); if (GUIDE) { GUIDE = null; renderGuide() } TGT = {}; AUTO = new Set(); NICE = new Set(); evClear(); defUI(); $('c-fav').textContent = store.get('favs', []).some(f => f.base === b.name) ? '★' : '☆'; save(); $('c-imp').innerHTML = CRAFT_IMP(b.name).map(esc).join('<br>') || 'No implicit'; renderMods(); resetBench() }
 $('c-slot').onchange = () => { fillSub(); fillBase() };
 $('c-sub').onchange = () => fillBase(); $('c-base').onchange = onBase;
 $('c-ilvl').oninput = () => { const v0 = resT(); if (v0) setRes(v0.tot); save(); renderMods(); renderBench(); $('d-res').innerHTML = '' };

@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 100 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 101 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -645,6 +645,7 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .pr details summary,.dock details summary{padding:10px 0!important;margin:0!important;color:var(--ink)!important;font-weight:600}
 .drop:has(~#r-price .res),.drop:has(~#r-rem .res){min-height:0;padding:10px 14px}.drop:has(~#r-price .res) .hint,.drop:has(~#r-rem .res) .hint{display:none}.drop:has(~#r-price .res) svg,.drop:has(~#r-rem .res) svg{width:30px;height:30px}
 /* Last Exalt */
+.gm-st{display:grid;gap:2px}.gm-st>div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 12px;border-radius:10px;background:var(--p2);font-size:16px;line-height:1.3}.gm-st span{min-width:0}.gm-st small{display:block;font-size:14px;color:var(--dim)}.gm-st b{flex:none;white-space:nowrap}.gm-st .t{background:var(--sel);font-weight:700}.gm-tally>[data-t]{cursor:pointer}.gm-tally>[data-t]:active{opacity:.6}
 .gl{height:19px;max-width:100%;fill:none;stroke:#62f08c;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #2fd968);overflow:visible}
 .gm-mod.seal{--mc:#3fd873;align-items:center}.gm-mod.seal .gl{flex:0 1 auto;min-width:0}.gm-mod.seal[data-h]{position:relative;cursor:pointer;animation:glyglow 2.2s ease-in-out infinite}.gm-mod.seal[data-h]::after{content:'';position:absolute;inset:-5px -12px}@keyframes glyglow{50%{opacity:.6}}
 .gm-item.des{border-radius:18px;box-shadow:inset 0 0 26px -6px #2fd96899}.gm-ab{width:15px;height:15px;margin-left:8px;fill:none;stroke:#62f08c;stroke-width:1.6;vertical-align:-1px}
@@ -654,7 +655,6 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .gm-dec.go .gm-mod{animation:glybar .01s var(--d) both}@keyframes glybar{from{border-left-color:#3fd873}}
 @media (prefers-reduced-motion:reduce){.gm-dec>button>.gl{display:none}.gm-dec.go>button{pointer-events:auto}}
 .gm-mod[data-m]{position:relative;cursor:pointer}.gm-mod[data-m]::after{content:'';position:absolute;inset:-4px -12px}.gm-mod[data-m]:active{opacity:.6}.gm-tip{margin:12px 0 0;font-size:14px;color:var(--gold)}.gm-vt{margin:4px 0 0;font:700 24px/1.2 var(--fh)}
-.gm-cl{margin:10px 0 0;font-size:14px;line-height:1.35;color:var(--bad)}
 .gm-imp{margin-top:10px;font-size:15px;line-height:1.35;color:var(--dim)}.gm-imp:empty{display:none}.gm-item .gm-imp{padding-bottom:9px;border-bottom:1px solid var(--line)}
 #coin{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 28px);background:radial-gradient(circle at 50% 56%,#1d1a2e 0,#07070d 62%);color:#f3f0ff;animation:fadein .3s;overflow:hidden}
 #coin::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 120px 30px #ff2a2a;opacity:0;pointer-events:none}#coin.beat::before{animation:cnbeat .5s}@keyframes cnbeat{25%{opacity:.34}}

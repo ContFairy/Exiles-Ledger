@@ -1,6 +1,6 @@
 {
- "Pearl Ring": {
-  "type": "Pearl Ring",
+ "Umbral Garb": {
+  "type": "Umbral Garb",
   "stats": [
    {
     "type": "and",
@@ -27,8 +27,8 @@
    }
   }
  },
- "Prismatic Ring": {
-  "type": "Prismatic Ring",
+ "Rambler Jacket": {
+  "type": "Rambler Jacket",
   "stats": [
    {
     "type": "and",
@@ -55,8 +55,8 @@
    }
   }
  },
- "Gold Ring": {
-  "type": "Gold Ring",
+ "Falconer's Jacket": {
+  "type": "Falconer's Jacket",
   "stats": [
    {
     "type": "and",
@@ -83,8 +83,8 @@
    }
   }
  },
- "Vitalic Ring": {
-  "type": "Vitalic Ring",
+ "Austere Garb": {
+  "type": "Austere Garb",
   "stats": [
    {
     "type": "and",
@@ -111,8 +111,8 @@
    }
   }
  },
- "Mnemonic Ring": {
-  "type": "Mnemonic Ring",
+ "Fanatic Bow": {
+  "type": "Fanatic Bow",
   "stats": [
    {
     "type": "and",
@@ -139,8 +139,8 @@
    }
   }
  },
- "Kinetic Ring": {
-  "type": "Kinetic Ring",
+ "Gemini Bow": {
+  "type": "Gemini Bow",
   "stats": [
    {
     "type": "and",
@@ -167,8 +167,8 @@
    }
   }
  },
- "Grasping Ring": {
-  "type": "Grasping Ring",
+ "Obliterator Bow": {
+  "type": "Obliterator Bow",
   "stats": [
    {
     "type": "and",
@@ -195,8 +195,8 @@
    }
   }
  },
- "Breach Ring": {
-  "type": "Breach Ring",
+ "Siege Crossbow": {
+  "type": "Siege Crossbow",
   "stats": [
    {
     "type": "and",
@@ -223,8 +223,8 @@
    }
   }
  },
- "Refined Breach Ring": {
-  "type": "Refined Breach Ring",
+ "Extravagant Crossbow": {
+  "type": "Extravagant Crossbow",
   "stats": [
    {
     "type": "and",
@@ -251,8 +251,8 @@
    }
   }
  },
- "Unset Ring": {
-  "type": "Unset Ring",
+ "Gemini Crossbow": {
+  "type": "Gemini Crossbow",
   "stats": [
    {
     "type": "and",
@@ -279,8 +279,8 @@
    }
   }
  },
- "Oneiric Ring": {
-  "type": "Oneiric Ring",
+ "Crescent Dagger": {
+  "type": "Crescent Dagger",
   "stats": [
    {
     "type": "and",
@@ -307,8 +307,8 @@
    }
   }
  },
- "Biostatic Ring": {
-  "type": "Biostatic Ring",
+ "Ritual Dagger": {
+  "type": "Ritual Dagger",
   "stats": [
    {
     "type": "and",
@@ -335,8 +335,8 @@
    }
   }
  },
- "Toxic Quiver": {
-  "type": "Toxic Quiver",
+ "Ornate Knife": {
+  "type": "Ornate Knife",
   "stats": [
    {
     "type": "and",
@@ -363,8 +363,8 @@
    }
   }
  },
- "Serrated Quiver": {
-  "type": "Serrated Quiver",
+ "Fortified Hammer": {
+  "type": "Fortified Hammer",
   "stats": [
    {
     "type": "and",
@@ -391,8 +391,8 @@
    }
   }
  },
- "Primed Quiver": {
-  "type": "Primed Quiver",
+ "Strife Pick": {
+  "type": "Strife Pick",
   "stats": [
    {
     "type": "and",
@@ -419,8 +419,8 @@
    }
   }
  },
- "Penetrating Quiver": {
-  "type": "Penetrating Quiver",
+ "Akoyan Club": {
+  "type": "Akoyan Club",
   "stats": [
    {
     "type": "and",
@@ -447,8 +447,8 @@
    }
   }
  },
- "Volant Quiver": {
-  "type": "Volant Quiver",
+ "Molten Shortsword": {
+  "type": "Molten Shortsword",
   "stats": [
    {
     "type": "and",
@@ -475,8 +475,8 @@
    }
   }
  },
- "Visceral Quiver": {
-  "type": "Visceral Quiver",
+ "Imperial Sword": {
+  "type": "Imperial Sword",
   "stats": [
    {
     "type": "and",
@@ -503,8 +503,8 @@
    }
   }
  },
- "Glorious Plate": {
-  "type": "Glorious Plate",
+ "Messer": {
+  "type": "Messer",
   "stats": [
    {
     "type": "and",
@@ -531,8 +531,8 @@
    }
   }
  },
- "Conqueror Plate": {
-  "type": "Conqueror Plate",
+ "Hallowed Sceptre": {
+  "type": "Hallowed Sceptre",
   "stats": [
    {
     "type": "and",
@@ -559,8 +559,8 @@
    }
   }
  },
- "Ornate Plate": {
-  "type": "Ornate Plate",
+ "Chronal Sceptre": {
+  "type": "Chronal Sceptre",
   "stats": [
    {
     "type": "and",
@@ -587,8 +587,8 @@
    }
   }
  },
- "Utzaal Cuirass": {
-  "type": "Utzaal Cuirass",
+ "Aromatic Sceptre": {
+  "type": "Aromatic Sceptre",
   "stats": [
    {
     "type": "and",
@@ -615,8 +615,8 @@
    }
   }
  },
- "Warlord Cuirass": {
-  "type": "Warlord Cuirass",
+ "Tawhoan Tower Shield": {
+  "type": "Tawhoan Tower Shield",
   "stats": [
    {
     "type": "and",
@@ -643,8 +643,8 @@
    }
   }
  },
- "Revered Vestments": {
-  "type": "Revered Vestments",
+ "Blacksteel Crest Shield": {
+  "type": "Blacksteel Crest Shield",
   "stats": [
    {
     "type": "and",
@@ -671,8 +671,8 @@
    }
   }
  },
- "Corvus Mantle": {
-  "type": "Corvus Mantle",
+ "Golden Targe": {
+  "type": "Golden Targe",
   "stats": [
    {
     "type": "and",
@@ -699,8 +699,8 @@
    }
   }
  },
- "Conjurer Mantle": {
-  "type": "Conjurer Mantle",
+ "Desert Buckler": {
+  "type": "Desert Buckler",
   "stats": [
    {
     "type": "and",
@@ -727,8 +727,8 @@
    }
   }
  },
- "Death Mantle": {
-  "type": "Death Mantle",
+ "Grand Spear": {
+  "type": "Grand Spear",
   "stats": [
    {
     "type": "and",
@@ -755,8 +755,8 @@
    }
   }
  },
- "Seastorm Mantle": {
-  "type": "Seastorm Mantle",
+ "Flying Spear": {
+  "type": "Flying Spear",
   "stats": [
    {
     "type": "and",
@@ -783,8 +783,8 @@
    }
   }
  },
- "Heroic Armour": {
-  "type": "Heroic Armour",
+ "Akoyan Spear": {
+  "type": "Akoyan Spear",
   "stats": [
    {
     "type": "and",
@@ -811,8 +811,8 @@
    }
   }
  },
- "Dastard Armour": {
-  "type": "Dastard Armour",
+ "Ravenous Staff": {
+  "type": "Ravenous Staff",
   "stats": [
    {
     "type": "and",
@@ -839,8 +839,8 @@
    }
   }
  },
- "Tournament Mail": {
-  "type": "Tournament Mail",
+ "Dark Staff": {
+  "type": "Dark Staff",
   "stats": [
    {
     "type": "and",
@@ -867,8 +867,8 @@
    }
   }
  },
- "Shrouded Mail": {
-  "type": "Shrouded Mail",
+ "Sanctified Staff": {
+  "type": "Sanctified Staff",
   "stats": [
    {
     "type": "and",
@@ -895,8 +895,8 @@
    }
   }
  },
- "Overclad Armour": {
-  "type": "Overclad Armour",
+ "Aegis Quarterstaff": {
+  "type": "Aegis Quarterstaff",
   "stats": [
    {
     "type": "and",
@@ -923,8 +923,8 @@
    }
   }
  },
- "Thane Mail": {
-  "type": "Thane Mail",
+ "Bolting Quarterstaff": {
+  "type": "Bolting Quarterstaff",
   "stats": [
    {
     "type": "and",
@@ -951,8 +951,8 @@
    }
   }
  },
- "Sacrificial Regalia": {
-  "type": "Sacrificial Regalia",
+ "Dreaming Quarterstaff": {
+  "type": "Dreaming Quarterstaff",
   "stats": [
    {
     "type": "and",
@@ -979,8 +979,8 @@
    }
   }
  },
- "Grasping Mail": {
-  "type": "Grasping Mail",
+ "Maji Talisman": {
+  "type": "Maji Talisman",
   "stats": [
    {
     "type": "and",
@@ -1007,8 +1007,8 @@
    }
   }
  },
- "Havoc Raiment": {
-  "type": "Havoc Raiment",
+ "Fungal Talisman": {
+  "type": "Fungal Talisman",
   "stats": [
    {
     "type": "and",
@@ -1035,8 +1035,8 @@
    }
   }
  },
- "Arcane Raiment": {
-  "type": "Arcane Raiment",
+ "Jade Talisman": {
+  "type": "Jade Talisman",
   "stats": [
    {
     "type": "and",
@@ -1063,8 +1063,8 @@
    }
   }
  },
- "Flowing Raiment": {
-  "type": "Flowing Raiment",
+ "Ruination Maul": {
+  "type": "Ruination Maul",
   "stats": [
    {
     "type": "and",
@@ -1091,8 +1091,8 @@
    }
   }
  },
- "Enlightened Robe": {
-  "type": "Enlightened Robe",
+ "Fanatic Greathammer": {
+  "type": "Fanatic Greathammer",
   "stats": [
    {
     "type": "and",
@@ -1119,8 +1119,8 @@
    }
   }
  },
- "Sacramental Robe": {
-  "type": "Sacramental Robe",
+ "Tawhoan Greatclub": {
+  "type": "Tawhoan Greatclub",
   "stats": [
    {
     "type": "and",
@@ -1147,8 +1147,8 @@
    }
   }
  },
- "Feathered Raiment": {
-  "type": "Feathered Raiment",
+ "Balanced Longsword": {
+  "type": "Balanced Longsword",
   "stats": [
    {
     "type": "and",
@@ -1175,8 +1175,8 @@
    }
   }
  },
- "Exquisite Vest": {
-  "type": "Exquisite Vest",
+ "Tyrant Blade": {
+  "type": "Tyrant Blade",
   "stats": [
    {
     "type": "and",
@@ -1203,8 +1203,8 @@
    }
   }
  },
- "Swiftstalker Coat": {
-  "type": "Swiftstalker Coat",
+ "Khanda": {
+  "type": "Khanda",
   "stats": [
    {
     "type": "and",
@@ -1231,8 +1231,8 @@
    }
   }
  },
- "Belted Coat": {
-  "type": "Belted Coat",
+ "Dueling Wand": {
+  "type": "Dueling Wand",
   "stats": [
    {
     "type": "and",
@@ -1259,8 +1259,8 @@
    }
   }
  },
- "Adorned Coat": {
-  "type": "Adorned Coat",
+ "Primordial Wand": {
+  "type": "Primordial Wand",
   "stats": [
    {
     "type": "and",
@@ -1287,64 +1287,8 @@
    }
   }
  },
- "Wyrmscale Coat": {
-  "type": "Wyrmscale Coat",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Corsair Coat": {
-  "type": "Corsair Coat",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Reckoner Jacket": {
-  "type": "Reckoner Jacket",
+ "Critical Wand": {
+  "type": "Critical Wand",
   "stats": [
    {
     "type": "and",

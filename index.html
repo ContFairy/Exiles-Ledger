@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 88 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 89 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -377,6 +377,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <div class="seg on" id="ow-r" style="margin-top:12px"><button data-r="m">Magic</button><button data-r="r">Rare</button></div>
   <div id="ow-l"></div><button class="btn" id="ow-go" style="width:100%;margin:14px 0">Find ways to improve it</button>
   <input type="search" id="ow-q" aria-label="Search mods" placeholder="Add a mod it has"><div class="mcs" id="ow-c" style="margin-top:10px"></div></div></div>
+<div class="sheet" id="sh-gx" role="dialog" aria-labelledby="gx-h"><div class="card"><div class="grab"></div><h2 id="gx-h"></h2><div id="gx-l" style="margin-top:12px"></div></div></div>
 <div class="sheet" id="sh-ess" role="dialog" aria-label="Essences"><div class="card"><div class="grab"></div><h2>Pick a mod</h2><div class="pcs" id="ge-l" style="margin-top:12px"></div></div></div>
 <div class="sheet" id="sh-curse" role="dialog" aria-label="Curses"><div class="card"><div class="grab"></div><h2>Curses</h2><div class="pcs" id="gc-l" style="margin:12px 0"></div><button class="btn" data-close style="width:100%">Done</button></div></div>
 <div class="sheet" id="sh-trophy" role="dialog" aria-label="Trophy"><div class="card"><div class="grab"></div><h2 id="gt-h"></h2><div id="gt-l" style="margin-top:12px"></div></div></div>
@@ -645,7 +646,7 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .drop:has(~#r-price .res),.drop:has(~#r-rem .res){min-height:0;padding:10px 14px}.drop:has(~#r-price .res) .hint,.drop:has(~#r-rem .res) .hint{display:none}.drop:has(~#r-price .res) svg,.drop:has(~#r-rem .res) svg{width:30px;height:30px}
 /* Last Exalt */
 .gm-ex{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--dim)}.gm-ex span{display:flex;align-items:center;gap:6px}.gm-ex i,.gm-sk i{width:14px;height:14px;border-radius:50%;border:2px solid var(--dim);flex:none}.gm-ex i.on,.gm-sk i.on{background:var(--uniq);border-color:var(--uniq)}
-.gm-sk{display:grid;gap:8px}.gm-sk button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:none;color:inherit;font:inherit}.gm-sk button[aria-pressed=true]{border-color:var(--gold)}.gm-sk b,.gm-sk small{display:block}.gm-sk small{color:var(--dim);font-size:14px}.gm-no .pcs{display:grid}[data-rune] .cost,[data-rune] .cost small{text-align:right}
+.gm-sk{display:grid;gap:8px}.gm-sk button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:none;color:inherit;font:inherit}.gm-sk button[aria-pressed=true]{border-color:var(--gold)}.gm-sk b,.gm-sk small{display:block}.gm-sk small{color:var(--dim);font-size:14px}.gm-no .pcs{display:grid}#gx-l .seg{margin:10px 0}#gx-l .seg button{font-size:14px;line-height:1.15}#gx-l .seg button:disabled{opacity:.35}#gx-l .btn{margin-top:14px}[data-rune] .cost,[data-rune] .cost small{text-align:right}
 .gm-no{margin:14px 0 4px;font-size:14px;color:var(--mut,var(--dim))}.gm-no summary{padding:10px 0;cursor:pointer}.gm-no div{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.gm-no span{text-align:right}
 
 .gm-top{position:sticky;top:calc(env(safe-area-inset-top) + var(--ab,56px));z-index:15;display:flex;justify-content:space-between;align-items:flex-end;margin:0 -18px;padding:4px 18px 6px;background:var(--bg)}.gm-top small,.gm-off small{display:block;color:var(--dim);font-size:14px}.gm-top b{font:700 34px/1 var(--fh)}.gm-top .r,.gm-off .r{text-align:right}
@@ -653,7 +654,7 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .gm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.gm-chips>*{padding:5px 10px;border:0;border-radius:10px;background:var(--panel);color:var(--dim);font-size:14px;font-weight:600}.gm-chips button{color:var(--ink);background:var(--sel)}.gm-chips .hot{color:var(--uniq)}
 .gm-note{margin-bottom:8px;padding:9px 12px;border-radius:12px;background:var(--panel);font-size:15px}.gm-note b{color:var(--gold);margin-right:6px}.gm-note.bad b{color:var(--bad)}
 .gm-item{padding:14px 16px;border-radius:16px;background:var(--panel);text-align:left;width:100%}.gm-n{display:block;font-size:20px;line-height:1.2}.gm-item>small{color:var(--dim);font-size:14px}
-.gm-mod{display:flex;justify-content:space-between;gap:10px;margin-top:7px;padding-left:10px;border-left:3px solid var(--mc);font-size:15px;line-height:1.3}.gm-mod b{color:var(--mc);white-space:nowrap}
+.gm-mod{display:flex;justify-content:space-between;gap:10px;margin-top:7px;padding-left:10px;border-left:3px solid var(--mc);font-size:15px;line-height:1.3}.gm-mod b{flex:none;color:var(--mc);white-space:nowrap}.gm-mod span{min-width:0}
 .gm-mod.fresh{animation:gmhit .55s cubic-bezier(.2,1.6,.4,1)}@keyframes gmhit{0%{transform:scale(1.18) translateX(12px);opacity:0;background:var(--mc)}60%{background:color-mix(in srgb,var(--mc) 35%,transparent)}100%{background:none}}
 .gm-shop{display:flex;flex-direction:column;gap:10px}.gm-shop>button{position:relative;padding:0;border:2px solid var(--soft);border-radius:18px;background:var(--panel);color:var(--ink)}.gm-shop>button:disabled,.gm-orb:disabled{opacity:.4}.gm-shop .cost{position:absolute;right:14px;top:12px;font:700 22px var(--fh);text-align:right}.gm-shop .cost small{display:block;font:500 14px Barlow,system-ui,sans-serif;color:var(--dim)}.gm-shop .gm-n,.gm-shop .gm-item>small{padding-right:92px;display:block}.gm-shop>button>.gm-mod{margin:14px 16px;text-align:left}
 .gm-big{width:100%;margin-top:12px}.gm-big+.seg{margin-top:12px}

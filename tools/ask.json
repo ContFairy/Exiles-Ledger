@@ -1,0 +1,482 @@
+{
+ "as is: magic storm ele87": {
+  "stats": [
+   {
+    "type": "and",
+    "filters": [
+     {
+      "id": "explicit.stat_387439868",
+      "value": {
+       "min": 87
+      }
+     }
+    ]
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "magic"
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  },
+  "type": "Storm Dagger"
+ },
+ "storm ele87 any": {
+  "stats": [
+   {
+    "type": "and",
+    "filters": [
+     {
+      "id": "explicit.stat_387439868",
+      "value": {
+       "min": 87
+      }
+     }
+    ]
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "nonunique"
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  },
+  "type": "Storm Dagger"
+ },
+ "storm ele87 +1 good": {
+  "stats": [
+   {
+    "type": "and",
+    "filters": [
+     {
+      "id": "explicit.stat_387439868",
+      "value": {
+       "min": 87
+      }
+     }
+    ]
+   },
+   {
+    "type": "count",
+    "value": {
+     "min": 1
+    },
+    "filters": [
+     {
+      "id": "explicit.stat_3336890334",
+      "value": {
+       "min": 43
+      }
+     },
+     {
+      "id": "explicit.stat_709508406",
+      "value": {
+       "min": 50
+      }
+     },
+     {
+      "id": "explicit.stat_1037193709",
+      "value": {
+       "min": 40
+      }
+     },
+     {
+      "id": "explicit.stat_210067635",
+      "value": {
+       "min": 20
+      }
+     },
+     {
+      "id": "explicit.stat_2375316951",
+      "value": {
+       "min": 37
+      }
+     },
+     {
+      "id": "explicit.stat_2694482655",
+      "value": {
+       "min": 17
+      }
+     }
+    ]
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "nonunique"
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  },
+  "type": "Storm Dagger"
+ },
+ "storm ele87 +2 good": {
+  "stats": [
+   {
+    "type": "and",
+    "filters": [
+     {
+      "id": "explicit.stat_387439868",
+      "value": {
+       "min": 87
+      }
+     }
+    ]
+   },
+   {
+    "type": "count",
+    "value": {
+     "min": 2
+    },
+    "filters": [
+     {
+      "id": "explicit.stat_3336890334",
+      "value": {
+       "min": 43
+      }
+     },
+     {
+      "id": "explicit.stat_709508406",
+      "value": {
+       "min": 50
+      }
+     },
+     {
+      "id": "explicit.stat_1037193709",
+      "value": {
+       "min": 40
+      }
+     },
+     {
+      "id": "explicit.stat_210067635",
+      "value": {
+       "min": 20
+      }
+     },
+     {
+      "id": "explicit.stat_2375316951",
+      "value": {
+       "min": 37
+      }
+     },
+     {
+      "id": "explicit.stat_2694482655",
+      "value": {
+       "min": 17
+      }
+     }
+    ]
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "nonunique"
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  },
+  "type": "Storm Dagger"
+ },
+ "storm ele87 +3 good": {
+  "stats": [
+   {
+    "type": "and",
+    "filters": [
+     {
+      "id": "explicit.stat_387439868",
+      "value": {
+       "min": 87
+      }
+     }
+    ]
+   },
+   {
+    "type": "count",
+    "value": {
+     "min": 3
+    },
+    "filters": [
+     {
+      "id": "explicit.stat_3336890334",
+      "value": {
+       "min": 43
+      }
+     },
+     {
+      "id": "explicit.stat_709508406",
+      "value": {
+       "min": 50
+      }
+     },
+     {
+      "id": "explicit.stat_1037193709",
+      "value": {
+       "min": 40
+      }
+     },
+     {
+      "id": "explicit.stat_210067635",
+      "value": {
+       "min": 20
+      }
+     },
+     {
+      "id": "explicit.stat_2375316951",
+      "value": {
+       "min": 37
+      }
+     },
+     {
+      "id": "explicit.stat_2694482655",
+      "value": {
+       "min": 17
+      }
+     }
+    ]
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "nonunique"
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  },
+  "type": "Storm Dagger"
+ },
+ "any dagger ele87 +2 good": {
+  "stats": [
+   {
+    "type": "and",
+    "filters": [
+     {
+      "id": "explicit.stat_387439868",
+      "value": {
+       "min": 87
+      }
+     }
+    ]
+   },
+   {
+    "type": "count",
+    "value": {
+     "min": 2
+    },
+    "filters": [
+     {
+      "id": "explicit.stat_3336890334",
+      "value": {
+       "min": 43
+      }
+     },
+     {
+      "id": "explicit.stat_709508406",
+      "value": {
+       "min": 50
+      }
+     },
+     {
+      "id": "explicit.stat_1037193709",
+      "value": {
+       "min": 40
+      }
+     },
+     {
+      "id": "explicit.stat_210067635",
+      "value": {
+       "min": 20
+      }
+     },
+     {
+      "id": "explicit.stat_2375316951",
+      "value": {
+       "min": 37
+      }
+     },
+     {
+      "id": "explicit.stat_2694482655",
+      "value": {
+       "min": 17
+      }
+     }
+    ]
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "nonunique"
+     },
+     "category": {
+      "option": "weapon.dagger"
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "any dagger ele87 +3 good": {
+  "stats": [
+   {
+    "type": "and",
+    "filters": [
+     {
+      "id": "explicit.stat_387439868",
+      "value": {
+       "min": 87
+      }
+     }
+    ]
+   },
+   {
+    "type": "count",
+    "value": {
+     "min": 3
+    },
+    "filters": [
+     {
+      "id": "explicit.stat_3336890334",
+      "value": {
+       "min": 43
+      }
+     },
+     {
+      "id": "explicit.stat_709508406",
+      "value": {
+       "min": 50
+      }
+     },
+     {
+      "id": "explicit.stat_1037193709",
+      "value": {
+       "min": 40
+      }
+     },
+     {
+      "id": "explicit.stat_210067635",
+      "value": {
+       "min": 20
+      }
+     },
+     {
+      "id": "explicit.stat_2375316951",
+      "value": {
+       "min": 37
+      }
+     },
+     {
+      "id": "explicit.stat_2694482655",
+      "value": {
+       "min": 17
+      }
+     }
+    ]
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "nonunique"
+     },
+     "category": {
+      "option": "weapon.dagger"
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "storm phys155 rare": {
+  "stats": [
+   {
+    "type": "and",
+    "filters": [
+     {
+      "id": "explicit.stat_1509134228",
+      "value": {
+       "min": 155
+      }
+     }
+    ]
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "nonunique"
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  },
+  "type": "Storm Dagger"
+ }
+}

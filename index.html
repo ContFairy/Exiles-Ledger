@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 96 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 97 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -1170,7 +1170,7 @@ document.addEventListener('click',e=>{
   setTimeout(()=>{if(!left&&document.visibilityState==='visible')window.open(a.href,'_blank','noopener')},1200);
 },true);
 // ---------- LOOT REVEAL: rarity tiers with a bit of drama
-const RAR=[null,{n:'Common',c:'#c8c3b8'},{n:'Uncommon',c:'#4fd16a'},{n:'Rare',c:'#4aa8ff'},{n:'Epic',c:'#b25cff'},{n:'Legendaryyy',c:'#ff9a1f'},{n:'Divine',c:'#ff0000'},{n:'Ascended',c:'#5ff0ff'},{n:'Mirror',c:'#e8eef5'},{n:'Godlike',c:'#ffd84a'}];
+const RAR=[null,{n:'Common',c:'#c8c3b8'},{n:'Uncommon',c:'#4fd16a'},{n:'Rare',c:'#4aa8ff'},{n:'Epic',c:'#b25cff'},{n:'Legendary',c:'#ff9a1f'},{n:'Divine',c:'#ff0000'},{n:'Ascended',c:'#5ff0ff'},{n:'Mirror',c:'#e8eef5'},{n:'Godlike',c:'#ffd84a'}];
 const CONF={5:['#ff9a1f','#ffd36b','#fff2b0','#ff5e3a'],6:['#ffffff','#ff0000','#ffffff','#ff5a5a'],7:['#5ff0ff','#b25cff','#ffffff','#2f7bff'],8:['#ffffff','#c9d6e4','#8fa3b8','#e8f4ff'],9:['#ffd84a','#ff5e8a','#5ff0ff','#7dff7a']};
 let ACX=null,SND=store.get('sound',true);
 const sndBtn=()=>{$('snd').textContent=SND?'🔊 Loot sounds on':'🔇 Loot sounds off'};sndBtn();

@@ -1,7 +1,7 @@
 // Keeps the app and its photo reader on the phone so it opens fast and works offline.
 // Prices always try the network first.
 const V = 'el-v2';
-const CORE = ['./', 'index.html', 'craft.js', 'data/game.json', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', ...['400', '500', '600', '700'].map(w => `fonts/barlow-latin-${w}-normal.woff2`), 'fonts/barlow-condensed-latin-700-normal.woff2'];
+const CORE = ['./', 'index.html', 'craft.js', 'game.js', 'data/game.json', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', ...['400', '500', '600', '700'].map(w => `fonts/barlow-latin-${w}-normal.woff2`), 'fonts/barlow-condensed-latin-700-normal.woff2'];
 const BIG = ['ocr/tesseract.min.js', 'ocr/worker.min.js', 'ocr/lang/eng.b64.txt', 'ocr/core/tesseract-core-simd-lstm.wasm.js', 'ocr/core/tesseract-core-lstm.wasm.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));

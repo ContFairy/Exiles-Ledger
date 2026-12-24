@@ -99,7 +99,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Colors</label>
   <div class="themes" id="themes"><button data-th="violet"><i style="background:#0e0f1c"></i><i style="background:#1b1d33"></i><i style="background:#aca6ff"></i><span>Violet</span></button><button data-th="blood"><i style="background:#130c0d"></i><i style="background:#251719"></i><i style="background:#f2686a"></i><span>Blood red</span></button></div>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 77 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 78 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -165,6 +165,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
     <button class="tile" data-go="ritual" style="--tc:#e0604f"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21h6M10 21V11h4v10"/><path d="M12 11V8"/><path d="M12 3.5c1.6 1.6 1.6 3.2 0 4.5-1.6-1.3-1.6-2.9 0-4.5z"/><path d="M6 21h12"/></svg></span><b>Ritual</b><small>Rank the favours on offer</small></button>
     <button class="tile" data-go="craft" style="--tc:#4fd16a"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5 4 4L9 19l-4.5.5L5 15z"/><path d="m12.5 7.5 4 4"/><path d="M17 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></span><b>Crafting</b><small>Plans, odds and a practice bench</small></button>
     <button class="tile" data-go="flip" style="--tc:#ff9a1f;grid-column:1/-1;min-height:96px"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><b>What should I craft?</b><small>Easy crafts that can hit big, step by step</small></button>
+    <button class="tile" data-go="game" style="--tc:#ff5e8a;grid-column:1/-1;min-height:96px"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.7" cy="8.7" r=".9" fill="currentColor"/><circle cx="15.3" cy="15.3" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></svg></span><b>Last Exalt</b><small>The crafting game: get rich or go broke</small></button>
   </div>
   <details class="fold"><summary>Market movers</summary><div class="movers" id="movers"></div></details>
 </section>
@@ -278,6 +279,8 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <div id="ri-out"></div>
 </section>
 
+<section class="view" id="v-game"><div id="gm"></div></section>
+
 <section class="view" id="v-craft"><div class="wiz" id="wz-craft">
   <div class="steps"></div>
   <div class="pane">
@@ -371,6 +374,8 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <div class="seg on" id="ow-r" style="margin-top:12px"><button data-r="m">Magic</button><button data-r="r">Rare</button></div>
   <div id="ow-l"></div><button class="btn" id="ow-go" style="width:100%;margin:14px 0">Find ways to improve it</button>
   <input type="search" id="ow-q" aria-label="Search mods" placeholder="Add a mod it has"><div class="mcs" id="ow-c" style="margin-top:10px"></div></div></div>
+<div class="sheet" id="sh-ess" role="dialog" aria-label="Essences"><div class="card"><div class="grab"></div><h2>Pick a mod</h2><div class="pcs" id="ge-l" style="margin-top:12px"></div></div></div>
+<div class="sheet" id="sh-vaal" role="dialog" aria-label="Vaal Orb"><div class="card"><div class="grab"></div><h2>Vaal Orb</h2><div id="gv-l"></div><button class="btn" style="width:100%" onclick="GAME.vaal()">Do it</button><button class="btn alt" data-close style="width:100%;margin-top:10px">Not yet</button></div></div>
 <div class="sheet" id="sh-slot" role="dialog" aria-label="Item type"><div class="card"><div class="grab"></div><h2 id="sl-h"></h2><div class="slots" id="sl-l" style="margin-top:12px"></div></div></div>
 <div id="c-flash" class="toast" role="status" hidden></div>
 <nav class="tabbar" role="tablist" aria-label="Sections">
@@ -633,6 +638,23 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .mods li>b{display:block;width:auto;white-space:nowrap}
 .pr details summary,.dock details summary{padding:10px 0!important;margin:0!important;color:var(--ink)!important;font-weight:600}
 .drop:has(~#r-price .res),.drop:has(~#r-rem .res){min-height:0;padding:10px 14px}.drop:has(~#r-price .res) .hint,.drop:has(~#r-rem .res) .hint{display:none}.drop:has(~#r-price .res) svg,.drop:has(~#r-rem .res) svg{width:30px;height:30px}
+/* Last Exalt */
+.gm-top{display:flex;justify-content:space-between;align-items:flex-end}.gm-top small,.gm-off small{display:block;color:var(--dim);font-size:14px}.gm-top b{font:700 34px/1 var(--fh)}.gm-top .r,.gm-off .r{text-align:right}
+.gm-bar{height:6px;margin:8px 0 10px;border-radius:3px;background:var(--line);overflow:hidden}.gm-bar i{display:block;height:100%;border-radius:3px}
+.gm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.gm-chips>*{padding:5px 10px;border:0;border-radius:10px;background:var(--panel);color:var(--dim);font-size:14px;font-weight:600}.gm-chips button{color:var(--ink);background:var(--sel)}.gm-chips .hot{color:var(--uniq)}
+.gm-note{margin-bottom:8px;padding:9px 12px;border-radius:12px;background:var(--panel);font-size:15px}.gm-note b{color:var(--gold);margin-right:6px}.gm-note.bad b{color:var(--bad)}
+.gm-item{padding:14px 16px;border-radius:16px;background:var(--panel);text-align:left;width:100%}.gm-n{display:block;font-size:20px;line-height:1.2}.gm-item>small{color:var(--dim);font-size:14px}
+.gm-mod{display:flex;justify-content:space-between;gap:10px;margin-top:7px;padding-left:10px;border-left:3px solid var(--mc);font-size:15px;line-height:1.3}.gm-mod b{color:var(--mc);white-space:nowrap}
+.gm-mod.fresh{animation:gmhit .55s cubic-bezier(.2,1.6,.4,1)}@keyframes gmhit{0%{transform:scale(1.18) translateX(12px);opacity:0;background:var(--mc)}60%{background:color-mix(in srgb,var(--mc) 35%,transparent)}100%{background:none}}
+.gm-shop{display:flex;flex-direction:column;gap:10px}.gm-shop>button{position:relative;padding:0;border:2px solid var(--soft);border-radius:18px;background:var(--panel);color:var(--ink)}.gm-shop>button:disabled,.gm-orb:disabled{opacity:.4}.gm-shop .cost{position:absolute;right:14px;top:12px;font:700 22px var(--fh)}.gm-shop .gm-n{padding-right:80px}.gm-shop>button>.gm-mod{margin:14px 16px;text-align:left}
+.gm-big{width:100%;margin-top:12px}.gm-big+.seg{margin-top:12px}
+.gm-off{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px}.gm-off b{font:700 30px/1.1 var(--fh)}
+.gm-orbs{display:flex;flex-direction:column;gap:8px;margin-top:12px}.seg+.gm-orbs{margin-top:0}.gm-orb{display:flex;align-items:center;gap:12px;padding:9px 14px 9px 10px;border:2px solid var(--soft);border-radius:14px;background:none;color:var(--ink);text-align:left}.gm-orb:active{transform:scale(.97)}
+.gm-orb i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-style:normal;font-weight:800;font-size:13px;color:#111;background:radial-gradient(circle at 32% 28%,#fff8 0 12%,var(--oc) 45%,#0008 100%)}.gm-orb span{flex:1}.gm-orb b{display:block;font-size:17px}.gm-orb small{display:block;color:var(--dim);font-size:14px;line-height:1.25}.gm-orb span.r{flex:none;text-align:right;font-weight:700}.gm-orb .r small{color:var(--good);font-size:15px}
+.gm-tally{margin-top:12px}.gm-tally>div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;margin-top:6px;border-radius:10px;background:var(--panel);font-size:15px;animation:gmhit2 .4s backwards cubic-bezier(.2,1.5,.4,1)}.gm-tally b{color:var(--mc,var(--uniq));font-size:17px}.gm-tally .x{background:var(--sel);font-weight:700}@keyframes gmhit2{from{transform:translateX(-24px);opacity:0}}
+.gm-sale{margin-top:14px;text-align:center;font-size:17px;color:var(--dim)}.gm-sale b{display:block;font:700 46px/1 var(--fh);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.gm-mod.fresh,.gm-tally>div{animation:none}}
+#v-game .pc:disabled{opacity:.5}
 /* home */
 .hero{padding:0;border:0;border-radius:0;background:none}
 .bigscan{margin-top:12px;padding:18px;border-radius:18px;background:var(--gold);color:var(--ai);box-shadow:none}
@@ -662,7 +684,7 @@ const store={get(k,d){try{const v=localStorage.getItem('el_'+k);return v==null?d
 const fmtEx=x=>x==null?'?':x>=100?Math.round(x).toLocaleString():x>=10?x.toFixed(1):x>=1?x.toFixed(2):x.toFixed(3);
 
 // ---------- tabs
-const LOOT=['waters','rem','ritual'],TITLE={home:"Exile's Ledger",price:'Appraise',waters:'Uncharted Waters',rem:'Remnant',ritual:'Ritual',craft:'Crafting',flip:'Profit'};
+const LOOT=['waters','rem','ritual'],TITLE={home:"Exile's Ledger",price:'Appraise',waters:'Uncharted Waters',rem:'Remnant',ritual:'Ritual',craft:'Crafting',flip:'Profit',game:'Last Exalt'};
 const show=v=>{
   if(v==='loot')v=store.get('lootTab','rem');
   if(!TITLE[v])v='home';
@@ -672,6 +694,7 @@ const show=v=>{
   $('seg').classList.toggle('on',tab==='loot');if(LOOT.includes(v))store.set('lootTab',v);
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.body.dataset.v=v;$('title').textContent=TITLE[v];store.set('tab2',v);scrollTo({top:0});
+  if(v==='game')setTimeout(()=>window.GAME?.open());
   if(v==='flip')setTimeout(()=>{try{gdFill()}catch{}stRun();if(!PFE&&store.get('pfTab2')==='ready')pfRun()},60);
 };
 document.querySelectorAll('.tabbar button,#seg button').forEach(b=>b.onclick=()=>show(b.dataset.v));
@@ -725,7 +748,7 @@ const slotTiles=(host,sel)=>{
       $('sl-l').querySelectorAll('button').forEach(c=>c.onclick=()=>{$('sh-slot').classList.remove('on');pick(c.textContent)});$('sh-slot').classList.add('on')})};
   Object.defineProperty(sel,'value',{get(){return desc.get.call(this)},set(x){desc.set.call(this,x);draw()},configurable:true});
   new MutationObserver(draw).observe(sel,{childList:true});draw()};
-window.UI={wizard,toast,slotTiles};
+window.UI={chime,burst,lootHTML,lootGo,show,wizard,toast,slotTiles};
 $('sheet-x').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')};
 show(store.get('tab2','home'));
@@ -1744,6 +1767,7 @@ window.EL={$,esc,store,fmtEx,exDiv,gameP,get PX(){return PX},get LG(){return LG}
 }
 </script>
 <script src="craft.js"></script>
+<script src="game.js"></script>
 <script>
 // Searchable dropdowns: tap the field, type to whittle the list down, or just scroll. The real <select> stays underneath
 // (hidden) so everything else keeps working; the button follows its value and options.

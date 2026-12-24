@@ -200,7 +200,30 @@ function passed(msg) { G.shards += G.day; M.by[G.diff] = Math.max(M.by[G.diff] |
 function take(k) { G.relics.push(k); if (G.relics.length > maxR()) { G.phase = 'drop'; save(); draw() } else day() }
 function drop(k) { G.relics.splice(G.relics.indexOf(k), 1); day() }
 // short on the toll: one coin flip a run, and it's a real 50/50
-function flip() { if (G.flip) return; G.flip = 1; if (Math.random() < .5) { G.purse = 20; passed('Heads! The toll is forgiven.') } else { tone(1); end(0, 'Tails.') } }
+// the result is saved before the coin moves, so closing the app can't change it
+function flip() { if (G.flip) return; G.flip = 1; G.coin = Math.random() < .5 ? 'h' : 't'; save(); coin() }
+function coin() {
+  if (document.getElementById('coin')) return; const win = G.coin === 'h', o = document.createElement('div'); o.id = 'coin'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Coin flip');
+  const HF = '<svg viewBox="0 0 100 100"><path d="M50 12l9 27 28-6-20 21 16 25-29-9-4 22-4-22-29 9 16-25-20-21 28 6z"/></svg>', TF = '<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M50 14c-21 0-34 14-34 32 0 12 6 19 14 23v11c0 4 3 6 6 6h28c3 0 6-2 6-6V69c8-4 14-11 14-23 0-18-13-32-34-32zM36 40a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm28 0a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM50 58l6 11H44z"/></svg>';
+  o.innerHTML = `<div class="cn-top"><b>Heads</b> you live. <b>Tails</b> it's over.</div><div class="cn-stage"><div class="cn-sh"></div><div class="cn-c"><div class="cn-f h">${HF}</div>${[-5, -3, -1, 1, 3, 5].map(z => `<i style="transform:translateZ(${z}px)"></i>`).join('')}<div class="cn-f t">${TF}</div></div></div><div class="cn-r" aria-live="assertive"></div><button class="btn gm-big" hidden></button>`;
+  document.body.append(o); const c = o.querySelector('.cn-c'), sh = o.querySelector('.cn-sh'), lb = o.querySelector('.cn-r'), bt = o.querySelector('button'), snd = window.UI.blip, H = innerHeight * .34;
+  const show = (y, rx, ry, s = 1) => { c.style.transform = `translateY(${-y}px) scale(${s}) rotateX(${rx}deg) rotateY(${ry}deg)`; sh.style.transform = `scale(${1 - .55 * y / H})`; sh.style.opacity = .55 - .4 * y / H };
+  const done = () => { show(0, 0, win ? 0 : 180); o.classList.add(win ? 'win' : 'lose'); lb.innerHTML = win ? 'Heads!<small>The toll is forgiven.</small>' : 'Tails<small>The run is over.</small>'; tone(win ? 5 : 1); if (win) burst(c, 5); else { snd(110, .5, 'sawtooth', .5); snd(73, .9, 'sawtooth', .5) } bt.textContent = win ? 'Keep going' : 'See how you did'; bt.hidden = false;
+    bt.onclick = () => { o.remove(); delete G.coin; if (win) { G.purse = 20; passed() } else end(0) } };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(0, 0, 90); lb.textContent = '…'; return setTimeout(done, 1800) }
+  // toss, one bounce, a long spin on its edge, a wobble that leans both ways, then it falls
+  const E = 360 * 7 + 90, lean = Math.random() < .5 ? 1 : -1, K = [[0, 0], [.24, 42 * lean], [.46, -34 * lean], [.64, 20 * lean], [.78, -9 * lean], [.9, 0]], T = [1700, 500, 2900, 2600];
+  let t = 0, last = performance.now(), half = 0, beat = 0, land = 0; const tick = (a, f, v) => { const n = Math.floor(a / 180); if (n !== half) { half = n; snd(f, .05, 'square', v) } };
+  const step = now => { if (!o.isConnected) return; t += Math.min(50, now - last); last = now; let u = t;
+    if (u < T[0]) { u /= T[0]; show(4 * H * u * (1 - u), 360 * 9 * u, 0, 1 + .5 * u * (1 - u) * 2); tick(3240 * u, 900 + 500 * u, .12) }
+    else if ((u -= T[0]) < T[1]) { if (!land) { land = 1; snd(180, .18, 'triangle', 1); snd(2400, .25, 'sine', .3) } u /= T[1]; show(H * .7 * u * (1 - u), 360 * u, 0) }
+    else if ((u -= T[1]) < T[2]) { if (land < 2) { land = 2; half = 0; snd(160, .15, 'triangle', .8); snd(2600, .2, 'sine', .2) } u /= T[2]; const a = E * (1 - (1 - u) ** 2.6); show(0, 0, a); tick(a + 90, 700 - 300 * u, .1 + .1 * u); if (t - beat > 900 - 350 * u) { beat = t; thump() } }
+    else if ((u -= T[2]) < T[3]) { u /= T[3]; let d; if (u < .9) { const i = K.findLastIndex(k => k[0] <= u), [a, p] = K[i], [b, q] = K[i + 1] || [1, 0], z = (u - a) / (b - a); d = p + (q - p) * (.5 - .5 * Math.cos(Math.PI * z)) } else d = (win ? -90 : 90) * ((u - .9) / .1) ** 2.2;
+      show(0, 0, E + d); const w = Math.abs(d) < 5 ? '…' : d < 0 ? 'Heads?' : 'Tails?'; if (lb.textContent !== w) lb.textContent = w; if (t - beat > 480) { beat = t; thump() } }
+    else { snd(150, .25, 'triangle', 1); return done() }
+    requestAnimationFrame(step) };
+  const thump = () => { snd(62, .16, 'sine', 1.6); setTimeout(() => o.isConnected && snd(52, .2, 'sine', 1.2), 130); o.classList.remove('beat'); void o.offsetWidth; o.classList.add('beat') };
+  requestAnimationFrame(n => { last = n; step(n) }) }
 const earned = w => R((G.shards + Math.floor(G.best / 60)) * (w ? 1.5 : 1) * bonus(G.diff || 0, G.curses || []));
 function end(walk, msg) { G.phase = 'over'; G.walk = walk; G.got = earned(walk); G.days = G.day - (walk ? 0 : 1); G.rec = G.days > M.best;  M.best = Math.max(M.best, G.days); M.sale = Math.max(M.sale, G.best); M.shards += G.got; M.runs++; save(); draw(true); if (msg) toast(msg) }
 // ---------- drawing
@@ -215,7 +238,7 @@ const top = () => `<div class="gm-top"><div><small>Your money</small><b>${ex(G.p
 let READY = false;
 // redraw without jumping to the top, moving up only as far as the new mod
 function stay() { const y = scrollY; draw(); scrollTo(0, y); const f = document.querySelector('.gm-mod.fresh'), d = f ? f.getBoundingClientRect().top - ($('gm').querySelector('.gm-top')?.getBoundingClientRect().bottom || 0) - 12 : 0; if (d < 0) scrollBy(0, d) }
-function draw(anim) { const el = $('gm'); if (!el) return; if (!READY) { el.innerHTML = '<div class="prog">Loading…</div>'; return } const F = { crate, open: openV, shop, bench, sold, toll: tollV, relic, drop: dropV, over }; el.innerHTML = G ? F[G.phase]() : home(); bind(el); scrollTo({ top: 0 }); if (anim) countUp(el); if (SPIN) spin(el) }
+function draw(anim) { const el = $('gm'); if (!el) return; if (!READY) { el.innerHTML = '<div class="prog">Loading…</div>'; return } const F = { crate, open: openV, shop, bench, sold, toll: tollV, relic, drop: dropV, over }; el.innerHTML = G ? F[G.phase]() : home(); bind(el); scrollTo({ top: 0 }); if (anim) countUp(el); if (SPIN) spin(el); if (G?.coin) coin() }
 const home = () => { const D = DIFF[M.diff], ok = openD(M.diff), c = M.curses, tot = bonus(M.diff, c);
   return `<h2 class="q">Last Exalt</h2><p class="lead">Buy, craft, sell. Pay the toll each night or go broke.</p>
   <div class="gm-diff" style="--dc:${['var(--good)', 'var(--gold)', 'var(--rare)', 'var(--uniq)', 'var(--bad)'][M.diff]}"><button data-df="-1" aria-label="Easier" ${M.diff ? '' : 'disabled'}>‹</button><div><b>${ok ? '' : '🔒 '}${D.n}</b><small>${ok ? D.d : `Survive ${D.need} days on ${DIFF[M.diff - 1].n}`}</small><small>${M.by[M.diff] ? `Best: ${M.by[M.diff]} days · ` : ''}Shards ${fmtX(D.x)}</small></div><button data-df="1" aria-label="Harder" ${M.diff < DIFF.length - 1 ? '' : 'disabled'}>›</button></div>

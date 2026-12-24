@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 89 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 90 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -645,6 +645,19 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .pr details summary,.dock details summary{padding:10px 0!important;margin:0!important;color:var(--ink)!important;font-weight:600}
 .drop:has(~#r-price .res),.drop:has(~#r-rem .res){min-height:0;padding:10px 14px}.drop:has(~#r-price .res) .hint,.drop:has(~#r-rem .res) .hint{display:none}.drop:has(~#r-price .res) svg,.drop:has(~#r-rem .res) svg{width:30px;height:30px}
 /* Last Exalt */
+#coin{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 28px);background:radial-gradient(circle at 50% 56%,#1d1a2e 0,#07070d 62%);color:#f3f0ff;animation:fadein .3s;overflow:hidden}
+#coin::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 120px 30px #ff2a2a;opacity:0;pointer-events:none}#coin.beat::before{animation:cnbeat .5s}@keyframes cnbeat{25%{opacity:.34}}
+#coin.win{background:radial-gradient(circle at 50% 56%,#8a6410 0,#2a1d05 45%,#0b0803 80%)}#coin.lose{background:radial-gradient(circle at 50% 56%,#4a0d10 0,#160405 60%,#070203 90%);animation:lquake .5s}
+.cn-top{font-size:18px;color:#b9b4cf}.cn-top b{color:#f3f0ff}
+.cn-stage{flex:1;width:100%;display:grid;place-items:center;perspective:900px;padding-top:12vh}.cn-stage>*{grid-area:1/1}
+.cn-c{position:relative;width:170px;height:170px;transform-style:preserve-3d;will-change:transform}
+.cn-c i,.cn-f{position:absolute;inset:0;border-radius:50%}.cn-c i{background:#9a6c14;border:2px solid #6e4a0a}
+.cn-f{display:grid;place-items:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;border:7px solid}.cn-f svg{width:64%}
+.cn-f.h{transform:translateZ(7px);background:radial-gradient(circle at 34% 28%,#fff3b8,#f0bd3a 45%,#b67c14);border-color:#ffe08a;fill:#7d5208;box-shadow:inset 0 0 0 3px #b67c14}
+.cn-f.t{transform:rotateY(180deg) translateZ(7px);background:radial-gradient(circle at 34% 28%,#d9dbe6,#8a8ea3 45%,#4a4d61);border-color:#c5c8d8;fill:#1e1f2b;box-shadow:inset 0 0 0 3px #4a4d61}
+.cn-sh{width:170px;height:26px;margin-top:226px;border-radius:50%;background:#000;filter:blur(10px)}
+.cn-r{min-height:104px;text-align:center;font:700 44px/1.1 var(--fh);color:#cfc9e6}.cn-r small{display:block;margin-top:8px;font-family:Barlow,system-ui,sans-serif;font-size:18px;font-weight:500;color:#e6e1f5}
+#coin.win .cn-r{font-size:58px;color:#ffe08a}#coin.lose .cn-r{font-size:58px;color:#ff6b6b}#coin .btn{flex:0 0 56px;width:100%;max-width:420px}#coin .btn[hidden]{display:block!important;visibility:hidden}
 .gm-ex{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--dim)}.gm-ex span{display:flex;align-items:center;gap:6px}.gm-ex i,.gm-sk i{width:14px;height:14px;border-radius:50%;border:2px solid var(--dim);flex:none}.gm-ex i.on,.gm-sk i.on{background:var(--uniq);border-color:var(--uniq)}
 .gm-sk{display:grid;gap:8px}.gm-sk button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:none;color:inherit;font:inherit}.gm-sk button[aria-pressed=true]{border-color:var(--gold)}.gm-sk b,.gm-sk small{display:block}.gm-sk small{color:var(--dim);font-size:14px}.gm-no .pcs{display:grid}#gx-l .seg{margin:10px 0}#gx-l .seg button{font-size:14px;line-height:1.15}#gx-l .seg button:disabled{opacity:.35}#gx-l .btn{margin-top:14px}[data-rune] .cost,[data-rune] .cost small{text-align:right}
 .gm-no{margin:14px 0 4px;font-size:14px;color:var(--mut,var(--dim))}.gm-no summary{padding:10px 0;cursor:pointer}.gm-no div{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.gm-no span{text-align:right}
@@ -779,7 +792,7 @@ const slotTiles=(host,sel)=>{
       $('sl-l').querySelectorAll('button').forEach(c=>c.onclick=()=>{$('sh-slot').classList.remove('on');pick(c.textContent)});$('sh-slot').classList.add('on')})};
   Object.defineProperty(sel,'value',{get(){return desc.get.call(this)},set(x){desc.set.call(this,x);draw()},configurable:true});
   new MutationObserver(draw).observe(sel,{childList:true});draw()};
-window.UI={chime,burst,lootHTML,lootGo,show,wizard,toast,slotTiles};
+window.UI={chime,blip,burst,lootHTML,lootGo,show,wizard,toast,slotTiles};
 $('sheet-x').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')};
 show(store.get('tab2','home'));
@@ -1172,6 +1185,8 @@ function chime(r){
   if(r>5)S[r]=[...S[5],...[[1047,1.05,.25],[1319,1.17,.25],[1568,1.29,.25],[2093,1.41,1.2],[523,1.41,1.4,'sawtooth',.25],...(r>6?[[1175,1.7,.25],[1480,1.82,.25],[1760,1.94,.25],[2349,2.06,1.4],[587,2.06,1.6,'sawtooth',.25]]:[]),...(r>7?[[1319,2.4,.25],[1661,2.52,.25],[1976,2.64,.25],[2637,2.76,1.8],[659,2.76,2,'sawtooth',.28]]:[])].map(n=>n)];
   for(const [f,t,d,ty,v] of S[r])note(f,t,d,ty,v)}catch{}
 }
+// one plain note, for the game's coin
+function blip(f,d,type='triangle',v=1){if(!SND||!ACX)return;try{const t=ACX.currentTime+.005,o=ACX.createOscillator(),g=ACX.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18*v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(ACX.destination);o.start(t);o.stop(t+d+.03)}catch{}}
 function burst(el,r){
   if(r<3||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cv=$('fx'),dpr=devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);

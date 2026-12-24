@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 91 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 92 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -830,7 +830,9 @@ let G=null;const gameP=fetch('data/game.json').then(r=>r.json()).then(d=>{G=d;
   G.des=d.des.map(([t,text,lvl,group,wk,wv,hash,fac])=>({t,text,lvl,group,wk,wv,hash,fac,des:1}));
   G.ess=d.ess;
   G.blood=d.blood.map(([t,text,lvl,group,wk,wv,hash])=>({t,text,lvl,group,wk,wv,hash,blood:1}));
-  G.bases=d.bases.map(([name,type,sub,req,tags,imp,cls,def,page,pageEst])=>({name,type,sub,req,tags:new Set(tags),imp,cls,def,page,pageEst}));
+  // in the game files, but they don't drop in 1.0. Take a type off this list once it's released
+  const SOON=['Claw','Flail','One Hand Axe','Two Hand Axe'];
+  G.bases=d.bases.filter(b=>!SOON.includes(b[1])).map(([name,type,sub,req,tags,imp,cls,def,page,pageEst])=>({name,type,sub,req,tags:new Set(tags),imp,cls,def,page,pageEst}));
   G.byName=Object.fromEntries(G.bases.map(b=>[b.name.toLowerCase(),b]));
   $('allbases').innerHTML=G.bases.map(b=>`<option value="${esc(b.name)}">`).join('');
   return G;
@@ -935,7 +937,7 @@ $('f-price').addEventListener('change',async e=>{
   catch(err){$('p-prog').innerHTML=`<div class="err">Couldn't read the photo: ${esc(err?.message||err)}. You can type or paste the item text under “Edit the text it read”.</div>`;$('p-rawbox').open=true}
 });
 $('p-redo').onclick=()=>analyse();
-const CLASSES=['Body Armour','Helmet','Gloves','Boots','Shield','Focus','Quiver','Amulet','Ring','Belt','Jewel','One Hand Sword','Two Hand Sword','One Hand Axe','Two Hand Axe','One Hand Mace','Two Hand Mace','Bow','Crossbow','Dagger','Claw','Wand','Staff','Quarterstaff','Sceptre','Spear','Flail','Talisman'];
+const CLASSES=['Body Armour','Helmet','Gloves','Boots','Shield','Focus','Quiver','Amulet','Ring','Belt','Jewel','One Hand Sword','Two Hand Sword','One Hand Mace','Two Hand Mace','Bow','Crossbow','Dagger','Wand','Staff','Quarterstaff','Sceptre','Spear','Talisman'];
 function findClass(lines){
   // whole words only: "Daggerfoot" is not a Dagger. A line that is just the class (the item-class line) wins.
   const top=lines.slice(0,12).map(l=>' '+l.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim()+' ');

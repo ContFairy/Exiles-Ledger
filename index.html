@@ -99,7 +99,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Colors</label>
   <div class="themes" id="themes"><button data-th="violet"><i style="background:#0e0f1c"></i><i style="background:#1b1d33"></i><i style="background:#aca6ff"></i><span>Violet</span></button><button data-th="blood"><i style="background:#130c0d"></i><i style="background:#251719"></i><i style="background:#f2686a"></i><span>Blood red</span></button></div>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 74 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 75 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -747,6 +747,8 @@ let G=null;const gameP=fetch('data/game.json').then(r=>r.json()).then(d=>{G=d;
 }).catch(()=>{$('c-mods').innerHTML='<div class="err">Could not load the game data. Reload the page.</div>'});
 
 function weightFor(m,tags){for(let i=0;i<m.wk.length;i++)if(tags.has(m.wk[i]))return m.wv[i];return 0}
+// Genesis Tree items carry minion and caster mods that crafting on a normal ring or belt can't add
+function craftTags(base){return new Set([...base.tags].filter(t=>!t.startsWith('genesis_')))}
 function modsFor(base){return G.mods.filter(m=>weightFor(m,base.tags)>0)}
 // groups: {key:[mods sorted high level first]}
 function groupsFor(base){
@@ -1178,7 +1180,7 @@ const prio=g=>/GemLevel|Spirit/.test(g)?8:/^MovementVelocity$/.test(g)?7:/^Local
 function bestUI(base,mods,il){
   il=il||Math.max(base.req||1,...mods.map(r=>r.tiers?.[r.tier-1]?.lvl||0));
   const W=G.wp[base.page],gr={};
-  for(const m of modsFor(base))if(m.lvl<=il)(gr[m.t+'|'+m.group]||=[]).push(m);
+  for(const m of modsFor({tags:craftTags(base)}))if(m.lvl<=il)(gr[m.t+'|'+m.group]||=[]).push(m);
   const have=new Set(mods.map(r=>r.mod.t+'|'+r.mod.group));
   const rows=Object.entries(gr).map(([k,ts])=>{ts.sort((a,b)=>b.lvl-a.lvl);const m=ts[0];return {k,m,d:desir(m,base),top:Math.max(...ts.map(x=>x.lvl)),w:ts.reduce((a,x)=>a+(W?.w[x.i]??0),0)}})
     .filter(r=>r.d>=2).sort((a,b)=>b.d-a.d||prio(b.m.group)-prio(a.m.group)||b.top-a.top||b.w-a.w);
@@ -1220,8 +1222,8 @@ function ilUI(base,mods,ilRead,magic,cls,grade){
 const wtm=(m,tags)=>{for(let i=0;i<m.wk.length;i++)if(tags.has(m.wk[i]))return m.wv[i];return 0};
 function slamOdds(base,mods,il){
   const have=new Set(mods.map(r=>r.mod.group)),P=mods.filter(r=>r.mod.t==='P').length,S=mods.length-P,isOpen={P:P<3,S:S<3};
-  const W=G.wp[base.page],gr={};
-  for(const m of G.mods)if(isOpen[m.t]&&!have.has(m.group)&&wtm(m,base.tags)>0)(gr[m.t+'|'+m.group]||=[]).push(m);
+  const W=G.wp[base.page],gr={},ct=craftTags(base);
+  for(const m of G.mods)if(isOpen[m.t]&&!have.has(m.group)&&wtm(m,ct)>0)(gr[m.t+'|'+m.group]||=[]).push(m);
   const out=[];
   for(const k in gr){const ts=gr[k].sort((a,b)=>b.lvl-a.lvl),known=ts.map(m=>W?.w[m.i]).filter(w=>w!=null).sort((a,b)=>a-b),med=known.length?known[Math.floor(known.length/2)]:1000;
     const w=m=>W?.w[m.i]??med,ok=ts.filter(m=>m.lvl<=il);if(!ok.length)continue;

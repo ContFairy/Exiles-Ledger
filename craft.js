@@ -59,7 +59,8 @@ const runeFlt = () => B.rune ? [{ id: 'rune.stat_' + RUNES[B.rune][3] }] : [];
 function setup(base, rune = base.rune || '') {
   if (rune && RUNES[rune]?.[2].includes(base.cls)) base = { ...base, rune, tags: new Set([...base.tags, RUNES[rune][0]]) }; else if (base.rune) base = G.byName[base.name.toLowerCase()] || base;
   B = base; NG = {}; DG = {}; EG = {}; BG = {}; for (const x in LBL) delete LBL[x];
-  for (const m of G.mods) if (wt(m, base.tags) > 0) (NG['N' + m.t + '|' + m.group] ||= []).push(m);
+  const ct = new Set([...base.tags].filter(t => !t.startsWith('genesis_'))); // Genesis Tree mods can't be crafted onto a normal ring or belt
+  for (const m of G.mods) if (wt(m, ct) > 0) (NG['N' + m.t + '|' + m.group] ||= []).push(m);
   for (const m of G.des) if (wt(m, base.tags) > 0) (DG['D' + m.t + '|' + m.group] ||= []).push(m);
   for (const m of G.blood) if (wt(m, base.tags) > 0) (BG['B' + m.t + '|' + m.group] ||= []).push(m);
   for (const g of [NG, DG, BG]) for (const k in g) g[k].sort((a, b) => b.lvl - a.lvl);
@@ -614,13 +615,17 @@ window.CRAFT_EV = (rec, L, bp = 0, N = 400) => {
   } finally { $('c-ilvl').value = sv.il; if ($('c-frombench')) $('c-frombench').checked = sv.fb; MUST = sv.m; NEED_OVR = sv.n; EVV = sv.v; if (sv.b) setup(sv.b); TGT = sv.tgt }
 };
 // Base crafting: chance that Transmutation (+ Augmentation if there's room) on a white base hits the must-have, and orbs per try
-window.CRAFT_BASE = (rec, N = 6000) => { const base = G.bases.find(x => x.name === rec.base); if (!base) return null; const k = Object.keys(rec.must)[0];
-  const sv = { b: B, tgt: TGT, il: $('c-ilvl').value, m: MUST, n: NEED_OVR };
-  try { $('c-ilvl').value = rec.ilvl; setup(base); TGT = { [k]: rec.must[k] }; MUST = null; NEED_OVR = null; if (!tiersOf(k).length) return null;
-    return [0, 1].map(t => { let hit = 0, spent = 0; for (let i = 0; i < N; i++) { const it = { r: 'n', mods: [], hid: null }; let sp = ACT.trans.run(it, t) || [];
+window.CRAFT_BASE = (rec, N = 1500) => { const base = G.bases.find(x => x.name === rec.base); if (!base) return null; const k = Object.keys(rec.must)[0];
+  const sv = { b: B, tgt: TGT, il: $('c-ilvl').value, m: MUST, n: NEED_OVR }; let res, lv;
+  try { $('c-ilvl').value = rec.ilvl; setup(base); TGT = { [k]: rec.must[k] }; MUST = null; NEED_OVR = null; if (!tiersOf(k).length) return null; lv = need(k);
+    res = [0, 1].map(t => { let hit = 0, spent = 0; for (let i = 0; i < N; i++) { const it = { r: 'n', mods: [], hid: null }; let sp = ACT.trans.run(it, t) || [];
         if (!hasT(it, k) && it.mods.length < 2) sp = sp.concat(ACT.aug.run(it, t) || []); spent += sp.reduce((a, y) => a + cost(y), 0); if (hasT(it, k)) hit++ }
       return { t, p: hit / N, orb: spent / N, steps: [`${NAMES.trans[t]} on a white ${rec.base}, item level ${rec.minIlvl}+`, `${NAMES.aug[t]} if it has only one mod`, `Hit ${label(k)} T1? List it as a magic item. Missed? Next base.`] } });
-  } finally { $('c-ilvl').value = sv.il; MUST = sv.m; NEED_OVR = sv.n; if (sv.b) setup(sv.b); TGT = sv.tgt } };
+  } finally { $('c-ilvl').value = sv.il; MUST = sv.m; NEED_OVR = sv.n; if (sv.b) setup(sv.b); TGT = sv.tgt }
+  // orbs used come from the sample above; the chance itself is worked out exactly, since a sample is too rough at 1 in 300
+  const ex = window.CRAFT_ROLL({ base: rec.base, ilvl: rec.ilvl, hits: [{ need: [[k.slice(1), lv]] }] }) || [];
+  for (const o of res) { const e = ex.find(x => x.t === o.t && x.u === o.t); if (e) o.p = e.out.reduce((a, [m, p]) => a + (m & 1 ? p : 0), 0) }
+  return res };
 // Exact odds of Transmutation + Augmentation on a white base, for every mix of normal / greater / perfect orbs.
 // hits = [{ need: [[mod group, lowest mod level that counts], ...] }]; out = [[bitmask of hits landed, chance], ...]
 window.CRAFT_ROLL = rec => withBase(rec.base, rec.ilvl, () => {
@@ -969,7 +974,7 @@ $('go-craft').onclick = async () => { evClear();
         ${R.map((r, i) => `<div class="b"><span>${esc(r.rt.short)} ${pc(r.per[k])}</span><i style="width:${Math.max(.5, r.per[k] * 100)}%;background:${col[i % col.length]}"></i></div>`).join('')}</div>`).join('')}</div>
       <h3>Notes</h3>
       <ul class="pl">
-        <li>Odds use community spawn weights (${esc(G.wsrc)}). ${G.wborrow?.[B.page] ? `No community weights exist for ${esc(B.page.replace(/_/g, ' ').toLowerCase())} yet, so this uses the measured weights of ${esc(G.wborrow[B.page].replace(/_/g, ' ').toLowerCase())}: weights belong to the mod, not the weapon type. ` : ''}${WEST ? `${Math.round(WEST / WTOT * 100)}% of the tiers on this base had no measured weight and are estimated from the same mod group (marked ~ in the tier lists).` : 'Every tier on this base has a measured weight.'} Desecrated and Bloodforged options are treated as equally likely.</li>
+        <li>Odds use community spawn weights (${esc(G.wsrc)}). ${G.wborrow?.[B.page] ? `No community weights exist for ${esc(B.page.replace(/_/g, ' ').toLowerCase())} yet, so this uses the measured weights of ${esc(G.wborrow[B.page].replace(/_/g, ' ').toLowerCase())}: weights belong to the mod, not the weapon type. ` : ''}${WEST ? `${Math.round(WEST / WTOT * 100)}% of the tiers on this base had no measured weight and are estimated, some from Craft of Exile (marked ~ in the tier lists).` : 'Every tier on this base has a measured weight.'} Desecrated and Bloodforged options are treated as equally likely.</li>
         <li>Mod pools and tiers come from Path of Building's data for this base and item level, with 1.0 rules: one essence mod, one desecrated mod and one Bloodforged mod per item, 4 fracturable mods for a Fracturing Orb, one reforge per item, and minimum mod levels on Greater and Perfect orbs and Forgemarks.</li>
         <li>Desecration reveals use community-tested odds: a 50/50 side when both are open, and at item level 65+ at least one Abyssal lord option. Other tools assume more normal mods show up, which would make rerolls cheaper. GGG hasn't confirmed either.</li>
         <li>Catalysts with Omen of Catalysing Exaltation (rings and amulets) aren't modelled, because GGG hasn't published how much they boost the odds. Corruption (Vaal, Architect's, Orb of Sacrifice) happens after the craft and isn't covered either.</li>

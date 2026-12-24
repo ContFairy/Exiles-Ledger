@@ -99,7 +99,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Colors</label>
   <div class="themes" id="themes"><button data-th="violet"><i style="background:#0e0f1c"></i><i style="background:#1b1d33"></i><i style="background:#aca6ff"></i><span>Violet</span></button><button data-th="blood"><i style="background:#130c0d"></i><i style="background:#251719"></i><i style="background:#f2686a"></i><span>Blood red</span></button></div>
   <button id="snd" aria-label="Toggle loot sounds"></button>
-  <p class="note" style="margin-top:14px">Version 75 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 76 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -282,6 +282,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <div class="pane">
     <h2 class="q">What are you making?</h2>
     <button class="hint-b" id="c-help"><span>Not sure? <b>Show me what pays</b></span></button>
+    <button class="hint-b" id="c-own"></button>
     <div id="favs"></div>
     <select id="c-slot" hidden></select><div class="slots" id="c-slots"></div>
     <div class="flds">
@@ -301,7 +302,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   </div>
   <div class="pane">
     <h2 class="q">How will you make it?</h2>
-    <div class="popt"><div class="seg on" id="c-from"><button data-f="0">New base</button><button data-f="1">Item on my bench</button></div>
+    <div class="popt"><div class="seg on" id="c-from"><button data-f="0">New base</button><button data-f="1">My item</button></div>
     <div id="c-needrow"><label for="c-need">Finished with</label><select id="c-need"><option value="all">Every mod I picked</option><option value="1">All but one</option></select></div></div>
     <input type="checkbox" id="c-frombench" hidden><button id="go-craft" hidden disabled></button>
     <div id="r-craft"></div>
@@ -365,6 +366,10 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <input type="number" id="rs-n" inputmode="numeric" min="5" step="5" aria-label="Total percent" style="background:var(--bg)"><p class="note" id="rs-h"></p>
   <button class="btn" id="rs-ok" style="margin-top:12px;width:100%">Set it</button><button class="btn alt" id="rs-off" style="margin-top:10px;width:100%">Remove</button></div></div>
 <div class="sheet" id="sh-pick" role="dialog" aria-label="Picked mods"><div class="card"><div class="grab"></div><h2>Your mods</h2><div id="pk-list"></div><button class="btn" data-close style="margin-top:14px;width:100%">Done</button></div></div>
+<div class="sheet" id="sh-own" role="dialog" aria-label="Your item"><div class="card"><div class="grab"></div><h2 id="ow-h"></h2>
+  <div class="seg on" id="ow-r" style="margin-top:12px"><button data-r="m">Magic</button><button data-r="r">Rare</button></div>
+  <div id="ow-l"></div><button class="btn" id="ow-go" style="width:100%;margin:14px 0">Find ways to improve it</button>
+  <input type="search" id="ow-q" aria-label="Search mods" placeholder="Add a mod it has"><div class="mcs" id="ow-c" style="margin-top:10px"></div></div></div>
 <div class="sheet" id="sh-slot" role="dialog" aria-label="Item type"><div class="card"><div class="grab"></div><h2 id="sl-h"></h2><div class="slots" id="sl-l" style="margin-top:12px"></div></div></div>
 <div id="c-flash" class="toast" role="status" hidden></div>
 <nav class="tabbar" role="tablist" aria-label="Sections">
@@ -1043,6 +1048,7 @@ function analyse(){
   </div><div class="body">
     ${normal?'':`<div class="row" style="margin:0"><a class="btn" href="${esc(smart||url)}" target="_blank" rel="noopener">${smart?'Similar items':'Search trade'}</a>${smart?`<a class="btn alt" href="${esc(url)}" target="_blank" rel="noopener">Exact mods</a>`:''}</div>
     <p class="note" style="margin:6px 0 12px">${smart?'Similar items skips filler and adds up resistances. ':'Searches at 90% of your rolls. '}No feed has live prices for rares.</p>`}
+    ${base&&!cls&&!normal&&!/corrupted/i.test(raw)?'<button class="btn alt" id="p-own" style="width:100%;margin-bottom:12px">Improve this item</button>':''}
     <div class="seg on" id="p-seg"></div>
     <div class="pp" data-p="Mods"><ul class="mods">${mods.map(r=>`<li><span style="color:var(--magic)">${esc(r.line)}<br><small style="color:var(--dim)"><b style="color:${DCOL[r.des]}">${DNAME[r.des]}</b> · ${r.mod.t==='P'?'Prefix':'Suffix'}${r.hybrid?' (one hybrid mod)':''}${r.tiers[0]?' · best roll '+esc(r.tiers[0].text):''}</small>${levelling&&r.tier?(o=>`<br><small style="color:${o<=0?'var(--good)':'var(--dim)'}">${o<=0?`Best possible at ${esc(lvWho)}`:`${o} tier${o===1?'':'s'} below the best at ${esc(lvWho)}`}</small>`)(r.tier-r.bi-1):''}</span><b class="${tierCls(r.tier)}">${r.tier?'T'+r.tier:'T?'} / ${r.of}</b></li>`).join('')}</ul>
     ${augs.size?`<h3>Runes, soul cores and enchants</h3><ul class="pl">${[...augs.values()].map(a=>`<li>${esc(a.line)}</li>`).join('')}</ul><p class="note" style="margin-top:4px">Not counted as prefixes or suffixes.</p>`:''}
@@ -1054,6 +1060,7 @@ function analyse(){
     ${base?`<div class="pp" data-p="Base"><div id="ilbox"></div></div>`:''}
   </div></div>`;
   lootGo(el);
+  if($('p-own'))$('p-own').onclick=()=>{if(window.CRAFT_OWN?.({base:base.name,ilvl:+$('p-il')?.value||ilRead||82,r:magic?'m':'r',mods:mods.filter(r=>r.tier).map(r=>[r.mod.t,r.mod.group,r.tiers[r.tier-1].lvl])}))show('craft');else toast("Couldn't open it. Pick the base in Craft.")};
   {const pp=[...el.querySelectorAll('.pp')],sg=$('p-seg');sg.innerHTML=pp.map(x=>`<button role="tab">${x.dataset.p}</button>`).join('');const B=[...sg.children],tab=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i===j));pp.forEach((x,j)=>x.hidden=i!==j)};B.forEach((b,i)=>b.onclick=()=>tab(i));tab(0);if(B.length<2)sg.classList.remove('on')}
   if($('best'))try{bestUI(base,mods,ilRead)}catch(e){$('best').innerHTML=''}
   if($('ilbox'))ilUI(base,mods,ilRead,magic,cls,grade[0]);if($('best'))$('p-il').addEventListener('input',()=>bestUI(base,mods,+$('p-il').value));
@@ -1149,6 +1156,7 @@ function desir(m,base){
 // Two lines can be one hybrid mod ("40% increased Armour and Evasion" + "+125 to Stun Threshold").
 // Merge them when the item would otherwise have more than 3 prefixes or suffixes; otherwise just mention it.
 function magic0(mods,base,cls,lines){
+  const rl=lines.find(l=>/^rarity:/i.test(l));if(rl&&base)return /magic/i.test(rl);
   if(mods.length>2||!base)return false;
   const req=lines.findIndex(l=>/requires/i.test(l)),top=lines.slice(0,req>0?req:12);
   if(top.some(l=>/[a-z]{3,}['’]s\s+[a-z]+.*\bof\s+[a-z]{4,}/i.test(l)||/\b[a-z]{4,}\s+[a-z]{3,}\s+of\s+(the\s+)?[a-z]{4,}/i.test(l)))return true;
@@ -1168,11 +1176,13 @@ function mergeHybrids(mods,base,magic){
   if(!cands.length)return {};
   const side=s=>mods.filter(r=>r.mod.t===s).length;
   const same=(m,i,r)=>{const x=[...(m.text.split(' / ')[i]||'').matchAll(/\((-?[\d.]+)-(-?[\d.]+)\)/g)].map(y=>[+y[1],+y[2]]);return r.adv?.length&&r.adv.every((a,j)=>x[j]&&Math.abs(x[j][0]-a[0])<.051&&Math.abs(x[j][1]-a[1])<.051)};
-  const c=cands.find(c=>same(c.m,0,c.a)&&same(c.m,1,c.b))||cands.find(c=>side(c.m.t)>cap)||null;
+  // a line with no mod of its own here (like light radius) has to be half of a hybrid
+  const singles=modsFor(base).filter(m=>!m.text.includes(' / ')),alone=r=>!singles.some(m=>sim(norm(r.line),norm(m.text))>=.85);
+  const c=cands.find(c=>same(c.m,0,c.a)&&same(c.m,1,c.b))||cands.find(c=>side(c.m.t)>cap)||cands.find(c=>alone(c.a)||alone(c.b))||null;
   if(c){
     const hy={bp:0,line:c.a.line+' / '+c.b.line,mod:c.m,tier:c.t+1,of:c.ts.length,val:c.a.val,tiers:c.ts,score:3,fit:true,hybrid:true};
     mods.splice(mods.indexOf(c.a),1);mods.splice(mods.indexOf(c.b),1);mods.push(hy);
-    return {note:same(c.m,0,c.a)&&same(c.m,1,c.b)?`“${c.a.line}” and “${c.b.line}” are one hybrid mod (T${c.t+1}): their ranges on the Alt tooltip match it exactly.`:`Read “${c.a.line}” and “${c.b.line}” as one hybrid mod (T${c.t+1}): counted separately the item would have more than ${cap} ${c.m.t==='P'?'prefixes':'suffixes'}.`}}
+    return {note:same(c.m,0,c.a)&&same(c.m,1,c.b)?`“${c.a.line}” and “${c.b.line}” are one hybrid mod (T${c.t+1}): their ranges on the Alt tooltip match it exactly.`:`“${c.a.line}” and “${c.b.line}” are one ${c.m.t==='P'?'prefix':'suffix'}.`}}
   const o=cands[0];return {note:`“${o.a.line}” and “${o.b.line}” could also be one hybrid mod (T${o.t+1}). Hold Alt in game to see how the mods are grouped.`};
 }
 const prio=g=>/GemLevel|Spirit/.test(g)?8:/^MovementVelocity$/.test(g)?7:/^LocalPhysicalDamagePercent$/.test(g)?7:/^LocalPhysicalDamage$/.test(g)?6.5:/^LocalIncreasedPhysicalDamagePercentAndAccuracyRating$/.test(g)?6:/^LocalIncreasedAttackSpeed$|^IncreasedCastSpeed$|^SpellDamage$/.test(g)?6:/^(IncreasedLife|MaximumLifeIncreasePercent)$|AndLife$/.test(g)?5:/^(Fire|Cold|Lightning)Resistance$|AllResistances/.test(g)?4:/Resist/.test(g)?3.5:/Local|Global|Armour|Evasion|EnergyShield/.test(g)?4:/^(Strength|Dexterity|Intelligence|AllAttributes)$|Rarity/.test(g)?2:3;

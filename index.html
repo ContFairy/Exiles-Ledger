@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 83 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 84 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -1831,6 +1831,8 @@ $('bk-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   const ks=Object.keys(j.data).filter(k=>/^el_\w+$/.test(k)&&typeof j.data[k]==='string');ks.forEach(k=>JSON.parse(j.data[k]));
   if(!confirm(`Replace what's on this phone with the backup from ${String(j.day).slice(0,10)}?`))return;ks.forEach(k=>localStorage.setItem(k,j.data[k]));location.reload()}catch{say("That isn't a backup file.")}}}
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>{
+  const px=performance.getEntriesByType("resource").map(x=>x.name).filter(u=>/jsdelivr|unpkg/.test(u)&&/\.js/.test(u)),ocr=["tesseract.min.js","worker.min.js","lang/eng.b64.txt","core/tesseract-core-simd-lstm.wasm.js"].map(f=>new URL("ocr/"+f,location).href);
+  r.active?.postMessage({keep:[...px,...ocr]})},5000)).catch(()=>{}))</script>
 </body>
 </html>

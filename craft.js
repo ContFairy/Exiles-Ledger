@@ -673,7 +673,7 @@ const withBase = (name, ilvl, f, rune) => { const base = G.bases.find(x => x.nam
 window.CRAFT_SIM = (name, ilvl, f, rune) => withBase(name, ilvl, b => f({ cls: b.cls, ACT, ESS, NG, pool, open, label, tiersOf, tierNo, tierLetter, clone, removable, side, groupOf, revealOptions, applyReveal, MINL, availIdx, WPN, slots: { ...SP } }), rune);
 // implicit lines, tidied up. Bases with a list of possible skills just say so
 window.CRAFT_IMP = name => { const b = G.byName[name.toLowerCase()], l = (/(Tournament|Shrouded) Mail$/.test(b?.name) ? b.imp.replace('Fire Resistance', 'Fire, Cold or Lightning Resistance') : b?.imp || '').split('\n').filter(Boolean), v = l.some(x => x.startsWith('{variant')); return [...l.filter(x => !x.startsWith('{variant')), ...(v ? ['Grants a random skill'] : [])] };
-window.CRAFT_BASES = () => { const o = []; for (const t of Object.keys(BY).sort()) for (const su in BY[t]) for (const b of [...BY[t][su]].sort((a, b) => b.req - a.req)) if (b.cls !== 'Jewel') o.push({ name: b.name, type: t, sub: su === '—' ? '' : su, req: b.req }); return o };
+window.CRAFT_BASES = () => { const o = []; for (const t of Object.keys(BY).sort()) for (const su in BY[t]) for (const b of [...BY[t][su]].sort((a, b) => b.req - a.req)) if (b.cls !== 'Jewel') o.push({ name: b.name, type: t, sub: su === '—' ? '' : su, req: b.req, tags: [...b.tags] }); return o };
 const availIdx = k => tiersOf(k).map((m, i) => m.lvl <= ILVL() ? i : -1).filter(i => i >= 0);
 // every normal mod the base can roll at this item level, best rollable tier, and an S–F letter for how much buyers want it
 window.CRAFT_TIERS = (name, ilvl, rune) => withBase(name, ilvl, () => Object.keys(NG).filter(k => k[0] === 'N' && availIdx(k).length).map(k => { const a = availIdx(k), ts = tiersOf(k);

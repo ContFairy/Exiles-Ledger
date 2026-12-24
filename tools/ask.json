@@ -1,362 +1,20 @@
 {
- "as is: magic storm ele87": {
+ "Crimson Amulet": {
+  "type": "Crimson Amulet",
   "stats": [
    {
     "type": "and",
-    "filters": [
-     {
-      "id": "explicit.stat_387439868",
-      "value": {
-       "min": 87
-      }
-     }
-    ]
+    "filters": []
    }
   ],
   "filters": {
    "type_filters": {
     "filters": {
      "rarity": {
-      "option": "magic"
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  },
-  "type": "Storm Dagger"
- },
- "storm ele87 any": {
-  "stats": [
-   {
-    "type": "and",
-    "filters": [
-     {
-      "id": "explicit.stat_387439868",
-      "value": {
-       "min": 87
-      }
-     }
-    ]
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "nonunique"
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  },
-  "type": "Storm Dagger"
- },
- "storm ele87 +1 good": {
-  "stats": [
-   {
-    "type": "and",
-    "filters": [
-     {
-      "id": "explicit.stat_387439868",
-      "value": {
-       "min": 87
-      }
-     }
-    ]
-   },
-   {
-    "type": "count",
-    "value": {
-     "min": 1
-    },
-    "filters": [
-     {
-      "id": "explicit.stat_3336890334",
-      "value": {
-       "min": 43
-      }
+      "option": "normal"
      },
-     {
-      "id": "explicit.stat_709508406",
-      "value": {
-       "min": 50
-      }
-     },
-     {
-      "id": "explicit.stat_1037193709",
-      "value": {
-       "min": 40
-      }
-     },
-     {
-      "id": "explicit.stat_210067635",
-      "value": {
-       "min": 20
-      }
-     },
-     {
-      "id": "explicit.stat_2375316951",
-      "value": {
-       "min": 37
-      }
-     },
-     {
-      "id": "explicit.stat_2694482655",
-      "value": {
-       "min": 17
-      }
-     }
-    ]
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "nonunique"
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  },
-  "type": "Storm Dagger"
- },
- "storm ele87 +2 good": {
-  "stats": [
-   {
-    "type": "and",
-    "filters": [
-     {
-      "id": "explicit.stat_387439868",
-      "value": {
-       "min": 87
-      }
-     }
-    ]
-   },
-   {
-    "type": "count",
-    "value": {
-     "min": 2
-    },
-    "filters": [
-     {
-      "id": "explicit.stat_3336890334",
-      "value": {
-       "min": 43
-      }
-     },
-     {
-      "id": "explicit.stat_709508406",
-      "value": {
-       "min": 50
-      }
-     },
-     {
-      "id": "explicit.stat_1037193709",
-      "value": {
-       "min": 40
-      }
-     },
-     {
-      "id": "explicit.stat_210067635",
-      "value": {
-       "min": 20
-      }
-     },
-     {
-      "id": "explicit.stat_2375316951",
-      "value": {
-       "min": 37
-      }
-     },
-     {
-      "id": "explicit.stat_2694482655",
-      "value": {
-       "min": 17
-      }
-     }
-    ]
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "nonunique"
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  },
-  "type": "Storm Dagger"
- },
- "storm ele87 +3 good": {
-  "stats": [
-   {
-    "type": "and",
-    "filters": [
-     {
-      "id": "explicit.stat_387439868",
-      "value": {
-       "min": 87
-      }
-     }
-    ]
-   },
-   {
-    "type": "count",
-    "value": {
-     "min": 3
-    },
-    "filters": [
-     {
-      "id": "explicit.stat_3336890334",
-      "value": {
-       "min": 43
-      }
-     },
-     {
-      "id": "explicit.stat_709508406",
-      "value": {
-       "min": 50
-      }
-     },
-     {
-      "id": "explicit.stat_1037193709",
-      "value": {
-       "min": 40
-      }
-     },
-     {
-      "id": "explicit.stat_210067635",
-      "value": {
-       "min": 20
-      }
-     },
-     {
-      "id": "explicit.stat_2375316951",
-      "value": {
-       "min": 37
-      }
-     },
-     {
-      "id": "explicit.stat_2694482655",
-      "value": {
-       "min": 17
-      }
-     }
-    ]
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "nonunique"
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  },
-  "type": "Storm Dagger"
- },
- "any dagger ele87 +2 good": {
-  "stats": [
-   {
-    "type": "and",
-    "filters": [
-     {
-      "id": "explicit.stat_387439868",
-      "value": {
-       "min": 87
-      }
-     }
-    ]
-   },
-   {
-    "type": "count",
-    "value": {
-     "min": 2
-    },
-    "filters": [
-     {
-      "id": "explicit.stat_3336890334",
-      "value": {
-       "min": 43
-      }
-     },
-     {
-      "id": "explicit.stat_709508406",
-      "value": {
-       "min": 50
-      }
-     },
-     {
-      "id": "explicit.stat_1037193709",
-      "value": {
-       "min": 40
-      }
-     },
-     {
-      "id": "explicit.stat_210067635",
-      "value": {
-       "min": 20
-      }
-     },
-     {
-      "id": "explicit.stat_2375316951",
-      "value": {
-       "min": 37
-      }
-     },
-     {
-      "id": "explicit.stat_2694482655",
-      "value": {
-       "min": 17
-      }
-     }
-    ]
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "nonunique"
-     },
-     "category": {
-      "option": "weapon.dagger"
+     "ilvl": {
+      "min": 75
      }
     }
    },
@@ -369,72 +27,22 @@
    }
   }
  },
- "any dagger ele87 +3 good": {
+ "Azure Amulet": {
+  "type": "Azure Amulet",
   "stats": [
    {
     "type": "and",
-    "filters": [
-     {
-      "id": "explicit.stat_387439868",
-      "value": {
-       "min": 87
-      }
-     }
-    ]
-   },
-   {
-    "type": "count",
-    "value": {
-     "min": 3
-    },
-    "filters": [
-     {
-      "id": "explicit.stat_3336890334",
-      "value": {
-       "min": 43
-      }
-     },
-     {
-      "id": "explicit.stat_709508406",
-      "value": {
-       "min": 50
-      }
-     },
-     {
-      "id": "explicit.stat_1037193709",
-      "value": {
-       "min": 40
-      }
-     },
-     {
-      "id": "explicit.stat_210067635",
-      "value": {
-       "min": 20
-      }
-     },
-     {
-      "id": "explicit.stat_2375316951",
-      "value": {
-       "min": 37
-      }
-     },
-     {
-      "id": "explicit.stat_2694482655",
-      "value": {
-       "min": 17
-      }
-     }
-    ]
+    "filters": []
    }
   ],
   "filters": {
    "type_filters": {
     "filters": {
      "rarity": {
-      "option": "nonunique"
+      "option": "normal"
      },
-     "category": {
-      "option": "weapon.dagger"
+     "ilvl": {
+      "min": 75
      }
     }
    },
@@ -447,25 +55,22 @@
    }
   }
  },
- "storm phys155 rare": {
+ "Dusk Amulet": {
+  "type": "Dusk Amulet",
   "stats": [
    {
     "type": "and",
-    "filters": [
-     {
-      "id": "explicit.stat_1509134228",
-      "value": {
-       "min": 155
-      }
-     }
-    ]
+    "filters": []
    }
   ],
   "filters": {
    "type_filters": {
     "filters": {
      "rarity": {
-      "option": "nonunique"
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
      }
     }
    },
@@ -476,7 +81,1294 @@
      }
     }
    }
-  },
-  "type": "Storm Dagger"
+  }
+ },
+ "Gloam Amulet": {
+  "type": "Gloam Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Penumbra Amulet": {
+  "type": "Penumbra Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Tenebrous Amulet": {
+  "type": "Tenebrous Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Twisted Amulet": {
+  "type": "Twisted Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Distorted Amulet": {
+  "type": "Distorted Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Amber Amulet": {
+  "type": "Amber Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Jade Amulet": {
+  "type": "Jade Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Lapis Amulet": {
+  "type": "Lapis Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Lunar Amulet": {
+  "type": "Lunar Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Bloodstone Amulet": {
+  "type": "Bloodstone Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Stellar Amulet": {
+  "type": "Stellar Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Solar Amulet": {
+  "type": "Solar Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Pearlescent Amulet": {
+  "type": "Pearlescent Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Gold Amulet": {
+  "type": "Gold Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Corona Amulet": {
+  "type": "Corona Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Lament Amulet": {
+  "type": "Lament Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Portent Amulet": {
+  "type": "Portent Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Absent Amulet": {
+  "type": "Absent Amulet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Rawhide Belt": {
+  "type": "Rawhide Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Linen Belt": {
+  "type": "Linen Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Wide Belt": {
+  "type": "Wide Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Long Belt": {
+  "type": "Long Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Plate Belt": {
+  "type": "Plate Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Ornate Belt": {
+  "type": "Ornate Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Invoking Belt": {
+  "type": "Invoking Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Sinew Belt": {
+  "type": "Sinew Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Forking Belt": {
+  "type": "Forking Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Mail Belt": {
+  "type": "Mail Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Stalking Belt": {
+  "type": "Stalking Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Double Belt": {
+  "type": "Double Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Heavy Belt": {
+  "type": "Heavy Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Utility Belt": {
+  "type": "Utility Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Fine Belt": {
+  "type": "Fine Belt",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Iron Ring": {
+  "type": "Iron Ring",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Lazuli Ring": {
+  "type": "Lazuli Ring",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Abyssal Signet": {
+  "type": "Abyssal Signet",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Two-Stone Ring": {
+  "type": "Two-Stone Ring",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Dusk Ring": {
+  "type": "Dusk Ring",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Gloam Ring": {
+  "type": "Gloam Ring",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Penumbra Ring": {
+  "type": "Penumbra Ring",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Tenebrous Ring": {
+  "type": "Tenebrous Ring",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Ruby Ring": {
+  "type": "Ruby Ring",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Sapphire Ring": {
+  "type": "Sapphire Ring",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Topaz Ring": {
+  "type": "Topaz Ring",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Amethyst Ring": {
+  "type": "Amethyst Ring",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
+ },
+ "Emerald Ring": {
+  "type": "Emerald Ring",
+  "stats": [
+   {
+    "type": "and",
+    "filters": []
+   }
+  ],
+  "filters": {
+   "type_filters": {
+    "filters": {
+     "rarity": {
+      "option": "normal"
+     },
+     "ilvl": {
+      "min": 75
+     }
+    }
+   },
+   "misc_filters": {
+    "filters": {
+     "corrupted": {
+      "option": "false"
+     }
+    }
+   }
+  }
  }
 }

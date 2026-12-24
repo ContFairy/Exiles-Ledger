@@ -3,7 +3,7 @@
 const $ = i => document.getElementById(i), esc = EL.esc, store = EL.store, { chime, burst, lootHTML, lootGo, toast } = UI, rnd = a => a[Math.floor(Math.random() * a.length)], R = Math.round;
 // ---------- rules
 const PTS = { S: 10, A: 7, B: 5, C: 1.5, F: .5 }, TF = [1, .78, .58, .4, .24, .15, .1], COMBO = [1, 1, 1.7, 2.7, 4.2, 6.4, 9.5, 13.5];
-const PRICE = { trans: [1, 3, 9], aug: [1, 3, 9], regal: [3, 6, 14], alch: [5], exalt: [5, 10, 22], chaos: [7, 13, 26], annul: [10], bone: [12], vaal: [5], whit: [17, 23, 36], gex: [9, 14, 26], frac: [12], div: [10], pess: [20], echo: [5], hom: [8, 14, 26], light: [12], lord: [20], putre: [70, 90, 115, 135], forge: [14, 26, 48], up: [20], blood: [20] }, OMEN = 7;
+const PRICE = { trans: [1, 3, 9], aug: [1, 3, 9], regal: [3, 6, 14], alch: [5], exalt: [5, 10, 22], chaos: [7, 13, 26], annul: [10], bone: [12], vaal: [5], whit: [17, 23, 36], gex: [9, 14, 26], frac: [12], div: [10], pess: [20], echo: [5], hom: [8, 14, 26], light: [12], lord: [20], putre: [55, 80, 88, 95], forge: [14, 26, 48], up: [20], blood: [20] }, OMEN = 7;
 const GRADE = ['', 'Greater ', 'Perfect '], ILV = [60, 68, 75, 82];
 const ORBS = [['trans', 'Transmute', 'T', '#4a7bd1'], ['aug', 'Augment', 'A', '#7fb2ec'], ['alch', 'Alchemy', 'Al', '#e08a2c'], ['regal', 'Regal', 'R', '#e2b93b'], ['ess', 'Essence', 'Es', '#a06ae8'],
   ['exalt', 'Exalt', 'Ex', '#e6dcb4'], ['chaos', 'Chaos', 'C', '#c0392b'], ['annul', 'Annul', 'An', '#eef2f7'], ['bone', 'Bone', 'B', '#d8ccae'], ['vaal', 'Vaal', 'V', '#d3222a']];
@@ -145,7 +145,7 @@ const orderHit = (x, mods) => G.order && !G.order.done && x.type === G.order.typ
 function offer(E, x, it = x.it) { const s = score(E, x, it.mods); return { ...s, price: Math.max(1, price({ ...x, it }, s) * (orderHit(x, it.mods) ? has('order') ? 3 : 2 : 1)) } }
 // Sticky Fingers takes a little off the first orb, never the whole price of a big one
 const firstOff = (c, raw) => !raw && has('free') && !G.item?.used ? Math.max(0, c - 10) : c;
-const cost = (a, t = 0, om = 0, raw = 0) => { if (a === 'putre') t = Math.max(0, ILV.filter(i => i <= (G.item?.ilvl || 0)).length - 1); if (a === 'sock') return live("Artificer's Orb"); let c = (PRICE[a][Math.min(t, PRICE[a].length - 1)] + (om ? OMEN : 0)) * (has('coupon') ? .75 : 1) * (pk('bulk') ? .9 : 1) * (G.storm === 'dear' ? 1.4 : 1); if (a === 'putre' && G.item && !G.item.wpn && !JEWEL.includes(G.item.type)) c *= 1.25; if ((a === 'bone' || a === 'lord') && has('bone')) c *= .5; return firstOff(Math.max(1, R(c)), raw) };
+const cost = (a, t = 0, om = 0, raw = 0) => { if (a === 'putre') t = Math.max(0, ILV.filter(i => i <= (G.item?.ilvl || 0)).length - 1); if (a === 'sock') return live("Artificer's Orb"); let c = (PRICE[a][Math.min(t, PRICE[a].length - 1)] + (om ? OMEN : 0)) * (has('coupon') ? .75 : 1) * (pk('bulk') ? .9 : 1) * (G.storm === 'dear' ? 1.4 : 1); if (a === 'putre' && G.item && !G.item.wpn) c *= JEWEL.includes(G.item.type) ? .8 : 1.5; if ((a === 'bone' || a === 'lord') && has('bone')) c *= .5; return firstOff(Math.max(1, R(c)), raw) };
 const essC = L => { return firstOff(Math.max(1, R(({ S: 18, A: 13, B: 10 }[L] || 6) * (has('coupon') ? .75 : 1) * (pk('bulk') ? .9 : 1) * (G.storm === 'dear' ? 1.4 : 1)))) };
 const sim = (x, f) => CRAFT_SIM(x.base, x.ilvl, f, x.rune);
 const omFor = (a, s) => !s ? {} : { [{ exalt: ['sinEx', 'dexEx'], gex: ['sinEx', 'dexEx'], chaos: ['sinEr', 'dexEr'], annul: ['sinAn', 'dexAn'], bone: ['sinNe', 'dexNe'], pess: ['sinCr', 'dexCr'] }[a][s - 1]]: 1 };

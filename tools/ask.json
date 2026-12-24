@@ -1,6 +1,6 @@
 {
- "Umbral Garb": {
-  "type": "Umbral Garb",
+ "Lazuli Ring": {
+  "type": "Lazuli Ring",
   "stats": [
    {
     "type": "and",
@@ -27,8 +27,8 @@
    }
   }
  },
- "Rambler Jacket": {
-  "type": "Rambler Jacket",
+ "Two-Stone Ring": {
+  "type": "Two-Stone Ring",
   "stats": [
    {
     "type": "and",
@@ -55,8 +55,8 @@
    }
   }
  },
- "Falconer's Jacket": {
-  "type": "Falconer's Jacket",
+ "Ruby Ring": {
+  "type": "Ruby Ring",
   "stats": [
    {
     "type": "and",
@@ -83,8 +83,8 @@
    }
   }
  },
- "Austere Garb": {
-  "type": "Austere Garb",
+ "Sapphire Ring": {
+  "type": "Sapphire Ring",
   "stats": [
    {
     "type": "and",
@@ -111,8 +111,8 @@
    }
   }
  },
- "Fanatic Bow": {
-  "type": "Fanatic Bow",
+ "Topaz Ring": {
+  "type": "Topaz Ring",
   "stats": [
    {
     "type": "and",
@@ -139,8 +139,8 @@
    }
   }
  },
- "Gemini Bow": {
-  "type": "Gemini Bow",
+ "Amethyst Ring": {
+  "type": "Amethyst Ring",
   "stats": [
    {
     "type": "and",
@@ -167,8 +167,8 @@
    }
   }
  },
- "Obliterator Bow": {
-  "type": "Obliterator Bow",
+ "Emerald Ring": {
+  "type": "Emerald Ring",
   "stats": [
    {
     "type": "and",
@@ -195,8 +195,8 @@
    }
   }
  },
- "Siege Crossbow": {
-  "type": "Siege Crossbow",
+ "Arcane Raiment": {
+  "type": "Arcane Raiment",
   "stats": [
    {
     "type": "and",
@@ -223,8 +223,8 @@
    }
   }
  },
- "Extravagant Crossbow": {
-  "type": "Extravagant Crossbow",
+ "Flowing Raiment": {
+  "type": "Flowing Raiment",
   "stats": [
    {
     "type": "and",
@@ -251,8 +251,8 @@
    }
   }
  },
- "Gemini Crossbow": {
-  "type": "Gemini Crossbow",
+ "Enlightened Robe": {
+  "type": "Enlightened Robe",
   "stats": [
    {
     "type": "and",
@@ -279,8 +279,8 @@
    }
   }
  },
- "Crescent Dagger": {
-  "type": "Crescent Dagger",
+ "Sacramental Robe": {
+  "type": "Sacramental Robe",
   "stats": [
    {
     "type": "and",
@@ -307,8 +307,8 @@
    }
   }
  },
- "Ritual Dagger": {
-  "type": "Ritual Dagger",
+ "Feathered Raiment": {
+  "type": "Feathered Raiment",
   "stats": [
    {
     "type": "and",
@@ -335,8 +335,8 @@
    }
   }
  },
- "Ornate Knife": {
-  "type": "Ornate Knife",
+ "Exquisite Vest": {
+  "type": "Exquisite Vest",
   "stats": [
    {
     "type": "and",
@@ -363,8 +363,8 @@
    }
   }
  },
- "Fortified Hammer": {
-  "type": "Fortified Hammer",
+ "Swiftstalker Coat": {
+  "type": "Swiftstalker Coat",
   "stats": [
    {
     "type": "and",
@@ -391,8 +391,8 @@
    }
   }
  },
- "Strife Pick": {
-  "type": "Strife Pick",
+ "Belted Coat": {
+  "type": "Belted Coat",
   "stats": [
    {
     "type": "and",
@@ -419,8 +419,8 @@
    }
   }
  },
- "Akoyan Club": {
-  "type": "Akoyan Club",
+ "Adorned Coat": {
+  "type": "Adorned Coat",
   "stats": [
    {
     "type": "and",
@@ -447,8 +447,8 @@
    }
   }
  },
- "Molten Shortsword": {
-  "type": "Molten Shortsword",
+ "Wyrmscale Coat": {
+  "type": "Wyrmscale Coat",
   "stats": [
    {
     "type": "and",
@@ -475,8 +475,8 @@
    }
   }
  },
- "Imperial Sword": {
-  "type": "Imperial Sword",
+ "Corsair Coat": {
+  "type": "Corsair Coat",
   "stats": [
    {
     "type": "and",
@@ -503,456 +503,8 @@
    }
   }
  },
- "Messer": {
-  "type": "Messer",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Hallowed Sceptre": {
-  "type": "Hallowed Sceptre",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Chronal Sceptre": {
-  "type": "Chronal Sceptre",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Aromatic Sceptre": {
-  "type": "Aromatic Sceptre",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Tawhoan Tower Shield": {
-  "type": "Tawhoan Tower Shield",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Blacksteel Crest Shield": {
-  "type": "Blacksteel Crest Shield",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Golden Targe": {
-  "type": "Golden Targe",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Desert Buckler": {
-  "type": "Desert Buckler",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Grand Spear": {
-  "type": "Grand Spear",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Flying Spear": {
-  "type": "Flying Spear",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Akoyan Spear": {
-  "type": "Akoyan Spear",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Ravenous Staff": {
-  "type": "Ravenous Staff",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Dark Staff": {
-  "type": "Dark Staff",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Sanctified Staff": {
-  "type": "Sanctified Staff",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Aegis Quarterstaff": {
-  "type": "Aegis Quarterstaff",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Bolting Quarterstaff": {
-  "type": "Bolting Quarterstaff",
-  "stats": [
-   {
-    "type": "and",
-    "filters": []
-   }
-  ],
-  "filters": {
-   "type_filters": {
-    "filters": {
-     "rarity": {
-      "option": "normal"
-     },
-     "ilvl": {
-      "min": 75
-     }
-    }
-   },
-   "misc_filters": {
-    "filters": {
-     "corrupted": {
-      "option": "false"
-     }
-    }
-   }
-  }
- },
- "Dreaming Quarterstaff": {
-  "type": "Dreaming Quarterstaff",
+ "Reckoner Jacket": {
+  "type": "Reckoner Jacket",
   "stats": [
    {
     "type": "and",

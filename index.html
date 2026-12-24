@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 105 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 106 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -656,6 +656,13 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 @media (prefers-reduced-motion:reduce){.gm-dec>button>.gl{display:none}.gm-dec.go>button{pointer-events:auto}}
 .gm-mod[data-m]{position:relative;cursor:pointer}.gm-mod[data-m]::after{content:'';position:absolute;inset:-4px -12px}.gm-mod[data-m]:active{opacity:.6}.gm-tip{margin:12px 0 0;font-size:14px;color:var(--gold)}.gm-vt{margin:4px 0 0;font:700 24px/1.2 var(--fh)}
 .gm-imp{margin-top:10px;font-size:15px;line-height:1.35;color:var(--dim)}.gm-imp:empty{display:none}.gm-item .gm-imp{padding-bottom:9px;border-bottom:1px solid var(--line)}
+#wheel{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 14px);background:radial-gradient(circle at 50% 34%,#1d1a2e 0,#07070d 70%);color:#f3f0ff;animation:fadein .2s;overflow:hidden;-webkit-user-select:none;user-select:none}
+.wh-t{text-align:center;position:relative;z-index:2}.wh-t b{display:block;font:700 28px/1.1 var(--fh)}.wh-t small{font-size:15px;color:#b9bcd6}
+.wh-st{position:relative;flex:none;width:min(88vw,42vh,380px);aspect-ratio:1;margin-top:22px}.wh-z{position:absolute;inset:0;transform-origin:50% 0;will-change:transform}.wh-z canvas{width:100%;height:100%;display:block;will-change:transform}.wh-p{position:absolute;left:50%;top:-14px;margin-left:-11px;border:11px solid transparent;border-top:24px solid #fff;border-bottom:0;filter:drop-shadow(0 2px 3px #000);z-index:2}
+.wh-n,.wh-c,.wh-b,.wh-h{position:relative;z-index:2}.wh-n{margin:0 -18px;padding:14px 18px 10px;width:calc(100% + 36px);background:#0b0b14;text-align:center;font:700 24px/1.2 var(--fh);min-height:82px;display:flex;gap:8px;align-items:center;justify-content:center;flex:none}.wh-n i{font-style:normal;opacity:.75}
+.wh-c{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:calc(100% + 36px);padding:0 18px;background:#0b0b14}.wh-c span{padding:7px 4px;border-radius:10px;background:#1a1b2c;border-bottom:3px solid var(--c);text-align:center;font-size:14px;color:#b9bcd6}.wh-c b{display:block;font-size:18px;color:#f3f0ff}
+.wh-b{width:calc(100% + 36px);flex:1;padding:8px 22px 0;background:#0b0b14;font-size:16px}.wh-b div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.wh-b span{border-left:3px solid var(--c);padding-left:9px}.wh-h{margin:0 0 -14px;padding:8px 0 20px;width:calc(100% + 36px);background:#0b0b14;text-align:center;font-size:15px;color:#b9bcd6}
+#wheel.done .wh-n{animation:whpop .35s cubic-bezier(.2,1.7,.4,1)}@keyframes whpop{from{transform:scale(.8)}}#wheel.done.c3{background:radial-gradient(circle at 50% 34%,#8a6410 0,#0b0803 75%)}#wheel.done.c2{background:radial-gradient(circle at 50% 34%,#155534 0,#060d0a 75%)}#wheel.done.c4{background:radial-gradient(circle at 50% 34%,#4a0d10 0,#070203 75%)}#wheel.done .wh-h{color:#fff;font-weight:600}
 #coin{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 28px);background:radial-gradient(circle at 50% 56%,#1d1a2e 0,#07070d 62%);color:#f3f0ff;animation:fadein .3s;overflow:hidden}
 #coin::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 120px 30px #ff2a2a;opacity:0;pointer-events:none}#coin.beat::before{animation:cnbeat .5s}@keyframes cnbeat{25%{opacity:.34}}
 #coin.win{background:radial-gradient(circle at 50% 56%,#8a6410 0,#2a1d05 45%,#0b0803 80%)}#coin.lose{background:radial-gradient(circle at 50% 56%,#4a0d10 0,#160405 60%,#070203 90%);animation:lquake .5s}

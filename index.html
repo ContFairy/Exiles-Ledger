@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 84 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 85 · Dec 23 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -667,6 +667,20 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .gm-wall{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gm-wall button{position:relative;padding:14px;border:2px solid var(--soft);border-radius:16px;background:var(--panel);color:var(--ink);text-align:left}.gm-wall i{position:absolute;right:12px;top:10px;font:700 18px var(--fh);color:var(--dim)}.gm-wall b{display:block;font:700 26px/1.1 var(--fh)}.gm-wall span{display:block;font-size:15px;line-height:1.2;margin-top:4px}.gm-wall em{display:flex;gap:4px;margin-top:9px}.gm-wall u{flex:1;height:5px;border-radius:3px;background:var(--mc)}
 .gm-wall .m0{border-color:#ffce5a;grid-column:1/-1}.gm-wall .m0 b{font-size:40px;color:#ffce5a}.gm-wall .m1{border-color:#c9d3e0}.gm-wall .m2{border-color:#d08a55}
 #gc-l [aria-pressed=true]{border-color:var(--bad);background:var(--sel)}.gm-sale .gm-tr{display:block;margin-top:6px;color:#ffce5a;font-weight:700}
+/* top sale tiers. Divine copies the loot filter: red on white with a red beam */
+.loot[data-r="6"],.loot[data-r="7"],.loot[data-r="8"],.loot[data-r="9"]{border-width:3px}.loot[data-r="6"] .rw,.loot[data-r="7"] .rw,.loot[data-r="8"] .rw,.loot[data-r="9"] .rw{font-size:46px}
+.loot.go[data-r="6"]{background:#fff;border-color:#f00}.loot.go[data-r="6"] .rw,.loot.go[data-r="6"] .sub{color:#f00;text-shadow:none}.loot.go[data-r="6"] .pips i{background:#ffd9d9}.loot.go[data-r="6"] .pips .on{background:#f00;box-shadow:none}.loot.go[data-r="6"] .beam{display:none}
+.loot.go[data-r="7"]{background:linear-gradient(120deg,#0b2b52,#3b1a6e,#0b5a66,#0b2b52);background-size:300% 100%;border-color:#5ff0ff;animation:gmflow 6s linear infinite}.loot.go[data-r="7"] .rw{color:#d9fdff}.loot.go[data-r="7"] .beam{background:linear-gradient(90deg,transparent,#5ff0ff66,transparent)}
+.loot.go[data-r="8"]{background:linear-gradient(110deg,#8fa3b8,#f6fafd 20%,#a9b9c9 38%,#fff 52%,#93a6ba 70%,#eef4f9 85%,#8fa3b8);background-size:300% 100%;border-color:#fff;animation:gmflow 5s linear infinite}.loot.go[data-r="8"] .rw,.loot.go[data-r="8"] .sub{color:#10161d;text-shadow:0 1px 0 #fff}.loot.go[data-r="8"] .pips i{background:#0002}.loot.go[data-r="8"] .pips .on{background:#10161d;box-shadow:none}.loot.go[data-r="8"] .beam{display:none}
+.loot.go[data-r="9"]{background:linear-gradient(110deg,#ff5e8a,#ffd84a,#7dff7a,#5ff0ff,#b25cff,#ff5e8a);background-size:300% 100%;border-color:#fff;animation:gmflow 4s linear infinite}.loot.go[data-r="9"] .rw,.loot.go[data-r="9"] .sub{color:#14060f;text-shadow:0 1px 0 #fff9}.loot.go[data-r="9"] .pips .on{background:#14060f;box-shadow:none}.loot.go[data-r="9"] .beam{background:linear-gradient(90deg,transparent,#fffb,transparent)}
+@keyframes gmflow{to{background-position:-300% 0}}
+.sky{display:none}.loot.go+.sky{display:block;position:fixed;left:50%;top:0;width:150px;height:var(--sh,30vh);margin-left:-75px;z-index:30;-webkit-mask:linear-gradient(transparent,#000 30%);mask:linear-gradient(transparent,#000 30%);pointer-events:none;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--rc) 55%,transparent) 42%,#fff 50%,color-mix(in srgb,var(--rc) 55%,transparent) 58%,transparent);animation:gmsky 3.4s ease-out both}@keyframes gmsky{0%{opacity:0;transform:scaleX(.1)}12%{opacity:.95;transform:scaleX(1.3)}100%{opacity:0;transform:scaleX(.6)}}
+.gm-next{margin-top:8px;font-size:15px;color:var(--dim)}.gm-next b{margin-right:4px}.gm-tally .gr{font:700 24px/1 var(--fh)}
+.gm-lad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.gm-lad>div{position:relative;padding:10px 12px;border:2px solid var(--rc);border-radius:12px;background:var(--panel)}.gm-lad b{display:block;font:700 20px/1.1 var(--fh);color:var(--rc)}.gm-lad small{font-size:14px;color:var(--dim)}.gm-lad u{position:absolute;right:12px;top:10px;text-decoration:none;font-weight:700}.gm-lad .no{border-color:var(--soft);opacity:.55}
+.gm-lad [data-t="6"]:not(.no){background:#fff;color:#f00;border-color:#f00}.gm-lad [data-t="6"]:not(.no) b,.gm-lad [data-t="6"]:not(.no) small{color:#f00}
+.gm-wall button:is([data-t="4"],[data-t="5"],[data-t="7"],[data-t="8"],[data-t="9"]){border-color:var(--rc)}.gm-wall button[data-t="6"]{background:#fff;border-color:#f00}.gm-wall button[data-t="6"] :is(b,span,i){color:#f00!important}
+.gm-wall button[data-t="8"]{background:linear-gradient(110deg,#a9b9c9,#fff,#a9b9c9)}.gm-wall button[data-t="8"] :is(b,span,i){color:#10161d!important}
+@media (prefers-reduced-motion:reduce){.sky{display:none!important}}
 /* home */
 .hero{padding:0;border:0;border-radius:0;background:none}
 .bigscan{margin-top:12px;padding:18px;border-radius:18px;background:var(--gold);color:var(--ai);box-shadow:none}
@@ -1135,7 +1149,8 @@ document.addEventListener('click',e=>{
   setTimeout(()=>{if(!left&&document.visibilityState==='visible')window.open(a.href,'_blank','noopener')},1200);
 },true);
 // ---------- LOOT REVEAL: rarity tiers with a bit of drama
-const RAR=[null,{n:'Common',c:'#c8c3b8'},{n:'Uncommon',c:'#4fd16a'},{n:'Rare',c:'#4aa8ff'},{n:'Epic',c:'#b25cff'},{n:'Legendaryyy',c:'#ff9a1f'}];
+const RAR=[null,{n:'Common',c:'#c8c3b8'},{n:'Uncommon',c:'#4fd16a'},{n:'Rare',c:'#4aa8ff'},{n:'Epic',c:'#b25cff'},{n:'Legendaryyy',c:'#ff9a1f'},{n:'Divine',c:'#ff0000'},{n:'Ascended',c:'#5ff0ff'},{n:'Mirror',c:'#e8eef5'},{n:'Godlike',c:'#ffd84a'}];
+const CONF={5:['#ff9a1f','#ffd36b','#fff2b0','#ff5e3a'],6:['#ffffff','#ff0000','#ffffff','#ff5a5a'],7:['#5ff0ff','#b25cff','#ffffff','#2f7bff'],8:['#ffffff','#c9d6e4','#8fa3b8','#e8f4ff'],9:['#ffd84a','#ff5e8a','#5ff0ff','#7dff7a']};
 let ACX=null,SND=store.get('sound',true);
 const sndBtn=()=>{$('snd').textContent=SND?'🔊 Loot sounds on':'🔇 Loot sounds off'};sndBtn();
 $('snd').onclick=()=>{SND=!SND;store.set('sound',SND);sndBtn();if(SND)chime(3)};
@@ -1147,15 +1162,17 @@ function chime(r){
   const note=(f,t,d,type='triangle',v=1)=>{const o=ACX.createOscillator(),g=ACX.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(v,t0+t+.01);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);o.connect(g);g.connect(out);o.start(t0+t);o.stop(t0+t+d+.05)};
   const S={1:[[392,0,.25]],2:[[523,0,.2],[659,.1,.3]],3:[[523,0,.18],[659,.09,.18],[784,.18,.4]],
     4:[[440,0,.18],[554,.08,.18],[659,.16,.18],[880,.24,.6],[1319,.36,.5,'sine',.5]],
-    5:[[392,0,.2],[523,.1,.2],[659,.2,.2],[784,.3,.25],[1047,.45,1.1],[784,.45,1.1,'sawtooth',.25],[1319,.6,.9,'sine',.6],[1568,.75,.9,'sine',.5],[2093,.9,.8,'sine',.4]]}[r];
-  for(const [f,t,d,ty,v] of S)note(f,t,d,ty,v)}catch{}
+    5:[[392,0,.2],[523,.1,.2],[659,.2,.2],[784,.3,.25],[1047,.45,1.1],[784,.45,1.1,'sawtooth',.25],[1319,.6,.9,'sine',.6],[1568,.75,.9,'sine',.5],[2093,.9,.8,'sine',.4]]};
+  // the higher the tier, the longer the fanfare
+  if(r>5)S[r]=[...S[5],...[[1047,1.05,.25],[1319,1.17,.25],[1568,1.29,.25],[2093,1.41,1.2],[523,1.41,1.4,'sawtooth',.25],...(r>6?[[1175,1.7,.25],[1480,1.82,.25],[1760,1.94,.25],[2349,2.06,1.4],[587,2.06,1.6,'sawtooth',.25]]:[]),...(r>7?[[1319,2.4,.25],[1661,2.52,.25],[1976,2.64,.25],[2637,2.76,1.8],[659,2.76,2,'sawtooth',.28]]:[])].map(n=>n)];
+  for(const [f,t,d,ty,v] of S[r])note(f,t,d,ty,v)}catch{}
 }
 function burst(el,r){
   if(r<3||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cv=$('fx'),dpr=devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
   const b=el.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,col=RAR[r].c;
-  const N=r===3?26:r===4?70:150,P=[];
-  for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,sp=(r===5?7:5)*(.4+Math.random());P.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(r===5?4:2),life:1,s:r===5&&i%3===0?6:3,c:r===5?['#ff9a1f','#ffd36b','#fff2b0','#ff5e3a'][i%4]:col,rot:Math.random()*6,conf:r===5&&i%3===0})}
+  const N=r===3?26:r===4?70:150+(r-5)*70,P=[];
+  for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,sp=(r>=5?2+r:5)*(.4+Math.random());P.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(r>=5?4:2),life:r>6?1.4:1,s:r>=5&&i%3===0?6:3,c:r>=5?CONF[r][i%4]:col,rot:Math.random()*6,conf:r>=5&&i%3===0})}
   let last=performance.now();
   const step=now=>{const dt=Math.min(2,(now-last)/16.7);last=now;g.clearRect(0,0,innerWidth,innerHeight);let alive=0;
     for(const p of P){if(p.life<=0)continue;alive++;p.vy+=.18*dt;p.vx*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=.012*dt*(p.conf?.6:1);p.rot+=.2*dt;
@@ -1166,13 +1183,13 @@ function burst(el,r){
   requestAnimationFrame(step);
 }
 // html for the banner; call lootGo() after it's in the page
-function lootHTML(r,sub,anim=true){const R=RAR[r];return `<div class="loot${anim?' wait':''}" data-r="${r}" style="--rc:${R.c}">${r===5?'<div class="beam"></div>':''}<div class="flash"></div><div class="rw">${R.n}${r>=4?'!':''}</div>${sub?`<div class="sub">${esc(sub)}</div>`:''}<div class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</div></div>`}
+function lootHTML(r,sub,anim=true,top=5){const R=RAR[r];return `<div class="loot${anim?' wait':''}" data-r="${r}" style="--rc:${R.c}">${r>=5?'<div class="beam"></div>':''}<div class="flash"></div><div class="rw">${R.n}${r>=4?'!':''}</div>${sub?`<div class="sub">${esc(sub)}</div>`:''}<div class="pips">${Array.from({length:Math.max(top,r)},(_,i)=>`<i class="${i<r?'on':''}"></i>`).join('')}</div></div>${r>5?`<div class="sky" data-r="${r}" style="--rc:${R.c}"></div>`:''}`}
 function lootGo(root){
   const el=root.querySelector('.loot.wait');if(!el)return;const r=+el.dataset.r;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(()=>{el.classList.remove('wait');el.classList.add('go');chime(r);burst(el,r);
-    if(r===5&&!reduce){document.body.classList.add('quake');setTimeout(()=>document.body.classList.remove('quake'),950)}
-    try{navigator.vibrate?.(r>=4?[30,40,60]:20)}catch{}},reduce?0:r>=4?1100:650);
+  setTimeout(()=>{const sky=el.nextElementSibling;if(sky?.classList.contains('sky'))sky.style.setProperty('--sh',Math.max(0,el.getBoundingClientRect().top+3)+'px');el.classList.remove('wait');el.classList.add('go');chime(r);burst(el,r);
+    if(r>=5&&!reduce){document.body.classList.add('quake');setTimeout(()=>document.body.classList.remove('quake'),950)}
+    try{navigator.vibrate?.(r>=4?[30,40,60]:20)}catch{}},reduce?0:r>5?1500:r>=4?1100:650);
 }
 const rankTop=b=>{const same=G.bases.filter(x=>x.type===b.type&&(x.sub||'')===(b.sub||'')&&!x.tags.has('runeforged')).sort((a,c)=>c.req-a.req);return same.findIndex(x=>x.name===b.name)<3};
 const LOOTLAST={};const lootAnim=(k,id)=>{const a=LOOTLAST[k]!==id;LOOTLAST[k]=id;return a};

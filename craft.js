@@ -675,7 +675,7 @@ const withBase = (name, ilvl, f, rune) => { const base = G.bases.find(x => x.nam
   try { $('c-ilvl').value = ilvl; if ($('c-frombench')) $('c-frombench').checked = false; setup(base, rune || ''); return f(base) }
   finally { $('c-ilvl').value = sv.il; if ($('c-frombench')) $('c-frombench').checked = sv.fb; MUST = sv.m; NEED_OVR = sv.n; NICE = sv.nice; if (sv.b) setup(sv.b); TGT = sv.tgt } };
 // the crafting game (game.js) rolls with the same engine and odds as the planner
-window.CRAFT_SIM = (name, ilvl, f, rune) => withBase(name, ilvl, b => f({ cls: b.cls, ACT, ESS, NG, pool, open, label, tiersOf, tierNo, tierLetter, clone, removable, side, groupOf, revealOptions, applyReveal, MINL, availIdx, WPN, slots: { ...SP } }), rune);
+window.CRAFT_SIM = (name, ilvl, f, rune) => withBase(name, ilvl, b => f({ cls: b.cls, def: b.def, own: b.own, ACT, ESS, NG, pool, open, label, tiersOf, tierNo, tierLetter, clone, removable, side, groupOf, revealOptions, applyReveal, MINL, availIdx, WPN, slots: { ...SP } }), rune);
 // implicit lines, tidied up. Bases with a list of possible skills just say so
 window.CRAFT_IMP = name => { const b = G.byName[name.toLowerCase()], l = (/(Tournament|Shrouded) Mail$/.test(b?.name) ? b.imp.replace('Fire Resistance', 'Fire, Cold or Lightning Resistance') : b?.imp || '').split('\n').filter(Boolean), v = l.some(x => x.startsWith('{variant')); return [...l.filter(x => !x.startsWith('{variant')), ...(v ? ['Grants a random skill'] : [])] };
 window.CRAFT_BASES = () => { const o = []; for (const t of Object.keys(BY).sort()) for (const su in BY[t]) for (const b of [...BY[t][su]].sort((a, b) => b.req - a.req)) if (b.cls !== 'Jewel') o.push({ name: b.name, type: t, sub: su === '—' ? '' : su, req: b.req, tags: [...b.tags] }); return o };

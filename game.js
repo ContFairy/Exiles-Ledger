@@ -521,7 +521,9 @@ const top = () => `<div class="gm-top"><div><small>Your money</small><b>${ex(G.p
 let READY = false;
 // redraw without jumping to the top, moving up only as far as the new mod
 function stay() { const y = scrollY; draw(); scrollTo(0, y); const f = document.querySelector('.gm-mod.fresh'), d = f ? f.getBoundingClientRect().top - ($('gm').querySelector('.gm-top')?.getBoundingClientRect().bottom || 0) - 12 : 0; if (d < 0) scrollBy(0, d) }
-function draw(anim) { const el = $('gm'); if (!el) return; if (!READY) { el.innerHTML = '<div class="prog">Loading…</div>'; return } const F = { crate, route: routeV, boss: bossV, open: openV, shop, bench, sold, toll: tollV, relic, drop: dropV, over }; el.innerHTML = G ? F[G.phase]() : home(); bind(el); scrollTo({ top: 0 }); if (anim) countUp(el); if (SPIN) spin(el); if (G?.coin) coin(); if (NEWI) { NEWI = 0; if (G) save() } if (G?.item) G.item.fresh = null }
+// redrawing the screen you're on keeps your place. Only a new screen, or a new item on the bench, starts at the top
+let SCR = [];
+function draw(anim) { const el = $('gm'); if (!el) return; const at = G ? [G.phase, G.day, G.item, !!(G.item?.it.hid || G.item?.reveal)] : ['home'], y0 = at.length === SCR.length && at.every((v, i) => v === SCR[i]) ? scrollY : 0; SCR = at; if (!READY) { el.innerHTML = '<div class="prog">Loading…</div>'; return } const F = { crate, route: routeV, boss: bossV, open: openV, shop, bench, sold, toll: tollV, relic, drop: dropV, over }; el.innerHTML = G ? F[G.phase]() : home(); bind(el); scrollTo(0, y0); if (anim) countUp(el); if (SPIN) spin(el); if (G?.coin) coin(); if (NEWI) { NEWI = 0; if (G) save() } if (G?.item) G.item.fresh = null }
 const keepY = f => { const y = scrollY; f(); draw(); scrollTo(0, y) };
 const home = () => { const D = DIFF[M.diff], ok = openD(M.diff), c = M.curses, tot = bonus(M.diff, c);
   return `<h2 class="q">Last Exalt${M.pr ? `<span class="gm-pr">Prestige ${M.pr}</span>` : ''}</h2><p class="lead">Buy, craft, sell. Pay the toll each night or go broke.</p>
@@ -708,5 +710,5 @@ EL.gameP.then(() => { READY = true; if (!M.tiers) { M.tiers = {}; for (const e o
     const ok = new Set(CRAFT_BASES().map(b => b.type)), gone = x => x?.type && !ok.has(x.type); for (const k of ['bag', 'stock', 'crate']) if (Array.isArray(G[k])) { if (k === 'bag') G.purse += G[k].filter(gone).reduce((a, x) => a + (x.paid || 0), 0); if (k !== 'crate') G[k] = G[k].filter(x => !gone(x)); else G[k] = G[k].map(x => gone(x) ? drop1('base') : x) }
     if (gone(G.item)) { G.purse += G.item.paid || 0; G.item = null; if (G.phase === 'bench') G.phase = 'shop' } if (G.order?.type && !ok.has(G.order.type)) G.order = null;
     G.diff ??= 0; G.curses ??= []; if (!G.bag && G.phase !== 'crate') { G.bag = (G.stock || []).filter(x => x.drop && !x.cost); G.stock = stock(3 + lv('stall')); G.crate = null } if (G.bag) tabFor() } if (document.body.dataset.v === 'game') draw() });
-window.GAME = { open: () => draw(), vaal: () => { $('sh-vaal').classList.remove('on'); use('vaal') }, _: x => eval(x) };
+window.GAME = { open: () => { SCR = []; draw() }, vaal: () => { $('sh-vaal').classList.remove('on'); use('vaal') }, _: x => eval(x) };
 })();

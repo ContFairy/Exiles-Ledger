@@ -3,7 +3,7 @@
 // - Greater/Perfect orbs raise the minimum modifier level (Exalt/Regal/Chaos 35/50, Trans/Aug 44/70). A group with no tier at or above the minimum keeps its highest eligible tier.
 // - Rare: 3 prefixes + 3 suffixes. Magic: 1 + 1. One crafted (essence) mod and one desecrated mod per item.
 // - 1.0: Fracturing needs 4 fracturable mods (desecrated can't fracture). Reforging Bench: Forgemarks reroll marked mods into fractured mods on the same side;
-//   Upgrading Forgemarks raise a tier and fracture; one Bloodvial per item turns a suffix into a Bloodforged suffix (min mod level 65). One reforge per item: a fractured item can't be marked.
+//   Upgrading Forgemarks raise a tier and fracture, but only on items up to item level 35 (UPMAX); one Bloodvial per item turns a suffix into a Bloodforged suffix (min mod level 65). One reforge per item: a fractured item can't be marked.
 // - Lock and reroll: with 2 mods on a side fractured, a Perfect Essence or Alloy for that side can only replace the third, so it clears a missed
 //   desecrated mod like an Omen of Light would. The next bone then replaces the crafted mod. Needs the item's one crafted slot free.
 (() => {
@@ -202,11 +202,13 @@ const ACT = {
     } },
 };
 ACT.scrap = { name: 'New base', need: () => true, run(it) { it.r = 'n'; it.mods = []; it.hid = null; return ['New white base'] } };
+const UPMAX = 35;
 ACT.forge = { name: 'Reforging Bench', need: it => (it.r === 'r' && !it.mods.some(x => x.f)) || 'Needs a rare with nothing fractured (one reforge per item)', run(it, t, om) {
     const marks = om.marks || {}, idx = Object.keys(marks).map(Number).filter(i => marks[i]); if (!idx.length) return null;
     if (idx.filter(i => marks[i] === 'blood').length > 1) return null;
     if (idx.some(i => marks[i] === 'blood' && side(it.mods[i].k) !== 'S')) return null;
     if (idx.some(i => marks[i] === 'forge') && t === 0 && ILVL() > 64 && forgeKind() !== 'jewel') return null;
+    if (idx.some(i => marks[i] === 'up') && ILVL() > UPMAX) return null;
     const sp = [], targets = idx.map(i => [it.mods[i], marks[i]]);
     it.mods = it.mods.filter((x, i) => !marks[i]);
     for (const [x, m] of targets) {
@@ -223,9 +225,9 @@ ACT.mfrac = { name: 'Forgemarks + Fracturing Orb', need: it => (it.r === 'r' && 
     if (!marks[i] && side(hit.k) === sd) { const j = m[0], gone = it.mods[j]; delete marks[j]; extra.push(FORGE[forgeKind()].mark[t]); const keep = Object.keys(marks).map(k => it.mods[+k]); it.mods.splice(it.mods.indexOf(gone), 1); for (const k in marks) delete marks[k]; for (const x of keep) marks[it.mods.indexOf(x)] = 'forge' }
     const sp = ACT.forge.run(it, t, { marks }); if (!sp) return null; if (it.mods.includes(hit)) hit.f = 1; return [...sp, ...extra, 'Fracturing Orb'] } };
 const FORGE = {
-  weapon: { mark: ['Crimson Iron', 'Sanguine Iron', 'Sovereign Iron'], up: 'Crimson Copper' },
-  armour: { mark: ['Scarlet Hide', 'Incurable Hide', 'Undying Hide'], up: 'Crimson Leather' },
-  jewellery: { mark: ['Vermilion Gold', 'Auric Gold', 'Eternal Gold'], up: 'Crimson Silver' },
+  weapon: { mark: ['Crimson Iron', 'Sanguine Iron', 'Sovereign Iron'], up: 'Sanguar Resin' },
+  armour: { mark: ['Scarlet Hide', 'Incurable Hide', 'Undying Hide'], up: 'Sanguar Thread' },
+  jewellery: { mark: ['Vermilion Gold', 'Auric Gold', 'Eternal Gold'], up: 'Sanguar Oil' },
   jewel: { mark: ['Raw Bloodstone', 'Raw Bloodstone', 'Raw Bloodstone'], up: '' },
 };
 // Bloodvials by slot (1.0): Komaki weapon/quiver, Eldra armour/belt, Rithva amulet/ring, Sevira amulet/belt
@@ -413,7 +415,7 @@ function smartPlan(cfg) {
     if (on.length < 2) { if ((st.cf || 0) >= 2) return null; st.cf = (st.cf || 0) + 1; return { a: 'exalt', t: 0, om: { [cs === 'P' ? 'sinEx' : 'dexEx']: 1 } } }
     // mark the ones worth keeping first (an Upgrading Forgemark locks a good mod one tier higher), then junk
     const good = on.filter(x => !useless(it, x)), marks = {};
-    for (const x of good) { const ts = tiersOf(x.k).filter(y => y.lvl <= ILVL()); if (ts.findIndex(y => y.lvl === x.lvl) <= 0 || !FORGE[forgeKind()].up) return null; marks[it.mods.indexOf(x)] = 'up' }
+    for (const x of good) { const ts = tiersOf(x.k).filter(y => y.lvl <= ILVL()); if (ILVL() > UPMAX || ts.findIndex(y => y.lvl === x.lvl) <= 0 || !FORGE[forgeKind()].up) return null; marks[it.mods.indexOf(x)] = 'up' }
     for (const x of on.filter(x => useless(it, x)).sort((a, b) => (TGT[b.k] != null) - (TGT[a.k] != null))) if (Object.keys(marks).length < 2) marks[it.mods.indexOf(x)] = 'forge';
     return Object.keys(marks).length === 2 ? { a: 'forge', t: FT, om: { marks }, cyc: 1 } : null };
   // cfg.build: start from a cheap hit on the other side, lock 2 junk mods on side cs, Chaos the other side until it's right, then reroll cs
@@ -497,7 +499,7 @@ function smartPlan(cfg) {
   // 'Omen of Sinistral Exaltation' + 'Omen of Dextral Exaltation' -> 'Sinistral or Dextral Exaltation omen'
   const OP = k => { const a = OMEN['sin' + k] || '', b = OMEN['dex' + k] || ''; const m = a.match(/^Omen of Sinistral (.+)$/); return m && b === 'Omen of Dextral ' + m[1] ? `Sinistral or Dextral ${m[1]} omen` : `${a} or ${b}` };
   const cw = cs === 'P' ? 'prefix' : 'suffix', cT = T.filter(k => side(k) === cs), cT1 = cfg.buy?.[0] === 'R' ? cfg.buy.slice(3) : cT.length === 1 ? cT[0] : '', nn = d => stepName(d).all, sum = l => EL.exDiv(l.reduce((a, n) => a + cost(n), 0));
-  const cycSteps = () => { const x = cycEss(), b = nn(cycBone(cT1 || cT[0])), up = cT.length > 1; return [
+  const cycSteps = () => { const x = cycEss(), b = nn(cycBone(cT1 || cT[0])), up = cT.length > 1 && ILVL() <= UPMAX; return [
     `Reforging Bench: put ${FK.mark[FT]} (${EL.exDiv(px(FK.mark[FT]))} each) on 2 ${cw}es you don't need${up ? `, or ${FK.up} on one you want to keep` : ''}. Reforge once. Both are now locked`,
     `${b.join(' + ')}, then reveal at the Well of Souls${cT1 ? `. Take ${lt(cT1)}` : ''}`,
     ...(x ? [`Missed? ${x.name} (${EL.exDiv(px(x.name))}). It can only replace the missed mod. Then repeat the last step: ${sum([x.name, ...b])} a retry${px(OMEN.light) && px('Orb of Annulment') ? `, against ${sum([OMEN.light, 'Orb of Annulment', ...b])} with Omen of Light` : ''}`] : [])] };
@@ -545,7 +547,7 @@ function plans() {
       if (FROMBENCH()) continue;
       const all = mustKeys() || T, share = k => tiersOf(k).filter(m => m.lvl >= need(k)).reduce((a, m) => a + (m.w ?? 1), 0);
       for (const k of here.slice().sort((a, b) => (b[0] === 'D') - (a[0] === 'D') || share(a) - share(b)).slice(0, 2)) {
-        const has = all.filter(x => x !== k), up = x => !isV(x) && tiersOf(x).filter(m => m.lvl <= ILVL()).findIndex(m => m.lvl === need(x)) > 0;
+        const has = all.filter(x => x !== k), up = x => ILVL() <= UPMAX && !isV(x) && tiersOf(x).filter(m => m.lvl <= ILVL()).findIndex(m => m.lvl === need(x)) > 0;
         for (const x of NICE) if (x !== k && x[0] === 'N' && has.length < NEEDN() - 1) has.push(x); if (has.some(x => side(x) === cs && !up(x))) continue; if (!has.length || has.some(x => x[0] !== 'N') || has.filter(x => side(x) === cs).length > 2) continue;
         const mods = asMods(has), junk = Object.keys(NG).filter(x => side(x) === cs && !(resT() && resVal({ k: x, lvl: NG[x][0].lvl })) && TGT[x] == null && !mods.some(m => groupOf(m.k) === groupOf(x)) && groupOf(x) !== groupOf(k)).sort((a, b) => /IncreasedMana$/.test(b) - /IncreasedMana$/.test(a));
         while (mods.filter(m => side(m.k) === cs).length < 2 && junk.length) { const j = junk.shift(), ok = tiersOf(j).filter(m => m.lvl <= ILVL()); if (ok.length) mods.push({ k: j, lvl: ok[ok.length - 1].lvl }) }
@@ -1271,7 +1273,7 @@ function renderBench() {
     { const cur = ($('b-tier').options[0]?.textContent || '').startsWith('Forgemark') ? $('b-tier').value : (ILVL() > 64 ? '1' : '0'); $('b-tier').innerHTML = FK.mark.map((n, i) => `<option value="${i}">Forgemark: ${esc(n)}${i === 0 ? ' (ilvl 64 or lower)' : i === 1 ? ' (min mod level 35)' : ' (min mod level 50)'}${px(n) != null ? ' · ' + esc(EL.exDiv(px(n))) : ''}</option>`).join(''); $('b-tier').value = cur }
     $('b-tier').dataset.k = 'forge';
     const prevM = {}; document.querySelectorAll('#b-omens select').forEach(x => prevM[x.dataset.i] = x.value);
-    $('b-omens').innerHTML = it.mods.length ? it.mods.map((x, i) => `<label style="grid-column:1/-1"><span style="flex:1"><b>${esc(tiersOf(x.k).find(m => m.lvl === x.lvl)?.text || label(x.k))}</b><br><small>${side(x.k) === 'P' ? 'Prefix' : 'Suffix'}${x.d ? ' · desecrated, can\'t be marked' : ''}</small></span>${x.d ? '' : `<select data-i="${i}" style="width:auto;min-height:40px;font-size:14px"><option value="">Keep</option><option value="forge" ${prevM[i] === 'forge' ? 'selected' : ''}>Forgemark</option><option value="up" ${prevM[i] === 'up' ? 'selected' : ''}>Upgrade tier</option>${side(x.k) === 'S' && vial() ? `<option value="blood" ${prevM[i] === 'blood' ? 'selected' : ''}>Bloodvial</option>` : ''}</select>`}</label>`).join('') + `<p class="note" style="grid-column:1/-1;margin:0">Upgrade uses ${esc(FK.up)}${px(FK.up) != null ? ' (' + esc(EL.exDiv(px(FK.up))) + ')' : ''}. ${vial() ? `Bloodvial uses ${esc(vial())}${px(vial()) != null ? ' (' + esc(EL.exDiv(px(vial()))) + ')' : ''}, one per item.` : ''}</p>` : '<p class="note" style="margin:0">No mods to mark yet.</p>';
+    $('b-omens').innerHTML = it.mods.length ? it.mods.map((x, i) => `<label style="grid-column:1/-1"><span style="flex:1"><b>${esc(tiersOf(x.k).find(m => m.lvl === x.lvl)?.text || label(x.k))}</b><br><small>${side(x.k) === 'P' ? 'Prefix' : 'Suffix'}${x.d ? ' · desecrated, can\'t be marked' : ''}</small></span>${x.d ? '' : `<select data-i="${i}" style="width:auto;min-height:40px;font-size:14px"><option value="">Keep</option><option value="forge" ${prevM[i] === 'forge' ? 'selected' : ''}>Forgemark</option>${ILVL() <= UPMAX ? `<option value="up" ${prevM[i] === 'up' ? 'selected' : ''}>Upgrade tier</option>` : ''}${side(x.k) === 'S' && vial() ? `<option value="blood" ${prevM[i] === 'blood' ? 'selected' : ''}>Bloodvial</option>` : ''}</select>`}</label>`).join('') + `<p class="note" style="grid-column:1/-1;margin:0">${ILVL() <= UPMAX ? `Upgrade uses ${esc(FK.up)}${px(FK.up) != null ? ' (' + esc(EL.exDiv(px(FK.up))) + ')' : ''}. ` : ''}${vial() ? `Bloodvial uses ${esc(vial())}${px(vial()) != null ? ' (' + esc(EL.exDiv(px(vial()))) + ')' : ''}, one per item.` : ''}</p>` : '<p class="note" style="margin:0">No mods to mark yet.</p>';
     $('b-omdesc').textContent = ''; odds(); return;
   }
   const oms = A.omens || [];

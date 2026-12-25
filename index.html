@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 119 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 120 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -442,7 +442,7 @@ em.fac,em.essb{font-style:normal;font-size:12px;padding:1px 6px;border-radius:6p
 #b-omens label small{color:var(--dim)}
 ul.odds{list-style:none;padding:0;margin:10px 0 0}ul.odds li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}ul.odds li.bad{color:#f3b2a8}
 .kv2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.kv2 div{font-size:13px;color:var(--dim);background:var(--p2);padding:10px;border-radius:10px}.kv2 b{display:block;font-size:22px;color:var(--ink);font-family:var(--fh)}
-.mods li.fr span{color:var(--ink)}.mods li em{font-style:normal;font-size:12px;padding:1px 6px;border-radius:6px;background:var(--sel);color:var(--gold)}.mods li.de em{background:#3b1f2a;color:#f0a8c0}
+.mods li.fr span{color:#c8ab6a}.mods li em{font-style:normal;font-size:12px;padding:1px 6px;border-radius:6px;background:var(--sel);color:var(--gold)}.mods li.de em{background:#3b1f2a;color:#f0a8c0}
 .opt{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;min-height:48px;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--p2);color:var(--magic)}
 
 .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.dgrid label{margin-top:8px}
@@ -694,7 +694,7 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .gm-rt .pc{border-left:5px solid var(--rc);animation:rtin .4s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--i)*.09s)}@keyframes rtin{from{opacity:0;transform:translateX(26px)}}.gm-rt em{display:block;font-style:normal;font-weight:700;font-size:14px;color:var(--rc)}.gm-rt small+small{margin-top:5px;font-weight:600}
 .gm-boss{min-height:62vh;display:flex;flex-direction:column;justify-content:center;text-align:center}.gm-boss .btn{flex:none}.gm-boss>small{font-size:17px;color:var(--dim)}.gm-boss h2{margin:4px 0 12px;font:700 46px/1 var(--fh);color:var(--bad);animation:bossin .9s cubic-bezier(.15,.9,.2,1)}@keyframes bossin{from{opacity:0;transform:scale(1.9);filter:blur(9px)}}.gm-boss p{margin:0 0 20px;font-size:20px;line-height:1.35}
 .gm-ps{display:flex;justify-content:space-between;margin-top:13px;font-size:14px;color:var(--dim)}.ps{flex:none;display:inline-block;width:14px;font-style:normal;font-weight:700;font-size:14px;color:var(--dim)}.gm-mod .ps+span{flex:1;text-align:left}.gm-mod:has(.ps){gap:6px}.gm-tally span:has(>.ps){position:relative;padding-left:18px}.gm-tally .ps{position:absolute;left:0}
-.gm-mod.fresh{animation:gmhit .55s cubic-bezier(.2,1.6,.4,1)}@keyframes gmhit{0%{transform:scale(1.18) translateX(12px);opacity:0;background:var(--mc)}60%{background:color-mix(in srgb,var(--mc) 35%,transparent)}100%{background:none}}
+.gm-mod.fr>span,.gm-tally [data-f] span{color:#c8ab6a}.gm-mod.fr>span.ps{color:var(--dim)}.gm-mod.fresh{animation:gmhit .55s cubic-bezier(.2,1.6,.4,1)}@keyframes gmhit{0%{transform:scale(1.18) translateX(12px);opacity:0;background:var(--mc)}60%{background:color-mix(in srgb,var(--mc) 35%,transparent)}100%{background:none}}
 .gm-shop{display:flex;flex-direction:column;gap:10px}.gm-shop>button{position:relative;padding:0;border:2px solid var(--soft);border-radius:18px;background:var(--panel);color:var(--ink)}.gm-shop>button:disabled,.gm-orb:disabled{opacity:.4}.gm-shop .cost{position:absolute;right:14px;top:12px;font:700 22px var(--fh);text-align:right}.gm-shop .cost small{display:block;font:500 14px Barlow,system-ui,sans-serif;color:var(--dim)}.gm-shop .gm-n,.gm-shop .gm-item>small{padding-right:92px;display:block}.gm-shop>button>.gm-mod{margin:14px 16px;text-align:left}
 .gm-big{width:100%;margin-top:12px}.gm-big+.seg{margin-top:12px}
 .gm-off{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px}.gm-off b{font:700 30px/1.1 var(--fh)}

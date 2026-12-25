@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 117 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 118 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -130,7 +130,7 @@ section.view.on{animation:viewin .22s ease-out}
 @keyframes lbeam{0%,100%{transform:rotate(-12deg);opacity:.5}50%{transform:rotate(12deg);opacity:1}}
 @keyframes lquake{0%,100%{transform:none}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,1px)}}
 .quake{animation:lquake .45s ease-in-out 2}
-#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
 #snd{background:none;border:1px solid var(--line);border-radius:8px;color:var(--dim);font-size:12px;padding:2px 8px;margin-top:4px;min-height:28px}
 @media (prefers-reduced-motion:reduce){.loot *,.quake{animation:none!important}.loot.wait::after{animation:none}}
 main{max-width:760px;margin:0 auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 110px)}
@@ -690,6 +690,9 @@ body[data-guide="0"] #bench-d>summary{display:none}body[data-guide="0"] #b-roll{
 .gm-note{margin-bottom:8px;padding:9px 12px;border-radius:12px;background:var(--panel);font-size:15px}.gm-note b{color:var(--gold);margin-right:6px}.gm-note.bad b{color:var(--bad)}
 .gm-item{padding:14px 16px;border-radius:16px;background:var(--panel);text-align:left;width:100%}.gm-n{display:block;font-size:20px;line-height:1.2}.gm-item>small{color:var(--dim);font-size:14px}
 .gm-mod{display:flex;justify-content:space-between;gap:10px;margin-top:7px;padding-left:10px;border-left:3px solid var(--mc);font-size:15px;line-height:1.3}.gm-mod b{flex:none;color:var(--mc);white-space:nowrap}.gm-mod span{min-width:0}
+.gm-top b.hit{animation:cash .16s}@keyframes cash{from{transform:scale(1.07);color:var(--gold)}}.gm-top b{transform-origin:0 50%}
+.gm-rt .pc{border-left:5px solid var(--rc);animation:rtin .4s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--i)*.09s)}@keyframes rtin{from{opacity:0;transform:translateX(26px)}}.gm-rt em{display:block;font-style:normal;font-weight:700;font-size:14px;color:var(--rc)}.gm-rt small+small{margin-top:5px;font-weight:600}
+.gm-boss{min-height:62vh;display:flex;flex-direction:column;justify-content:center;text-align:center}.gm-boss .btn{flex:none}.gm-boss>small{font-size:17px;color:var(--dim)}.gm-boss h2{margin:4px 0 12px;font:700 46px/1 var(--fh);color:var(--bad);animation:bossin .9s cubic-bezier(.15,.9,.2,1)}@keyframes bossin{from{opacity:0;transform:scale(1.9);filter:blur(9px)}}.gm-boss p{margin:0 0 20px;font-size:20px;line-height:1.35}
 .gm-ps{display:flex;justify-content:space-between;margin-top:13px;font-size:14px;color:var(--dim)}.ps{flex:none;display:inline-block;width:14px;font-style:normal;font-weight:700;font-size:14px;color:var(--dim)}.gm-mod .ps+span{flex:1;text-align:left}.gm-mod:has(.ps){gap:6px}.gm-tally span:has(>.ps){position:relative;padding-left:18px}.gm-tally .ps{position:absolute;left:0}
 .gm-mod.fresh{animation:gmhit .55s cubic-bezier(.2,1.6,.4,1)}@keyframes gmhit{0%{transform:scale(1.18) translateX(12px);opacity:0;background:var(--mc)}60%{background:color-mix(in srgb,var(--mc) 35%,transparent)}100%{background:none}}
 .gm-shop{display:flex;flex-direction:column;gap:10px}.gm-shop>button{position:relative;padding:0;border:2px solid var(--soft);border-radius:18px;background:var(--panel);color:var(--ink)}.gm-shop>button:disabled,.gm-orb:disabled{opacity:.4}.gm-shop .cost{position:absolute;right:14px;top:12px;font:700 22px var(--fh);text-align:right}.gm-shop .cost small{display:block;font:500 14px Barlow,system-ui,sans-serif;color:var(--dim)}.gm-shop .gm-n,.gm-shop .gm-item>small{padding-right:92px;display:block}.gm-shop>button>.gm-mod{margin:14px 16px;text-align:left}
@@ -816,7 +819,7 @@ const slotTiles=(host,sel)=>{
       $('sl-l').querySelectorAll('button').forEach(c=>c.onclick=()=>{$('sh-slot').classList.remove('on');pick(c.textContent)});$('sh-slot').classList.add('on')})};
   Object.defineProperty(sel,'value',{get(){return desc.get.call(this)},set(x){desc.set.call(this,x);draw()},configurable:true});
   new MutationObserver(draw).observe(sel,{childList:true});draw()};
-window.UI={chime,blip,burst,lootHTML,lootGo,show,wizard,toast,slotTiles};
+window.UI={chime,blip,burst,coins,lootHTML,lootGo,show,wizard,toast,slotTiles};
 $('sheet-x').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')};
 show(store.get('tab2','home'));
@@ -1194,7 +1197,6 @@ document.addEventListener('click',e=>{
 },true);
 // ---------- LOOT REVEAL: rarity tiers with a bit of drama
 const RAR=[null,{n:'Common',c:'#c8c3b8'},{n:'Uncommon',c:'#4fd16a'},{n:'Rare',c:'#4aa8ff'},{n:'Epic',c:'#b25cff'},{n:'Legendary',c:'#ff9a1f'},{n:'Divine',c:'#ff0000'},{n:'Ascended',c:'#5ff0ff'},{n:'Mirror',c:'#e8eef5'},{n:'Godlike',c:'#ffd84a'}];
-const CONF={5:['#ff9a1f','#ffd36b','#fff2b0','#ff5e3a'],6:['#ffffff','#ff0000','#ffffff','#ff5a5a'],7:['#5ff0ff','#b25cff','#ffffff','#2f7bff'],8:['#ffffff','#c9d6e4','#8fa3b8','#e8f4ff'],9:['#ffd84a','#ff5e8a','#5ff0ff','#7dff7a']};
 let ACX=null,SND=store.get('sound',true);
 const sndBtn=()=>{$('snd').textContent=SND?'🔊 Loot sounds on':'🔇 Loot sounds off'};sndBtn();
 $('snd').onclick=()=>{SND=!SND;store.set('sound',SND);sndBtn();if(SND)chime(3)};
@@ -1213,21 +1215,29 @@ function chime(r){
 }
 // one plain note, for the game's coin
 function blip(f,d,type='triangle',v=1){if(!SND||!ACX)return;try{const t=ACX.currentTime+.005,o=ACX.createOscillator(),g=ACX.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18*v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(ACX.destination);o.start(t);o.stop(t+d+.03)}catch{}}
+// ---------- effects: one canvas, one loop. Rings, sparks, embers and light rays for a win, and orbs that fly to your money
+const FXP=[];let FXR=0;
+function fxGo(){if(FXR)return;const cv=$('fx'),dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);let last=performance.now();
+  const step=now=>{const ms=Math.min(40,now-last),dt=ms/16.7;last=now;g.clearRect(0,0,innerWidth,innerHeight);
+    for(let i=FXP.length-1;i>=0;i--){const p=FXP[i];p.t+=ms;if(p.t<0)continue;const k=p.t/p.d;if(k>=1){FXP.splice(i,1);p.end?.();continue}
+      g.globalCompositeOperation=p.k==='orb'?'source-over':'lighter';
+      if(p.k==='rays'){g.save();g.translate(p.x,p.y);g.rotate(p.a+k*.7);g.globalAlpha=.34*Math.sin(Math.PI*Math.min(1,k*1.05));const R=p.R*Math.min(1,k*5),f=g.createRadialGradient(0,0,10,0,0,R);f.addColorStop(0,p.c);f.addColorStop(1,'#0000');g.fillStyle=f;for(let n=0;n<p.n;n++){g.rotate(Math.PI*2/p.n);g.beginPath();g.moveTo(0,0);g.lineTo(R,-R*.075*(1+n%3*.5));g.lineTo(R,R*.075*(1+n%2));g.fill()}g.restore()}
+      else if(p.k==='ring'){const e=1-(1-k)**3;g.globalAlpha=(1-k)*.9;g.strokeStyle=p.c;g.lineWidth=p.w*(1-k)+.5;g.beginPath();g.ellipse(p.x,p.y,p.rx*e,p.ry*e,0,0,7);g.stroke()}
+      else if(p.k==='spark'){p.vx*=.955**dt;p.vy=p.vy*.955**dt+.05*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;g.globalAlpha=1-k*k;g.strokeStyle=p.c;g.lineWidth=p.w*(1-k)+.4;g.lineCap='round';g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*2.6,p.y-p.vy*2.6);g.stroke()}
+      else if(p.k==='ember'){p.y-=p.v*dt;p.x+=Math.sin(p.t/300+p.a)*.5*dt;g.globalAlpha=Math.sin(Math.PI*k)*(.55+.45*Math.sin(p.t/70+p.a));g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.w,0,7);g.fill()}
+      else if(p.k==='orb'){const e=k*k*(3-2*k),u=1-e,x=u*u*p.x+2*u*e*p.mx+e*e*p.ex,y=u*u*p.y+2*u*e*p.my+e*e*p.ey,s=p.w*(1-.35*e)*Math.min(1,k*8);g.globalAlpha=1;const f=g.createRadialGradient(x-s*.35,y-s*.4,s*.1,x,y,s);f.addColorStop(0,'#fffbe6');f.addColorStop(.45,'#e9d9a0');f.addColorStop(1,'#7d6a35');g.fillStyle=f;g.beginPath();g.arc(x,y,s,0,7);g.fill()}}
+    g.globalAlpha=1;if(FXP.length)requestAnimationFrame(step);else{FXR=0;g.clearRect(0,0,innerWidth,innerHeight)}};
+  FXR=1;requestAnimationFrame(step)}
 function burst(el,r){
   if(r<3||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const cv=$('fx'),dpr=devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
-  const b=el.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,col=RAR[r].c;
-  const N=r===3?26:r===4?70:150+(r-5)*70,P=[];
-  for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,sp=(r>=5?2+r:5)*(.4+Math.random());P.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(r>=5?4:2),life:r>6?1.4:1,s:r>=5&&i%3===0?6:3,c:r>=5?CONF[r][i%4]:col,rot:Math.random()*6,conf:r>=5&&i%3===0})}
-  let last=performance.now();
-  const step=now=>{const dt=Math.min(2,(now-last)/16.7);last=now;g.clearRect(0,0,innerWidth,innerHeight);let alive=0;
-    for(const p of P){if(p.life<=0)continue;alive++;p.vy+=.18*dt;p.vx*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=.012*dt*(p.conf?.6:1);p.rot+=.2*dt;
-      g.globalAlpha=Math.max(0,p.life);g.fillStyle=p.c;
-      if(p.conf){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillRect(-p.s,-p.s/3,p.s*2,p.s*.7);g.restore()}
-      else{g.shadowColor=p.c;g.shadowBlur=8;g.beginPath();g.arc(p.x,p.y,p.s*p.life+.5,0,7);g.fill();g.shadowBlur=0}}
-    if(alive)requestAnimationFrame(step);else g.clearRect(0,0,innerWidth,innerHeight)};
-  requestAnimationFrame(step);
-}
+  const b=el.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,W=['#fff',RAR[r].c,RAR[r].c],n=r===3?16:r===4?30:34+r*6,big=r>=5;
+  const rw=Math.max(b.width*.75,120);for(let i=0;i<(r===3?1:big?3:2);i++)FXP.push({k:'ring',x,y,rx:rw*(1+i*.3),ry:(big?rw:Math.max(b.height,70))*(1+i*.3),w:big?9:6,c:W[i?1:0],t:-i*130,d:big?900:620});
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(big?9+r:8)*(.35+Math.random());FXP.push({k:'spark',x:x+Math.cos(a)*b.width*.2,y:y+Math.sin(a)*b.height*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:big?3.2:2.4,c:W[i%3],t:-Math.random()*60,d:420+Math.random()*(big?700:380)})}
+  if(big){FXP.push({k:'rays',x,y,a:Math.random()*6,R:Math.max(innerWidth,innerHeight)*.75,n:r>6?16:11,c:RAR[r].c==='#ff0000'?'#ff6a5a':RAR[r].c,t:0,d:1500+(r-5)*500});
+    for(let i=0;i<30+(r-5)*22;i++)FXP.push({k:'ember',x:Math.random()*innerWidth,y:innerHeight*(.45+Math.random()*.6),v:.9+Math.random()*2.2,a:Math.random()*6,w:.9+Math.random()*1.9,c:W[i%3],t:-Math.random()*900,d:1500+Math.random()*1400})}
+  fxGo()}
+// n orbs arc from one thing to another; hit() runs as each one lands
+function coins(from,to,n,hit){const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),ex=b.left+Math.min(b.width/2,60),ey=b.top+b.height/2;for(let i=0;i<n;i++){const x=a.left+a.width*(.2+.6*Math.random()),y=a.top+a.height*(.35+.4*Math.random());FXP.push({k:'orb',x,y,mx:(x+ex)/2+(Math.random()-.3)*170,my:Math.min(y,ey)+(Math.random()-.2)*120,ex,ey,w:7+Math.random()*3,t:-i*42,d:620+Math.random()*120,end:hit})}fxGo()}
 // html for the banner; call lootGo() after it's in the page
 function lootHTML(r,sub,anim=true,top=5){const R=RAR[r];return `<div class="loot${anim?' wait':''}" data-r="${r}" style="--rc:${R.c}">${r>=5?'<div class="beam"></div>':''}<div class="flash"></div><div class="rw">${R.n}${r>=4?'!':''}</div>${sub?`<div class="sub">${esc(sub)}</div>`:''}<div class="pips">${Array.from({length:Math.max(top,r)},(_,i)=>`<i class="${i<r?'on':''}"></i>`).join('')}</div></div>${r>5?`<div class="sky" data-r="${r}" style="--rc:${R.c}"></div>`:''}`}
 function lootGo(root){

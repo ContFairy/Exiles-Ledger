@@ -142,7 +142,7 @@ function pool(it, o = {}) {
   const src = o.des ? DG : o.blood ? BG : NG, out = [];
   const hom = o.hom ? tagsOn(it) : null;
   for (const k in src) {
-    if (groups.has(groupOf(k))) continue;
+    if (groups.has(groupOf(k)) || (o.ok && !o.ok(k))) continue;
     const s = side(k); if (o.side && s !== o.side) continue; if (!o.ignoreCap && !open(it, s)) continue;
     if (o.fac && !src[k].some(m => m.fac === o.fac)) continue;
     if (hom && !src[k].some(m => (m.tags || []).some(t => hom.has(t)))) continue;

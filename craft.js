@@ -182,16 +182,17 @@ const ACT = {
       it.mods.push({ k: e.key, lvl: e.mlvl, ...(e.name === 'Essence of the Breach' ? { f: 1 } : { e: 1 }) }); return [e.name, ...(e.perfect || e.corrupted ? used(om) : [])];
     } },
   frac: { name: 'Fracturing', need: it => (it.r === 'r' && it.mods.filter(x => !x.d && !x.f).length >= 4 && !it.mods.some(x => x.f)) || 'Needs a rare with 4+ fracturable mods (desecrated ones don\'t count) and nothing fractured', run(it) { const c = it.mods.filter(x => !x.d); if (!c.length) return null; rnd(c).f = 1; return ['Fracturing Orb'] } },
-  putre: { name: 'Putrefaction', lines: () => B.cls === 'Jewel' ? ['P', 'P', 'S', 'S'] : [...Array(SP.P).fill('P'), ...Array(SP.S).fill('S')], omens: [], need: it => (it.r === 'r' && !it.corr && !it.mods.some(x => x.d) && !it.hid) || 'Needs an uncorrupted rare with no desecrated mod', run(it, t, om) {
+  putre: { name: 'Putrefaction', lines: it => { const l = B.cls === 'Jewel' ? ['P', 'P', 'S', 'S'] : [...Array(SP.P).fill('P'), ...Array(SP.S).fill('S')]; for (const m of it.mods) if (m.f && l.includes(side(m.k))) l.splice(l.indexOf(side(m.k)), 1); return l }, omens: [], need: it => (it.r === 'r' && !it.corr && !it.mods.some(x => x.d) && !it.hid) || 'Needs an uncorrupted rare with no desecrated mod', run(it, t, om) {
       // Omen of Putrefaction: every mod is replaced by unrevealed desecrated mods (all 6 slots on gear) and the item is corrupted.
+      // A fractured mod stays and takes up one of those slots (poe2wiki: 5 instead of 6).
       // Reveal each at the Well of Souls: pick 1 of 3 (Omen of Abyssal Echoes: one reroll of that reveal).
-      it.mods = []; it.corr = 1; const echoes = om.echoes || 0; let e = 0;
-      for (const s of ACT.putre.lines()) { it.hid = { s, t, fac: '', echo: e < echoes, putre: 1 }; if (it.hid.echo) e++; autoReveal(it) }
+      const L = ACT.putre.lines(it); if (!L.length) return null; it.mods = it.mods.filter(x => x.f); it.corr = 1; const echoes = om.echoes || 0; let e = 0;
+      for (const s of L) { it.hid = { s, t, fac: '', echo: e < echoes, putre: 1 }; if (it.hid.echo) e++; autoReveal(it) }
       return [boneName(t), OMEN.putre, ...Array(e).fill(OMEN.echo)];
     } },
   bone: { name: 'Desecrate (bone)', omens: ['putre', 'sinNe', 'dexNe', 'sov', 'liege', 'blood', 'echo'], need: it => (it.r === 'r' && !it.hid && !it.corr && !it.mods.some(x => x.d)) || 'Needs an uncorrupted rare with no desecrated mod yet', run(it, t, om) {
       if (om.putre) { // Omen of Putrefaction: every mod becomes a hidden desecrated mod, item corrupted; reveal them one by one
-        const L = ACT.putre.lines(); it.mods = []; it.corr = 1; it.hid = { s: L[0], t, fac: '', echo: !!om.echo, putre: 1 }; it.hidQ = L.slice(1).map(x => ({ s: x, t, fac: '', echo: false, putre: 1 }));
+        const L = ACT.putre.lines(it); if (!L.length) return null; it.mods = it.mods.filter(x => x.f); it.corr = 1; it.hid = { s: L[0], t, fac: '', echo: !!om.echo, putre: 1 }; it.hidQ = L.slice(1).map(x => ({ s: x, t, fac: '', echo: false, putre: 1 }));
         return [boneName(t), OMEN.putre, ...(om.echo ? [OMEN.echo] : [])] }
       const s = sideOmen(om, 'sinNe', 'dexNe');
       if (s ? !open(it, s) : (!open(it, 'P') && !open(it, 'S'))) remove(it, { side: s });
@@ -1123,7 +1124,7 @@ function lookFor(d, it) {
   if (d.a === 'forge') return 'Every marked mod becomes a random fractured mod on the same side.';
   if (d.a === 'bone') return `Then reveal it at the Well of Souls and pick ${dTlabel(d, it)}.`;
   if (GUIDE?.rt?.putre && d.a !== 'putre') return 'Only to make it rare (or buy any cheap rare instead): every mod gets replaced in the next step.';
-  if (d.a === 'putre') return `Every mod becomes hidden and the item is corrupted. At the Well of Souls reveal all 6: take ${missing(it).map(lt).filter(uniq).join(', ') || 'your targets'} when offered, otherwise anything that doesn't take a target's slot. `;
+  if (d.a === 'putre') return `Every mod that isn't fractured becomes hidden and the item is corrupted. At the Well of Souls reveal them all: take ${missing(it).map(lt).filter(uniq).join(', ') || 'your targets'} when offered, otherwise anything that doesn't take a target's slot. `;
   const w = want(s), rn = B.rune && it.r === 'n' ? `Socket ${B.rune} first (${EL.exDiv(px(B.rune))}). ` : ''; return rn + (w.length ? `Looking for: ${w.map(lt).filter(uniq).join(', ')}` : 'Just filling a slot.') }
 function dTlabel(d, it) { const s = d?.om?.sinNe ? 'P' : d?.om?.dexNe ? 'S' : null, m = it ? missing(it).filter(k => (k[0] === 'N' || k[0] === 'D') && (!s || side(k) === s)) : []; if (m.length) return m.map(lt).filter(uniq).join(' or '); const k = Object.keys(TGT).find(k => k[0] === 'D'); return k ? label(k) : 'your desecrated mod' }
 function stepOdds(d, it) { if (GUIDE?.rt?.putre && d.a !== 'putre') return null; if (!['trans', 'aug', 'regal', 'exalt', 'ess', 'frac', 'chaos', 'alch', 'bone'].includes(d.a) || d.cyc && d.a !== 'bone') return null; const N = 1500, before = new Set(Object.keys(TGT).filter(k => hasT(it, k))); let g = 0;

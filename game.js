@@ -92,7 +92,7 @@ const tierOf = p => { let t = 1; TIERS.forEach((v, i) => { if (i && p >= v) t = 
 const GR = [['S+', .85, 5, '#ffd84a'], ['S', .65, 2, '#ff9a1f'], ['A', .45, 1, '#b25cff'], ['B', .25, 0, '#4aa8ff'], ['C', .1, 0, '#4fd16a'], ['D', 0, 0, '#c8c3b8']], gradeOf = p => GR.find(q => p >= q[1]);
 const craftPct = (E, x) => { const s = score(E, x, x.it.mods, []); return Math.min(1, s.pts * s.mult / perfect(E, x)) };
 // attack weapons roll more junk than other gear, so buyers pay more for the good mods on them
-const TYPEX = { Wand: 1, Sceptre: 1.15, Staff: 1.2, Crossbow: 1.35, Bow: 1.45, 'Body Armour': 1.3, Quiver: 1.35, Belt: 1.8 };
+const TYPEX = { Wand: 1, Sceptre: 1.15, Staff: 1.2, Crossbow: 1.35, Bow: 1.45, 'Body Armour': 1.3, Quiver: 1.35, Belt: 2.4 };
 // how high the numbers rolled, 0 to 1, weighted by what each mod is worth. A perfect set sells for 40% more, the worst for 40% less
 const rolled = s => s.pts ? s.l.reduce((a, q) => a + q.v * q.q, 0) / s.pts : .5, rollX = s => .6 + .8 * rolled(s);
 // ---------- sockets and runes. Effects from poe2db (1.0), prices from the live feed. The number is how much more a buyer pays
@@ -644,7 +644,7 @@ const WHYM = [
   [/Mana(Leech|Gained|Regeneration|Flask|GainedOnKill)|PercentMana|GoesToMana/, 'It only keeps your mana up. Buyers don\'t pay for that.'],
   [/LifeLeech|LifeRegeneration|RecoupLife|TakenGainedAsLife/, 'Keeps you healed. Fine to have, but it won\'t sell the item by itself.'],
   [/LifeGain|LifeOn/, 'A small bit of healing or mana per hit or kill. It hardly matters.'],
-  [/Belt.*(Flask|Charm)|Flask|Charm/, 'Flask and charm mods are filler. Buyers want life and resistances on a belt.'],
+  [/Belt.*(Flask|Charm)|Flask|Charm/, 'Filler. It doesn\'t hurt a belt, but buyers pay for life and resistances.'],
   [/AttributeRequirements/, 'It only makes the item easier to equip. It adds no power.'],
   [/^Reduced.*(Duration|Effect)|SlowPotency|SlowEffect|CorruptedBlood|ReducedExtraDamage|ReducedCriticalDamage|TakeCritical/, 'Protects you from one specific thing. It\'s filler to most buyers.'],
   [/Block|Parr/, 'Only matters to block and shield builds.'],

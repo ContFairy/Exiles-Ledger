@@ -667,7 +667,9 @@ window.CRAFT_EVGUIDE = (rec, L, bp, cfg) => { if (!window.CRAFT_OPEN(rec)) retur
 const evClear = () => { MUST = null; NEED_OVR = null; EVV = null };
 // ---------- Craft guide (Profit tab): tier list for a base, then the best plan to an item that sells
 const tierLetter = k => { const g = groupOf(k), d = window.desir ? window.desir({ group: g }, B) : 1;
-  if (d === 3) return 'S'; if (d === 2) return /^(IncreasedLife|MaximumLifeIncreasePercent|BaseLifeAndMana)$|AndLife$|Resist|^Local.*(EnergyShield|Evasion|Armour|PhysicalDamageReduction)/.test(g) ? 'A' : 'B'; return window.JUNKRX?.test(g) ? 'F' : 'C' };
+  if (d === 3) return 'S'; if (d === 2) return /^(IncreasedLife|MaximumLifeIncreasePercent|BaseLifeAndMana)$|AndLife$|Resist|^Local.*(EnergyShield|Evasion|Armour|PhysicalDamageReduction)/.test(g) ? 'A' : 'B'; 
+  // flask and charm mods only roll on belts, and guides count them as filler there, not as a wasted slot
+  return window.JUNKRX?.test(g) && !(B.cls === 'Belt' && /Flask|Charm/.test(g)) ? 'F' : 'C' };
 const withBase = (name, ilvl, f, rune) => { const base = G.bases.find(x => x.name === name); if (!base) return null;
   const sv = { b: B, tgt: TGT, il: $('c-ilvl').value, fb: $('c-frombench')?.checked, m: MUST, n: NEED_OVR, nice: NICE };
   try { $('c-ilvl').value = ilvl; if ($('c-frombench')) $('c-frombench').checked = false; setup(base, rune || ''); return f(base) }

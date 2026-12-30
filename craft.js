@@ -565,13 +565,13 @@ function impPlan(c) {
     for (let n = 0; n < 200; n++) { if (miss) { if (!x) break; sp.push(x.name) } sp.push(...bn); const o = drawReveal(P), hit = o.find(q => wants(it, q)); if (hit) { it.mods.push({ k: hit[0], lvl: hit[1], d: 1 }); return sp } last = o[0]; miss = true }
     if (last) it.mods.push({ k: last[0], lvl: last[1], d: 1 }); it.corr = 1; return sp };
   const run = (it, sp) => { const st = {}; let d, g = 0; while (g++ < 30 && (d = next(it, st))) { const q = doStep({ cycPlay }, d, it); if (!q) break; sp.push(...q) } };
-  const kept = Object.keys(TGT).filter(k => !NICE.has(k)), jk = ITEM.mods.filter(x => !isHit(ITEM, x)), names = l => l.map(x => label(x.k)).join(', '), mk = FK.mark[c.ft], want = s => [...NICE].filter(k => side(k) === s && k[0] !== 'E' && k !== c.me?.key).map(lt).filter(uniq).join(', ');
+  const kept = Object.keys(TGT).filter(k => !NICE.has(k)), jk = ITEM.mods.filter(x => !isHit(ITEM, x) && (!c.lite || side(x.k) === os)), names = l => l.map(x => label(x.k)).join(', '), mk = FK.mark[c.ft], want = s => [...NICE].filter(k => side(k) === s && k[0] !== 'E' && k !== c.me?.key).map(lt).filter(uniq).join(', ');
   const steps = () => { const n = SP.P + SP.S - ITEM.mods.length - (ITEM.r === 'm' ? 1 : 0) - (c.lite && !E && cnt(ITEM, cs) < SP[cs] ? 1 : 0), b = stepName(bone(!c.lite)).all, a = alloy(ITEM), sum = l => EL.exDiv(l.reduce((q, y) => q + cost(y), 0)); return [
     ...(ITEM.r === 'm' && c.me ? [`${c.me.name} (${EL.exDiv(px(c.me.name))}): makes it rare and adds ${esc(tiersOf(c.me.key).find(m => m.lvl === c.me.mlvl)?.text || label(c.me.key))} for sure`] : ITEM.r === 'm' ? [`${ITEM.mods.length < 2 ? `${NAMES.aug[c.t]}, then ` : ''}${NAMES.regal[c.t]} to make it rare`] : []),
     ...(n > 0 ? [`${NAMES.exalt[c.t]} until ${c.lite && !E ? 'one slot is left' : 'all 6 slots are full'}${cnt(ITEM, os) >= SP[os] ? `. Your ${os === 'P' ? 'prefixes' : 'suffixes'} are full, so they all land as ${cw}es and you need no omen` : ''}`] : []),
     ...(E ? [`No good ${cw} yet? ${E.name} (${EL.exDiv(px(E.name))}): swaps one for ${label(E.key)}. With all 3 ${cw} slots full it can't touch your ${ow}es`] : []),
     ...(c.lite && !E && cnt(ITEM, cs) < SP[cs] ? [`${b.join(' + ')} for the last ${cw}. Take ${want(cs) || 'the best one'} at the Well of Souls`] : []),
-    `${mk} (${EL.exDiv(px(mk))} each) on ${jk.length ? names(jk) : `any junk ${ow}`}${c.lite ? '' : ` and every junk ${cw}${on(ITEM).length < SP[cs] ? ' you got' : ''}${E ? '' : '. All 3 junk? Leave one unmarked'}`}. Then reforge once, since an item can only be reforged one time`,
+    `${mk} (${EL.exDiv(px(mk))} each) on ${jk.length ? names(jk) : `any junk ${ow}`}${c.lite ? `${jk.length && cnt(ITEM, os) < SP[os] ? ` and any other junk ${ow}` : ''}. Leave junk ${cw}es alone` : ` and every junk ${cw}${on(ITEM).length < SP[cs] ? ' you got' : ''}${E ? '' : '. All 3 junk? Leave one unmarked'}`}. Then reforge once, since an item can only be reforged one time. A marked prefix comes back as a prefix, a suffix as a suffix`,
     ...(c.lite || E ? [] : [`Is the unlocked ${cw} junk? ${b.join(' + ')} (${sum(b)}) replaces it with 1 of 3 mods you pick`, ...(a ? [`Missed? ${a.name} over it, then the bone again: ${sum([a.name, ...b])} a retry until you like it`] : [])])] };
   return { smart: 1, cfg: { imp: 1, ...c }, repairs: true, name: 'Improve', short: 'Improve', desc: '', next, run, steps, cycPlay, kept };
 }
@@ -583,7 +583,7 @@ function simImp(rt, N) { const dist = []; let spend = 0, sum = 0; const per = Ob
 function impCards() { const t = 1, ft = ILVL() <= 64 ? 0 : 1, go = c => { const rt = impPlan({ t, ft, ...c }); return { rt, ...simImp(rt, 1500) } }, ME = ITEM.r === 'm' ? ESS.filter(x => x.key && !x.perfect && !x.corrupted && NICE.has(x.key) && x.mlvl >= need(x.key) && x.mlvl <= ILVL() && px(x.name) != null && !ITEM.mods.some(m => groupOf(m.k) === groupOf(x.key))) : [],
     two = c => [null, ...ME].flatMap(me => ['P', 'S'].map(cs => go({ ...c, cs, me }))).sort((a, b) => b.avg - a.avg || a.cost - b.cost)[0];
   const main = two({}), out = [{ ...main, tt: 'Best for the money' }], lite = two({ lite: 1 }), big = ft < 2 ? go({ cs: main.rt.cfg.cs, me: main.rt.cfg.me, ft: 2 }) : null;
-  if (lite.cost < main.cost * .8) out.push({ ...lite, tt: 'Cheaper' }); if (big && big.avg > main.avg + .1 && big.cost < main.cost * 3) out.push({ ...big, tt: 'Better odds' });
+  if (lite.cost < main.cost * .8) { out[0].tt = 'More good mods'; out.unshift({ ...lite, tt: 'Best for the money' }) } if (big && big.avg > main.avg + .1 && big.cost < main.cost * 3) out.push({ ...big, tt: 'Better odds' });
   return out.map(x => ({ ...x, grp: '', imp: 1 })) }
 function plans() {
   const T = Object.keys(TGT), nT = T.filter(k => k[0] === 'N' || k[0] === 'E');

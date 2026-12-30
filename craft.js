@@ -543,14 +543,15 @@ function impPlan(c) {
   const alloy = it => ESS.filter(x => (x.perfect || x.corrupted) && x.key && side(x.key) === cs && x.name !== 'Essence of the Breach' && x.mlvl <= ILVL() && px(x.name) != null && TGT[x.key] == null && !(resT() && resVal({ k: x.key, lvl: x.mlvl })) && !it.mods.some(m => !m.d && groupOf(m.k) === groupOf(x.key))).sort((a, b) => px(a.name) - px(b.name))[0];
   // a Perfect Essence you'd be happy with beats fishing. On a full side it can only take a mod from that side, so the other side is safe
   const E = c.me ? null : ESS.filter(x => x.perfect && x.key && NICE.has(x.key) && side(x.key) === cs && x.mlvl <= ILVL() && x.mlvl >= need(x.key) && px(x.name) != null).sort((a, b) => px(a.name) - px(b.name))[0];
-  const bone = full => ({ a: 'bone', t: bt, om: full ? { [neOm]: 1 } : {}, ...(full ? { cyc: 1 } : {}) });
+  const lord = it => { const l = left(it), f = l.length && l.every(k => k[0] === 'D') && tiersOf(l[0]).find(m => m.fac)?.fac; return f && canBuy(FACOMEN[f]) && (['weapon', 'jewellery'].includes(forgeKind()) || B.cls === 'Belt') ? { [FACOMEN[f]]: 1 } : {} }, wantD = [...NICE].some(k => k[0] === 'D' && side(k) === cs);
+  const bone = (full, it) => ({ a: 'bone', t: bt, om: { ...(full ? { [neOm]: 1 } : {}), ...(it ? lord(it) : {}) }, ...(full ? { cyc: 1 } : {}) });
   const next = (it, st) => {
     if (it.hid || it.corr) return null;
     if (it.r === 'm' && c.me && !it.mods.some(x => groupOf(x.k) === groupOf(c.me.key))) return { a: 'ess', e: c.me, om: {} };
     if (it.r === 'm') return it.mods.length < 2 ? { a: 'aug', t: c.t } : { a: 'regal', t: c.t, om: {} };
-    const locked = it.mods.some(x => x.f), max = SP.P + SP.S, des = it.mods.some(x => x.d), keepOne = lb && !E && !des && cnt(it, cs) < SP[cs];
+    const locked = it.mods.some(x => x.f), max = SP.P + SP.S, des = it.mods.some(x => x.d), keepOne = lb && (!E || wantD) && !des && cnt(it, cs) < SP[cs];
     if (all(it) < max - (keepOne ? 1 : 0)) return { a: 'exalt', t: c.t, om: keepOne && SP[cs] - cnt(it, cs) === 1 ? { [os === 'P' ? 'sinEx' : 'dexEx']: 1 } : {} };
-    if (keepOne) return bone(false);
+    if (keepOne) return bone(false, it);
     if (E && !st.es && !locked && cnt(it, cs) >= SP[cs] && on(it).every(x => junk(it, x) && !x.d) && !it.mods.some(x => x.e)) { st.es = 1; return { a: 'ess', e: E, om: {} } }
     if (!locked && !st.forged) { st.forged = 1; const marks = {}, j = on(it).filter(x => junk(it, x) && !x.d);
       it.mods.forEach((x, i) => { if (side(x.k) === os && junk(it, x) && !x.d) marks[i] = 'forge' });
@@ -559,23 +560,28 @@ function impPlan(c) {
     // everything else on this side is locked: bone, and if it missed, an alloy over it so another bone can go on
     const free = on(it).filter(x => !x.f); if (c.lite || free.length !== 1 || !canBuy(neOm) || it.mods.some(x => side(x.k) !== cs && (x.d || x.e))) return null;
     const u = free[0], again = st.again; if (!again && (isHit(it, u) || !left(it).length)) return null;
-    st.again = 0; if (!u.d) return bone(true);
+    st.again = 0; if (!u.d) return bone(true, it);
     const x = alloy(it); return x ? { a: 'ess', e: x, om: {}, cyc: 1 } : null };
-  const cycPlay = (it, d) => { const u = on(it).find(x => !x.f), x = alloy({ mods: it.mods.filter(m => m !== u) }), bn = stepName(bone(true)).all, sp = []; let miss = d.a === 'ess', last = null;
-    it.mods = it.mods.filter(m => m !== u); it.hid = { s: cs, t: bt, fac: '', echo: false }; const P = revealPools(it); it.hid = null;
+  const cycPlay = (it, d) => { const u = on(it).find(x => !x.f), x = alloy({ mods: it.mods.filter(m => m !== u) }), bn = stepName(d.a === 'bone' ? d : bone(true, it)).all, sp = [], fc = d.a === 'bone' ? d.om : bone(true, it).om; let miss = d.a === 'ess', last = null;
+    it.mods = it.mods.filter(m => m !== u); it.hid = { s: cs, t: bt, fac: fc.sov ? 'U' : fc.liege ? 'A' : fc.blood ? 'K' : '', echo: false }; const P = revealPools(it); it.hid = null;
     for (let n = 0; n < 200; n++) { if (miss) { if (!x) break; sp.push(x.name) } sp.push(...bn); const o = drawReveal(P), hit = o.find(q => wants(it, q)); if (hit) { it.mods.push({ k: hit[0], lvl: hit[1], d: 1 }); return sp } last = o[0]; miss = true }
     if (last) it.mods.push({ k: last[0], lvl: last[1], d: 1 }); it.corr = 1; return sp };
   const run = (it, sp) => { const st = {}; let d, g = 0; while (g++ < 30 && (d = next(it, st))) { const q = doStep({ cycPlay }, d, it); if (!q) break; sp.push(...q) } };
   const kept = Object.keys(TGT).filter(k => !NICE.has(k)), jk = ITEM.mods.filter(x => !isHit(ITEM, x) && (!c.lite || side(x.k) === os)), names = l => l.map(x => label(x.k)).join(', '), mk = FK.mark[c.ft], want = s => [...NICE].filter(k => side(k) === s && k[0] !== 'E' && k !== c.me?.key).map(lt).filter(uniq).join(', ');
-  const steps = () => { const n = SP.P + SP.S - ITEM.mods.length - (ITEM.r === 'm' ? 1 : 0) - (lb && !E && cnt(ITEM, cs) < SP[cs] ? 1 : 0), b = stepName(bone(!c.lite)).all, a = alloy(ITEM), sum = l => EL.exDiv(l.reduce((q, y) => q + cost(y), 0)); return [
-    ...(ITEM.r === 'm' && c.me ? [`${c.me.name} (${EL.exDiv(px(c.me.name))}): makes it rare and adds ${esc(tiersOf(c.me.key).find(m => m.lvl === c.me.mlvl)?.text || label(c.me.key))} for sure`] : ITEM.r === 'm' ? [`${ITEM.mods.length < 2 ? `${NAMES.aug[c.t]}, then ` : ''}${NAMES.regal[c.t]} to make it rare`] : []),
-    ...(n > 0 ? [`${NAMES.exalt[c.t]} until ${lb && !E ? 'one slot is left' : 'all 6 slots are full'}${cnt(ITEM, os) >= SP[os] ? `. Your ${os === 'P' ? 'prefixes' : 'suffixes'} are full, so they all land as ${cw}es and you need no omen` : ''}`] : []),
-    ...(E ? [`No good ${cw} yet? ${E.name} (${EL.exDiv(px(E.name))}): swaps one for ${label(E.key)}. With all 3 ${cw} slots full it can't touch your ${ow}es`] : []),
-    ...(lb && !E && cnt(ITEM, cs) < SP[cs] ? [`${b.join(' + ')} for the last ${cw}. Take ${want(cs) || 'the best one'} at the Well of Souls`] : []),
+  const steps = () => { const n = SP.P + SP.S - ITEM.mods.length - (ITEM.r === 'm' ? 1 : 0) - (lb && (!E || wantD) && cnt(ITEM, cs) < SP[cs] ? 1 : 0), b = stepName(bone(!c.lite, ITEM)).all, a = alloy(ITEM), sum = l => EL.exDiv(l.reduce((q, y) => q + cost(y), 0)); return [
+    ...(ITEM.r === 'm' && c.me ? [`${c.me.name} (${EL.exDiv(px(c.me.name))}): makes it rare and adds ${esc((tiersOf(c.me.key).find(m => m.lvl === c.me.mlvl)?.text || label(c.me.key)).replace(/^Adds /, ''))} for sure`] : ITEM.r === 'm' ? [`${ITEM.mods.length < 2 ? `${NAMES.aug[c.t]}, then ` : ''}${NAMES.regal[c.t]} to make it rare`] : []),
+    ...(n > 0 ? [`${NAMES.exalt[c.t]} until ${lb && (!E || wantD) ? 'one slot is left' : 'all 6 slots are full'}${cnt(ITEM, os) >= SP[os] ? `. Your ${os === 'P' ? 'prefixes' : 'suffixes'} are full, so they all land as ${cw}es and you need no omen` : ''}`] : []),
+    ...(E && !(lb && wantD) ? [`No good ${cw} yet? ${E.name} (${EL.exDiv(px(E.name))}): swaps one for ${label(E.key)}. With all 3 ${cw} slots full it can't touch your ${ow}es`] : []),
+    ...(lb && (!E || wantD) && cnt(ITEM, cs) < SP[cs] ? [`${b.join(' + ')} for the last ${cw}. Take ${want(cs) || 'the best one'} at the Well of Souls`] : []),
     `${mk} (${EL.exDiv(px(mk))} each) on ${jk.length ? names(jk) : `any junk ${ow}`}${c.lite ? `${jk.length && cnt(ITEM, os) < SP[os] ? ` and any other junk ${ow}` : ''}. Leave junk ${cw}es alone` : ` and every junk ${cw}${on(ITEM).length < SP[cs] ? ' you got' : ''}${E ? '' : '. All 3 junk? Leave one unmarked'}`}. Then reforge once, since an item can only be reforged one time. A marked prefix comes back as a prefix, a suffix as a suffix`,
     ...(c.lite || E ? [] : [`Is the unlocked ${cw} junk? ${b.join(' + ')} (${sum(b)}) replaces it with 1 of 3 mods you pick`, ...(a ? [`Missed? ${a.name} over it, then the bone again: ${sum([a.name, ...b])} a retry until you like it`] : [])])] };
   return { smart: 1, cfg: { imp: 1, ...c }, repairs: true, name: 'Improve', short: 'Improve', desc: '', next, run, steps, cycPlay, kept };
 }
+// what a reforge would do to the item as it is now: the chance of at least one more good mod, and the odds of each mark by side
+function forgeOdds(it, d, N = 1500) { const M = d.om.marks, n = { P: 0, S: 0 }, h = { P: 0, S: 0 }, g0 = impNew(it); let any = 0; for (const i in M) n[side(it.mods[i].k)]++;
+  for (let q = 0; q < N; q++) { const x = clone(it); ACT.forge.run(x, d.t, { marks: { ...M } }); any += impNew(x) > g0; for (const m of x.mods) if (m.f && isHit(x, m)) h[side(m.k)]++ }
+  return { any: any / N, P: n.P ? h.P / N / n.P : 0, S: n.S ? h.S / N / n.S : 0 } }
+const oneIn = p => p > .005 ? p > .6 ? 'likely' : `1 in ${Math.round(1 / p)}` : 'almost never';
 function simImp(rt, N) { const dist = []; let spend = 0, sum = 0; const per = Object.fromEntries(Object.keys(TGT).map(k => [k, 0]));
   for (let n = 0; n < N; n++) { const it = START(), sp = []; rt.run(it, sp); spend += sp.reduce((a, x) => a + cost(x), 0); const g = impNew(it); sum += g; dist[g] = (dist[g] || 0) + 1; for (const k in TGT) if (hasT(it, k)) per[k]++ }
   const atLeast = k => { let s = 0; for (let i = k; i < dist.length; i++) s += dist[i] || 0; return s / N };
@@ -1235,8 +1241,12 @@ function renderGuide() {
     else if (net <= fresh) { stop = true; verdict = `${worth}<b style="color:var(--bad)">Throw it away.</b> ${fresh > 0 ? 'A new base is worth more on average.' : "From here it costs more than it's likely to sell for."}` }
     else verdict = `${worth}<b style="color:var(--good)">Keep going.</b> Worth about ${esc(EL.exDiv(net))} on average after costs.` }
   if (!d) return end(`<p class="adv">${verdict}</p>`);
-  const nm = stepName(d), price = nm.all.reduce((a, n) => a + (px(n) || 0), 0), od = stepOdds(d, it);
-  const marks = d.a === 'forge' || d.a === 'mfrac' ? `<ul class="pl">${Object.entries(d.om.marks).map(([i, m]) => `<li>${m === 'blood' ? `${esc(vial())} on` : `${esc(m === 'up' ? FORGE[forgeKind()].up : FORGE[forgeKind()].mark[d.t ?? 2])} on`} ${esc(label(it.mods[i].k))}</li>`).join('')}</ul>` : '';
+  // your own item: marks can be switched off, and it says what the reforge is worth before you use it up
+  const LOOK = IMPG && d.a === 'forge', all0 = LOOK ? Object.keys(d.om.marks) : [], off = GUIDE.off?.n === L.length ? GUIDE.off.s : new Set(); if (LOOK) for (const i of all0) if (off.has(i)) delete d.om.marks[i];
+  const nOn = LOOK ? Object.keys(d.om.marks).length : 0, mCost = LOOK ? nOn * (px(FORGE[forgeKind()].mark[d.t]) || 0) : 0, fo = LOOK ? forgeOdds(it, nOn ? d : { ...d, om: { marks: Object.fromEntries(all0.map(i => [i, 'forge'])) } }) : null;
+  if (LOOK) verdict += `<br><b style="color:var(--ink)">Stop and look.</b> ${nOn ? `This costs ${esc(EL.exDiv(mCost))} and adds a good mod ${pc(fo.any)} of the time. If it's not worth that to you, stop here.` : 'No marks picked, so there\'s nothing to reforge.'}`;
+  const nm = stepName(d), price = LOOK ? mCost : nm.all.reduce((a, n) => a + (px(n) || 0), 0), od = stepOdds(d, it);
+  const marks = LOOK ? `<p class="note" style="margin:6px 0">${esc(FORGE[forgeKind()].mark[d.t])} on these. Tap one to skip it.</p><div class="mks">${all0.map(i => `<button data-mk="${i}" aria-pressed="${!off.has(i)}"><span>${esc(label(it.mods[i].k))}</span><small>${side(it.mods[i].k) === 'P' ? 'Prefix' : 'Suffix'} · good roll ${oneIn(fo[side(it.mods[i].k)])}</small></button>`).join('')}</div>` : d.a === 'forge' || d.a === 'mfrac' ? `<ul class="pl">${Object.entries(d.om.marks).map(([i, m]) => `<li>${m === 'blood' ? `${esc(vial())} on` : `${esc(m === 'up' ? FORGE[forgeKind()].up : FORGE[forgeKind()].mark[d.t ?? 2])} on`} ${esc(label(it.mods[i].k))}</li>`).join('')}</ul>` : '';
   // one tap for the usual answers: a mod you were after, or which mod went
   let ask = 'What did you get?', ans = '';
   if (['trans', 'aug', 'regal', 'exalt'].includes(d.a)) {
@@ -1245,7 +1255,7 @@ function renderGuide() {
     ans = w.map(k => `<button class="btn" data-got="${esc(k)}">${esc(label(k))} T${TGT[k] + 1}${TGT[k] ? '+' : ''}</button>`).join('') + rs.map(k => `<button class="btn" data-res="${esc(k)}">${esc(label(k))} ${tiersOf(k).filter(m => m.lvl <= ILVL() && wants(it, [k, m.lvl])).pop().text.match(/\d+/)[0]}%+</button>`).join('') + `<button class="btn alt" id="g-did">${w.length || rs.length ? 'Something else' : 'Enter the mod'}</button>` }
   else if (whichStep(d)) { ask = d.a === 'frac' ? 'Which mod did it lock?' : 'Which mod did it remove?'; ans = whichMods(d, it).map(([m, i]) => `<button class="btn alt" data-gone="${i}">${esc(label(m.k))} T${tierNo(m.k, m.lvl)}</button>`).join('') }
   else if (sureStep(d)) { ask = ''; ans = '<button class="btn" id="g-did">Done</button>' }
-  else { ask = ''; ans = '<button class="btn" id="g-did">Enter the result</button>' }
+  else { ask = ''; ans = LOOK ? `${nOn ? '<button class="btn" id="g-did">Enter the result</button>' : ''}<button class="btn alt" id="g-skip">Stop here, don't reforge</button>` : '<button class="btn" id="g-did">Enter the result</button>' }
   box.innerHTML = `${head}${verdict ? `<div class="adv">${verdict}</div>` : ''}
     ${stop ? `<button id="g-restart" data-main="1" hidden></button><details class="fold"><summary>Keep going anyway</summary><div>` : ''}
     <div class="sc"><div class="n"><span>Step ${L.length + 1}</span><span>${price ? esc(EL.exDiv(price)) : ''}</span></div>
@@ -1263,6 +1273,8 @@ const whichMods = (d, it) => it.mods.map((m, i) => [m, i]).filter(([m]) => !m.f 
 function bindGuide(d, s2) {
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
   on('g-again', () => { GUIDE.st.again = 1; renderGuide(); scrollTo({ top: 0 }) });
+  on('g-skip', () => { GUIDE.stack.push({ item: clone(ITEM), spent: SPENT, st: { ...GUIDE.st }, log: GUIDE.log.length }); GUIDE.st.forged = 1; GUIDE.st.es = 1; GUIDE.log.push('Kept it without reforging'); renderGuide(); scrollTo({ top: 0 }) });
+  $('g-box').querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { const n = GUIDE.log.length, k = b.dataset.mk; if (GUIDE.off?.n !== n) GUIDE.off = { n, s: new Set() }; GUIDE.off.s.has(k) ? GUIDE.off.s.delete(k) : GUIDE.off.s.add(k); const y = scrollY; renderGuide(); scrollTo(0, y) });
   on('g-stop', () => { GUIDE = null; evClear(); renderGuide(); CW.go(CARDS.length ? 2 : 0) });
   const bpi = $('g-bp'); if (bpi && GUIDE?.rt?.cfg?.buy) bpi.onchange = () => { store.set('bp:' + B.name + '|' + GUIDE.rt.cfg.buy, +bpi.value || 0); renderGuide() };
   on('g-restart', () => { GUIDE.tries++; GUIDE.st = {}; GUIDE.log = []; GUIDE.stack = []; resetBench(); if (GUIDE.start) { ITEM = clone(GUIDE.start); renderBench() } renderGuide() });

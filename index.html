@@ -102,7 +102,7 @@ section.view.on{animation:viewin .22s ease-out}
   <label>Your data</label>
   <div class="row" style="margin-top:0"><button class="btn alt" id="bk-save" style="flex:1">Save backup</button><button class="btn alt" id="bk-load" style="flex:1">Load backup</button></div><input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="note">Game progress, favourites and settings live only on this phone.</p>
-  <p class="note" style="margin-top:14px">Version 133 · Dec 24 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
+  <p class="note" style="margin-top:14px">Version 134 · Dec 30 · Older layouts: <a href="v71/">version 71</a>, <a href="classic/">classic</a></p>
   <button class="btn alt" id="sheet-x" style="margin-top:12px;width:100%">Done</button>
 </div></div>
 
@@ -302,7 +302,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
   <div class="pane">
     <h2 class="q">What should it have?</h2>
     <p class="lead">Tap once for must have, twice for nice to have.</p>
-    <div class="mbar"><input type="search" id="c-q" aria-label="Search mods" placeholder="Search mods"><button class="btn alt" id="c-defbox">Set defence</button></div>
+    <div class="mbar"><input type="search" id="c-q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search mods" placeholder="Search mods"><button class="btn alt" id="c-defbox">Set defence</button></div>
     <div class="seg on" id="c-tabs"></div>
     <div id="c-mods"></div>
     <div id="c-picked"></div>
@@ -376,7 +376,7 @@ details.raw{margin-top:12px}details.raw summary{cursor:pointer;color:var(--gold)
 <div class="sheet" id="sh-own" role="dialog" aria-label="Your item"><div class="card"><div class="grab"></div><h2 id="ow-h"></h2>
   <div class="seg on" id="ow-r" style="margin-top:12px"><button data-r="m">Magic</button><button data-r="r">Rare</button></div>
   <div id="ow-l"></div><button class="btn" id="ow-go" style="width:100%;margin:14px 0">Find ways to improve it</button>
-  <input type="search" id="ow-q" aria-label="Search mods" placeholder="Add a mod it has"><div class="mcs" id="ow-c" style="margin-top:10px"></div></div></div>
+  <input type="search" id="ow-q" data-find autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search mods" placeholder="Add a mod it has"><div class="mcs" id="ow-c" style="margin-top:10px"></div></div></div>
 <div class="sheet" id="sh-gx" role="dialog" aria-labelledby="gx-h"><div class="card"><div class="grab"></div><h2 id="gx-h"></h2><div id="gx-l" style="margin-top:12px"></div></div></div>
 <div class="sheet" id="sh-ess" role="dialog" aria-label="Essences"><div class="card"><div class="grab"></div><h2>Pick a mod</h2><p class="lead" id="ge-n" style="margin:0"></p><div class="pcs" id="ge-l" style="margin-top:12px"></div></div></div>
 <div class="sheet" id="sh-curse" role="dialog" aria-label="Curses"><div class="card"><div class="grab"></div><h2>Curses</h2><div class="pcs" id="gc-l" style="margin:12px 0"></div><button class="btn" data-close style="width:100%">Done</button></div></div>
@@ -551,6 +551,8 @@ label{font-size:14px;font-weight:600;color:var(--dim);margin:12px 0 5px}
 .tl{color:var(--dim)}
 .sheet .card{border:0;max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
 .sheet .grab{background:var(--line)}
+.sheet.kb .card{max-height:calc(100% - 10px - env(safe-area-inset-top));padding-bottom:64px}
+.sheet.kb.find .card{height:calc(100% - 10px - env(safe-area-inset-top))}.sheet.kb.find .card>:not(.grab):not(input):not(.mcs){display:none}.sheet.kb.find input{position:sticky;top:0;z-index:1}
 #snd{min-height:48px;padding:0 14px;font-size:15px;border:2px solid var(--line);border-radius:14px;color:var(--ink);margin-top:12px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(var(--nav) + 88px);z-index:70;max-width:560px;margin:0 auto;padding:14px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;text-align:center}
 .themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -796,6 +798,17 @@ document.addEventListener('click',e=>{if(e.target.matches('.sheet')||e.target.cl
       if(!go||root.matches('.sheet'))card.style.transition=card.style.transform=card.style.animation=''},go?190:210)};
   document.addEventListener('touchstart',start,{passive:true});document.addEventListener('touchmove',move,{passive:false});
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)}
+// the phone keyboard covers the bottom of the screen, which is where sheets sit. Keep the open sheet in the part you can still see.
+// While you type in a search box marked data-find, only the box and its matches show
+{const vv=window.visualViewport,all=[...document.querySelectorAll('.sheet')];
+  const fit=()=>{const a=document.activeElement,typing=a?.matches?.('input,textarea,select'),open=all.find(s=>s.classList.contains('on')&&(typing?s.contains(a):s.classList.contains('kb'))),up=vv&&vv.scale<1.05&&innerHeight-vv.height>120;
+    for(const s of all){const k=up&&s===open;s.classList.toggle('kb',!!k);s.classList.toggle('find',!!k&&(typing?a.dataset.find!=null:s.classList.contains('find')));s.style.top=k?vv.offsetTop+'px':'';s.style.height=k?vv.height+'px':''}
+    if(up&&open&&typing&&a.dataset.find==null){const c=open.querySelector('.card'),r=a.getBoundingClientRect(),q=c.getBoundingClientRect();if(r.bottom>q.bottom-70)c.scrollTop+=r.bottom-q.bottom+70;else if(r.top<q.top+10)c.scrollTop-=q.top+10-r.top}
+    if(a?.closest?.('.sheet:not(.on)'))a.blur()};
+  const soon=()=>{fit();setTimeout(fit,120);setTimeout(fit,450)};
+  vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);document.addEventListener('focusin',soon);document.addEventListener('focusout',soon);
+  const mo=new MutationObserver(l=>{if(l.some(m=>m.target.classList.contains('on')!==(m.oldValue||'').split(' ').includes('on')))fit()});all.forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class'],attributeOldValue:true}));
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.sheet input'))e.target.blur()})}
 // ---------- one step at a time: progress bar on top, one pane showing, Back / Next pinned at the bottom
 const wizard=(el,labels,h)=>{
   const panes=[...el.querySelectorAll(':scope>.pane')],bar=el.querySelector('.steps'),back=el.querySelector('.back'),next=el.querySelector('.next');

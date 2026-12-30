@@ -868,7 +868,7 @@ function drawOwn() {
 $('c-own').onclick = () => { if (!B) return; if (!OWN) OWN = { r: 'm', mods: [], keep: new Set() }; $('ow-h').textContent = `What's on your ${B.name}?`; $('ow-q').value = ''; drawOwn(); $('sh-own').classList.add('on') };
 $('ow-q').oninput = drawOwn;
 $('ow-r').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { OWN.r = b.dataset.r; drawOwn() } };
-$('ow-c').onclick = e => { const b = e.target.closest('[data-oa]'); if (!b) return; const k = b.dataset.oa, m = tiersOf(k).find(m => m.lvl <= ILVL()); OWN.mods.push({ k, lvl: m.lvl }); if ('SAB'.includes(tierLetter(k))) OWN.keep.add(k); $('ow-q').value = ''; drawOwn() };
+$('ow-c').onclick = e => { const b = e.target.closest('[data-oa]'); if (!b) return; const k = b.dataset.oa, m = tiersOf(k).find(m => m.lvl <= ILVL()); OWN.mods.push({ k, lvl: m.lvl }); if ('SAB'.includes(tierLetter(k))) OWN.keep.add(k); $('ow-q').value = ''; $('ow-q').blur(); drawOwn(); $('ow-l').lastElementChild?.scrollIntoView({ block: 'nearest' }) };
 $('ow-l').onclick = e => { const o = e.target.closest('[data-ok]'), x = e.target.closest('[data-ox]'); if (o) { const k = OWN.mods[+o.dataset.ok].k; OWN.keep.has(k) ? OWN.keep.delete(k) : OWN.keep.add(k) } else if (x) { OWN.keep.delete(OWN.mods[+x.dataset.ox].k); OWN.mods.splice(+x.dataset.ox, 1) } else return; drawOwn() };
 $('ow-l').onchange = e => { if (e.target.dataset.ot) OWN.mods[+e.target.dataset.ot].lvl = +e.target.value };
 $('ow-go').onclick = () => { if (!OWN.keep.size) return flash('Mark at least one mod to keep. If none are good, use a new base.'); $('sh-own').classList.remove('on'); applyOwn(); CW.go(1) };
